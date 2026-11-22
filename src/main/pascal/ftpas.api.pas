@@ -870,6 +870,7 @@ var
   ft_theme_get_dark_mode: function(): cint32; cdecl;
   ft_theme_is_explicit_dark_mode: function(): cint32; cdecl;
   ft_theme_has_dark_mode: function(theme_name: PChar): cint32; cdecl;
+  ft_theme_get_menu_color: procedure(color_kind: cint32; dark_mode: cint32; out_r, out_g, out_b: PDouble); cdecl;
 
   { CSS & Animation }
   ft_widget_set_style_class: procedure(widget: TFtWidget; style_class: PChar); cdecl;
@@ -1863,6 +1864,7 @@ begin
   Pointer(ft_theme_get_dark_mode) := BindFunc('ft_theme_get_dark_mode');
   Pointer(ft_theme_is_explicit_dark_mode) := BindFunc('ft_theme_is_explicit_dark_mode');
   Pointer(ft_theme_has_dark_mode) := BindFunc('ft_theme_has_dark_mode');
+  Pointer(ft_theme_get_menu_color) := BindFunc('ft_theme_get_menu_color');
 
   { Bind CSS & Animation }
   Pointer(ft_widget_set_style_class) := BindFunc('ft_widget_set_style_class');
