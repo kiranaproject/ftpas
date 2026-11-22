@@ -1038,6 +1038,15 @@ begin
     W := TFtLabel.Create(AParentWidget, ix, iy, iw, ih, txt);
     if AItem.HasProperty('selectable') then
       TFtLabel(W).Selectable := AItem.GetPropertyAsBoolean('selectable', True);
+    alignStr := LowerCase(AItem.GetPropertyAsString('alignment', ''));
+    if alignStr = '' then
+      alignStr := LowerCase(AItem.GetPropertyAsString('align', ''));
+    if (alignStr = 'right') or (alignStr = 'ftaright') or (alignStr = 'end') then
+      TFtLabel(W).Alignment := ftaRight
+    else if (alignStr = 'center') or (alignStr = 'ftacenter') then
+      TFtLabel(W).Alignment := ftaCenter
+    else if (alignStr = 'left') or (alignStr = 'ftaleft') or (alignStr = 'start') then
+      TFtLabel(W).Alignment := ftaLeft;
     colorStr := AItem.GetPropertyAsString('color', '');
     if colorStr <> '' then
     begin
@@ -2243,6 +2252,25 @@ begin
             TFtLabel(W).ResetColor();
           end;
           FBindings[i].LastColor := curColor;
+        end;
+
+        alignStr := LowerCase(item.GetPropertyAsString('alignment', ''));
+        if alignStr = '' then
+          alignStr := LowerCase(item.GetPropertyAsString('align', ''));
+        if (alignStr = 'right') or (alignStr = 'ftaright') or (alignStr = 'end') then
+        begin
+          if TFtLabel(W).Alignment <> ftaRight then
+            TFtLabel(W).Alignment := ftaRight;
+        end
+        else if (alignStr = 'center') or (alignStr = 'ftacenter') then
+        begin
+          if TFtLabel(W).Alignment <> ftaCenter then
+            TFtLabel(W).Alignment := ftaCenter;
+        end
+        else if (alignStr = 'left') or (alignStr = 'ftaleft') or (alignStr = 'start') then
+        begin
+          if TFtLabel(W).Alignment <> ftaLeft then
+            TFtLabel(W).Alignment := ftaLeft;
         end;
       end;
 
