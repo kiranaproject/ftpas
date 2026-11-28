@@ -79,6 +79,11 @@ const
   FT_TEXT_ALIGN_CENTER = 1;
   FT_TEXT_ALIGN_RIGHT  = 2;
 
+  { Table Column Sort Orders }
+  FT_SORT_ORDER_NONE       = 0;
+  FT_SORT_ORDER_ASCENDING  = 1;
+  FT_SORT_ORDER_DESCENDING = 2;
+
   { PathBar Modes }
   FT_PATH_BAR_MODE_BREADCRUMBS = 0;
   FT_PATH_BAR_MODE_EDIT        = 1;
@@ -1023,6 +1028,8 @@ var
   ft_table_get_column_width: function(table: TFtTable; col_idx: cint32): Double; cdecl;
   ft_table_set_column_align: procedure(table: TFtTable; col_idx, alignment: cint32); cdecl;
   ft_table_get_column_align: function(table: TFtTable; col_idx: cint32): cint32; cdecl;
+  ft_table_set_column_sort_order: procedure(table: TFtTable; col_idx, order: cint32); cdecl;
+  ft_table_get_column_sort_order: function(table: TFtTable; col_idx: cint32): cint32; cdecl;
   ft_table_set_column_icon: procedure(table: TFtTable; col_idx: cint32; icon: TFtBitmap); cdecl;
   ft_table_get_column_icon: function(table: TFtTable; col_idx: cint32): TFtBitmap; cdecl;
   ft_table_add_row: function(table: TFtTable): cint32; cdecl;
@@ -2016,6 +2023,8 @@ begin
   Pointer(ft_table_get_column_width) := BindFunc('ft_table_get_column_width');
   Pointer(ft_table_set_column_align) := BindFunc('ft_table_set_column_align');
   Pointer(ft_table_get_column_align) := BindFunc('ft_table_get_column_align');
+  Pointer(ft_table_set_column_sort_order) := BindFunc('ft_table_set_column_sort_order');
+  Pointer(ft_table_get_column_sort_order) := BindFunc('ft_table_get_column_sort_order');
   Pointer(ft_table_set_column_icon) := BindFunc('ft_table_set_column_icon');
   Pointer(ft_table_get_column_icon) := BindFunc('ft_table_get_column_icon');
   Pointer(ft_table_add_row) := BindFunc('ft_table_add_row');

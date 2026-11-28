@@ -605,6 +605,14 @@ begin
     tbl.SetCell(rIdx, 2, 'Admin');
     AssertEquals('Table row count should be 1', 1, tbl.RowCount);
     AssertEquals('Cell text should match', 'Alice', tbl.GetCell(rIdx, 1));
+
+    AssertEquals('Initial sort order should be none', Ord(ftsoNone), Ord(tbl.ColumnSortOrders[0]));
+    tbl.ColumnSortOrders[0] := ftsoAscending;
+    AssertEquals('Sort order should be ascending', Ord(ftsoAscending), Ord(tbl.ColumnSortOrders[0]));
+    tbl.ColumnSortOrders[0] := ftsoDescending;
+    AssertEquals('Sort order should be descending', Ord(ftsoDescending), Ord(tbl.ColumnSortOrders[0]));
+    tbl.SetColumnSortOrder(0, ftsoNone);
+    AssertEquals('Sort order should be none after reset', Ord(ftsoNone), Ord(tbl.GetColumnSortOrder(0)));
   finally
     win.Free();
   end;

@@ -156,6 +156,8 @@ type
     function  AddColumn(const ATitle: string; AWidth: Double; AAlignment: TFtTextAlign = ftaLeft): Integer;
     procedure SetColumnIcon(AColIdx: Integer; AIcon: TFtBitmap);
     function  GetColumnIcon(AColIdx: Integer): TFtBitmap;
+    procedure SetColumnSortOrder(AColIdx: Integer; AValue: TFtSortOrder);
+    function  GetColumnSortOrder(AColIdx: Integer): TFtSortOrder;
 
     { Row Management }
     function  AddRow(): Integer;
@@ -181,6 +183,7 @@ type
     property ColumnTitles[AColIdx: Integer]: string read GetColumnTitle write SetColumnTitle;
     property ColumnWidths[AColIdx: Integer]: Double read GetColumnWidth write SetColumnWidth;
     property ColumnAlignments[AColIdx: Integer]: TFtTextAlign read GetColumnAlign write SetColumnAlign;
+    property ColumnSortOrders[AColIdx: Integer]: TFtSortOrder read GetColumnSortOrder write SetColumnSortOrder;
 
     property RowCount: Integer read GetRowCount;
     property Cells[ARow, ACol: Integer]: string read GetCell write SetCell; default;
@@ -739,6 +742,20 @@ procedure TFtTable.SetColumnAlign(AColIdx: Integer; AValue: TFtTextAlign);
 begin
   if (Handle <> nil) and Assigned(ft_table_set_column_align) then
     ft_table_set_column_align(Handle, AColIdx, Ord(AValue));
+end;
+
+function TFtTable.GetColumnSortOrder(AColIdx: Integer): TFtSortOrder;
+begin
+  if (Handle <> nil) and Assigned(ft_table_get_column_sort_order) then
+    Result := TFtSortOrder(ft_table_get_column_sort_order(Handle, AColIdx))
+  else
+    Result := ftsoNone;
+end;
+
+procedure TFtTable.SetColumnSortOrder(AColIdx: Integer; AValue: TFtSortOrder);
+begin
+  if (Handle <> nil) and Assigned(ft_table_set_column_sort_order) then
+    ft_table_set_column_sort_order(Handle, AColIdx, Ord(AValue));
 end;
 
 procedure TFtTable.SetColumnIcon(AColIdx: Integer; AIcon: TFtBitmap);

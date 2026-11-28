@@ -1757,7 +1757,15 @@ begin
         textAlign := ftaLeft;
         if alignStr = 'center' then textAlign := ftaCenter
         else if (alignStr = 'right') or (alignStr = 'end') then textAlign := ftaRight;
-        TFtTable(W).AddColumn(titleStr, padVal, textAlign);
+        rowIdx := TFtTable(W).AddColumn(titleStr, padVal, textAlign);
+        if subItem.HasProperty('sortOrder') then
+        begin
+          kindStr := LowerCase(subItem.GetPropertyAsString('sortOrder', 'none'));
+          if (kindStr = 'asc') or (kindStr = 'ascending') or (kindStr = 'up') then
+            TFtTable(W).ColumnSortOrders[rowIdx] := ftsoAscending
+          else if (kindStr = 'desc') or (kindStr = 'descending') or (kindStr = 'down') then
+            TFtTable(W).ColumnSortOrders[rowIdx] := ftsoDescending;
+        end;
       end
       else if (subItem.TypeName = 'TableRow') or (subItem.TypeName = 'Row') then
       begin
@@ -1820,6 +1828,18 @@ begin
       TFtIconView(W).MultiSelect := AItem.GetPropertyAsBoolean('multiSelect', False);
     if AItem.HasProperty('drawFrame') then
       TFtIconView(W).DrawFrame := AItem.GetPropertyAsBoolean('drawFrame', False);
+    if AItem.HasProperty('scrollBarMode') then
+    begin
+      sbModeStr := LowerCase(AItem.GetPropertyAsString('scrollBarMode', ''));
+      if (sbModeStr = 'vertical') or (sbModeStr = 'verticalonly') then
+        TFtIconView(W).ScrollBarMode := ftsbmVerticalOnly
+      else if (sbModeStr = 'horizontal') or (sbModeStr = 'horizontalonly') then
+        TFtIconView(W).ScrollBarMode := ftsbmHorizontalOnly
+      else if (sbModeStr = 'autoboth') or (sbModeStr = 'both') or (sbModeStr = 'auto') then
+        TFtIconView(W).ScrollBarMode := ftsbmAutoBoth
+      else if (sbModeStr = 'none') then
+        TFtIconView(W).ScrollBarMode := ftsbmNone;
+    end;
 
     childrenHandled := True;
     for i := 0 to AItem.ChildCount() - 1 do

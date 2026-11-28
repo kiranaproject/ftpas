@@ -86,6 +86,12 @@ type
     ftaRight  = FT_TEXT_ALIGN_RIGHT
   );
 
+  TFtSortOrder = (
+    ftsoNone       = FT_SORT_ORDER_NONE,
+    ftsoAscending  = FT_SORT_ORDER_ASCENDING,
+    ftsoDescending = FT_SORT_ORDER_DESCENDING
+  );
+
   TFtPathBarMode = (
     ftpbmBreadcrumbs = FT_PATH_BAR_MODE_BREADCRUMBS,
     ftpbmEdit        = FT_PATH_BAR_MODE_EDIT
