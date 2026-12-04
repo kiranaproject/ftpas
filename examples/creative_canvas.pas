@@ -76,32 +76,32 @@ type
     procedure SyncRulersAndStatus();
 
     { Drawing Area Callbacks }
-    procedure HandlePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandleMouseDown(Sender: TFtDrawingArea; AX, AY, Button: Integer);
-    procedure HandleMouseMove(Sender: TFtDrawingArea; AX, AY: Integer);
-    procedure HandleMouseUp(Sender: TFtDrawingArea; AX, AY, Button: Integer);
-    procedure HandleMouseWheel(Sender: TFtDrawingArea; AX, AY, DeltaX, DeltaY: Integer);
-    procedure HandleKeyDown(Sender: TFtDrawingArea; KeySym, State: LongWord);
-    procedure HandleKeyUp(Sender: TFtDrawingArea; KeySym, State: LongWord);
-    procedure HandleResize(Sender: TFtDrawingArea; NewWidth, NewHeight: Integer);
+    procedure HandlePaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandleMouseDown(Sender: TObject; AX, AY, Button: Integer);
+    procedure HandleMouseMove(Sender: TObject; AX, AY: Integer);
+    procedure HandleMouseUp(Sender: TObject; AX, AY, Button: Integer);
+    procedure HandleMouseWheel(Sender: TObject; AX, AY, DeltaX, DeltaY: Integer);
+    procedure HandleKeyDown(Sender: TObject; KeySym, State: LongWord);
+    procedure HandleKeyUp(Sender: TObject; KeySym, State: LongWord);
+    procedure HandleResize(Sender: TObject; NewWidth, NewHeight: Integer);
 
     { Toolbar Action Callbacks }
-    procedure HandleBtnZoomIn(Sender: TFtButton);
-    procedure HandleBtnZoomOut(Sender: TFtButton);
-    procedure HandleBtnZoomReset(Sender: TFtButton);
-    procedure HandleBtnFitDoc(Sender: TFtButton);
-    procedure HandleUnitPx(Sender: TFtButton);
-    procedure HandleUnitIn(Sender: TFtButton);
-    procedure HandleUnitMm(Sender: TFtButton);
-    procedure HandleToggleVSync(Sender: TFtButton);
-    procedure HandleDarkModeToggle(Sender: TFtSwitch; Toggled: Boolean);
+    procedure HandleBtnZoomIn(Sender: TObject);
+    procedure HandleBtnZoomOut(Sender: TObject);
+    procedure HandleBtnZoomReset(Sender: TObject);
+    procedure HandleBtnFitDoc(Sender: TObject);
+    procedure HandleUnitPx(Sender: TObject);
+    procedure HandleUnitIn(Sender: TObject);
+    procedure HandleUnitMm(Sender: TObject);
+    procedure HandleToggleVSync(Sender: TObject);
+    procedure HandleDarkModeToggle(Sender: TObject; Toggled: Boolean);
 
     { Scrubber Callbacks }
-    procedure HandleScrubX(Sender: TFtNumberScrubber; NewValue: Double);
-    procedure HandleScrubY(Sender: TFtNumberScrubber; NewValue: Double);
-    procedure HandleScrubW(Sender: TFtNumberScrubber; NewValue: Double);
-    procedure HandleScrubH(Sender: TFtNumberScrubber; NewValue: Double);
-    procedure HandleScrubZoom(Sender: TFtNumberScrubber; NewValue: Double);
+    procedure HandleScrubX(Sender: TObject; NewValue: Double);
+    procedure HandleScrubY(Sender: TObject; NewValue: Double);
+    procedure HandleScrubW(Sender: TObject; NewValue: Double);
+    procedure HandleScrubH(Sender: TObject; NewValue: Double);
+    procedure HandleScrubZoom(Sender: TObject; NewValue: Double);
   public
     constructor Create(); reintroduce;
     destructor Destroy; override;
@@ -181,7 +181,7 @@ begin
 
   FDarkSwitch := TFtSwitch.Create(FTopBar, 0, 0, 48, 24, '');
   FDarkSwitch.Checked := FtApp.DarkMode;
-  FDarkSwitch.OnToggle := @HandleDarkModeToggle;
+  FDarkSwitch.OnChange := @HandleDarkModeToggle;
 
   { ─── Secondary Property Bar (Photoshop-style Scrubbers) ──────────── }
   FPropBar := TFtHBox.Create(FRoot, 0, 0, 960, 38);
@@ -237,14 +237,14 @@ begin
   FCornerBox.SetBounds(0, 0, 20, 20);
   FCornerBox.Style := 'background-color: rgba(100, 116, 139, 0.2); border-right: 1px solid rgba(100, 116, 139, 0.3); border-bottom: 1px solid rgba(100, 116, 139, 0.3);';
 
-  FRulerH := TFtRuler.Create(FTopRulerRow, ftroHorizontal, 0, 0, 940, 20);
+  FRulerH := TFtRuler.Create(FTopRulerRow, ftoHorizontal, 0, 0, 940, 20);
   FRulerH.FlexGrow := 1.0;
 
   { Row 2: Left Vertical Ruler + Central Drawing Area }
   FMainCanvasRow := TFtHBox.Create(FWorkVBox, 0, 0, 960, 540);
   FMainCanvasRow.FlexGrow := 1.0;
 
-  FRulerV := TFtRuler.Create(FMainCanvasRow, ftroVertical, 0, 0, 20, 540);
+  FRulerV := TFtRuler.Create(FMainCanvasRow, ftoVertical, 0, 0, 20, 540);
   FRulerV.SetBounds(0, 0, 20, 540);
 
   FDrawingArea := TFtDrawingArea.Create(FMainCanvasRow, 0, 0, 940, 540);
@@ -306,7 +306,7 @@ begin
     FScrubZoom.Value := zoom * 100.0;
 end;
 
-procedure TCreativeCanvasWindow.HandlePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TCreativeCanvasWindow.HandlePaint(Sender: TObject; Canvas: TFtCanvas);
 var
   viewW, viewH, areaX, areaY: Integer;
   isDark: Boolean;
@@ -321,10 +321,10 @@ var
 begin
   if (FCamera = nil) or (Canvas = nil) then Exit;
 
-  viewW := Sender.Width;
-  viewH := Sender.Height;
-  areaX := Sender.X;
-  areaY := Sender.Y;
+  viewW := TFtDrawingArea(Sender).Width;
+  viewH := TFtDrawingArea(Sender).Height;
+  areaX := TFtDrawingArea(Sender).X;
+  areaY := TFtDrawingArea(Sender).Y;
   isDark := FtApp.DarkMode;
 
   { 1. Infinite Pasteboard Background }
@@ -461,7 +461,7 @@ begin
   Canvas.DrawRect(Trunc(areaX + shpSX + shpSW - hRad), Trunc(areaY + shpSY + shpSH - hRad), Trunc(hRad * 2), Trunc(hRad * 2), 1.0, 1.0, 1.0, 1.0);
 end;
 
-procedure TCreativeCanvasWindow.HandleMouseDown(Sender: TFtDrawingArea; AX, AY, Button: Integer);
+procedure TCreativeCanvasWindow.HandleMouseDown(Sender: TObject; AX, AY, Button: Integer);
 begin
   { Middle button (2) or Left click (1) with spacebar initiates viewport panning }
   if (Button = 2) or ((Button = 1) and FSpaceHeld) then
@@ -474,7 +474,7 @@ begin
   end;
 end;
 
-procedure TCreativeCanvasWindow.HandleMouseMove(Sender: TFtDrawingArea; AX, AY: Integer);
+procedure TCreativeCanvasWindow.HandleMouseMove(Sender: TObject; AX, AY: Integer);
 var
   dx, dy: Integer;
   wx, wy, relDocX, relDocY: Double;
@@ -485,7 +485,7 @@ begin
     dy := AY - FPanStartY;
     FCamera.SetPan(FPanOrigX + dx, FPanOrigY + dy);
     SyncRulersAndStatus();
-    Sender.Invalidate();
+    TFtDrawingArea(Sender).Invalidate();
   end;
 
   { Update ruler pointer tracking hairlines }
@@ -505,7 +505,7 @@ begin
   end;
 end;
 
-procedure TCreativeCanvasWindow.HandleMouseUp(Sender: TFtDrawingArea; AX, AY, Button: Integer);
+procedure TCreativeCanvasWindow.HandleMouseUp(Sender: TObject; AX, AY, Button: Integer);
 begin
   if FIsPanning and ((Button = 2) or (Button = 1)) then
   begin
@@ -517,7 +517,7 @@ begin
   end;
 end;
 
-procedure TCreativeCanvasWindow.HandleMouseWheel(Sender: TFtDrawingArea; AX, AY, DeltaX, DeltaY: Integer);
+procedure TCreativeCanvasWindow.HandleMouseWheel(Sender: TObject; AX, AY, DeltaX, DeltaY: Integer);
 var
   factor: Double;
 begin
@@ -531,10 +531,10 @@ begin
 
   FCamera.ZoomAt(Double(AX), Double(AY), factor);
   SyncRulersAndStatus();
-  Sender.Invalidate();
+  TFtDrawingArea(Sender).Invalidate();
 end;
 
-procedure TCreativeCanvasWindow.HandleKeyDown(Sender: TFtDrawingArea; KeySym, State: LongWord);
+procedure TCreativeCanvasWindow.HandleKeyDown(Sender: TObject; KeySym, State: LongWord);
 begin
   { Spacebar (XK_space = 32) enables hand panning mode }
   if KeySym = 32 then
@@ -544,7 +544,7 @@ begin
   end;
 end;
 
-procedure TCreativeCanvasWindow.HandleKeyUp(Sender: TFtDrawingArea; KeySym, State: LongWord);
+procedure TCreativeCanvasWindow.HandleKeyUp(Sender: TObject; KeySym, State: LongWord);
 begin
   if KeySym = 32 then
   begin
@@ -554,12 +554,12 @@ begin
   end;
 end;
 
-procedure TCreativeCanvasWindow.HandleResize(Sender: TFtDrawingArea; NewWidth, NewHeight: Integer);
+procedure TCreativeCanvasWindow.HandleResize(Sender: TObject; NewWidth, NewHeight: Integer);
 begin
   SyncRulersAndStatus();
 end;
 
-procedure TCreativeCanvasWindow.HandleBtnZoomIn(Sender: TFtButton);
+procedure TCreativeCanvasWindow.HandleBtnZoomIn(Sender: TObject);
 var
   w, h: Integer;
 begin
@@ -571,7 +571,7 @@ begin
   FDrawingArea.Invalidate();
 end;
 
-procedure TCreativeCanvasWindow.HandleBtnZoomOut(Sender: TFtButton);
+procedure TCreativeCanvasWindow.HandleBtnZoomOut(Sender: TObject);
 var
   w, h: Integer;
 begin
@@ -583,7 +583,7 @@ begin
   FDrawingArea.Invalidate();
 end;
 
-procedure TCreativeCanvasWindow.HandleBtnZoomReset(Sender: TFtButton);
+procedure TCreativeCanvasWindow.HandleBtnZoomReset(Sender: TObject);
 var
   w, h: Integer;
   centerDocX, centerDocY: Double;
@@ -599,7 +599,7 @@ begin
   FDrawingArea.Invalidate();
 end;
 
-procedure TCreativeCanvasWindow.HandleBtnFitDoc(Sender: TFtButton);
+procedure TCreativeCanvasWindow.HandleBtnFitDoc(Sender: TObject);
 var
   w, h: Integer;
 begin
@@ -611,35 +611,35 @@ begin
   FDrawingArea.Invalidate();
 end;
 
-procedure TCreativeCanvasWindow.HandleUnitPx(Sender: TFtButton);
+procedure TCreativeCanvasWindow.HandleUnitPx(Sender: TObject);
 begin
   if FRulerH <> nil then FRulerH.UnitKind := ftruPixels;
   if FRulerV <> nil then FRulerV.UnitKind := ftruPixels;
 end;
 
-procedure TCreativeCanvasWindow.HandleUnitIn(Sender: TFtButton);
+procedure TCreativeCanvasWindow.HandleUnitIn(Sender: TObject);
 begin
   if FRulerH <> nil then FRulerH.UnitKind := ftruInches;
   if FRulerV <> nil then FRulerV.UnitKind := ftruInches;
 end;
 
-procedure TCreativeCanvasWindow.HandleUnitMm(Sender: TFtButton);
+procedure TCreativeCanvasWindow.HandleUnitMm(Sender: TObject);
 begin
   if FRulerH <> nil then FRulerH.UnitKind := ftruMillimeters;
   if FRulerV <> nil then FRulerV.UnitKind := ftruMillimeters;
 end;
 
-procedure TCreativeCanvasWindow.HandleToggleVSync(Sender: TFtButton);
+procedure TCreativeCanvasWindow.HandleToggleVSync(Sender: TObject);
 begin
   FVSync := 1 - FVSync;
   SwapInterval := FVSync;
   if FVSync <> 0 then
-    Sender.Caption := 'VSync: 60Hz'
+    TFtButton(Sender).Text := 'VSync: 60Hz'
   else
-    Sender.Caption := 'VSync: OFF (0ms)';
+    TFtButton(Sender).Text := 'VSync: OFF (0ms)';
 end;
 
-procedure TCreativeCanvasWindow.HandleDarkModeToggle(Sender: TFtSwitch; Toggled: Boolean);
+procedure TCreativeCanvasWindow.HandleDarkModeToggle(Sender: TObject; Toggled: Boolean);
 begin
   FtApp.DarkMode := Toggled;
   if FDrawingArea <> nil then FDrawingArea.Invalidate();
@@ -647,31 +647,31 @@ begin
   if FRulerV <> nil then FRulerV.Invalidate();
 end;
 
-procedure TCreativeCanvasWindow.HandleScrubX(Sender: TFtNumberScrubber; NewValue: Double);
+procedure TCreativeCanvasWindow.HandleScrubX(Sender: TObject; NewValue: Double);
 begin
   FShapeX := NewValue;
   if FDrawingArea <> nil then FDrawingArea.Invalidate();
 end;
 
-procedure TCreativeCanvasWindow.HandleScrubY(Sender: TFtNumberScrubber; NewValue: Double);
+procedure TCreativeCanvasWindow.HandleScrubY(Sender: TObject; NewValue: Double);
 begin
   FShapeY := NewValue;
   if FDrawingArea <> nil then FDrawingArea.Invalidate();
 end;
 
-procedure TCreativeCanvasWindow.HandleScrubW(Sender: TFtNumberScrubber; NewValue: Double);
+procedure TCreativeCanvasWindow.HandleScrubW(Sender: TObject; NewValue: Double);
 begin
   FShapeW := NewValue;
   if FDrawingArea <> nil then FDrawingArea.Invalidate();
 end;
 
-procedure TCreativeCanvasWindow.HandleScrubH(Sender: TFtNumberScrubber; NewValue: Double);
+procedure TCreativeCanvasWindow.HandleScrubH(Sender: TObject; NewValue: Double);
 begin
   FShapeH := NewValue;
   if FDrawingArea <> nil then FDrawingArea.Invalidate();
 end;
 
-procedure TCreativeCanvasWindow.HandleScrubZoom(Sender: TFtNumberScrubber; NewValue: Double);
+procedure TCreativeCanvasWindow.HandleScrubZoom(Sender: TObject; NewValue: Double);
 var
   w, h: Integer;
 begin

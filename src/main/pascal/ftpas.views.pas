@@ -28,19 +28,21 @@ type
   TFtIconView = class;
 
   { Event Signatures }
-  TFtTreeNodeSelectEvent = procedure(Sender: TFtTreeView; Node: TFtTreeNode) of object;
-  TFtTableRowSelectEvent = procedure(Sender: TFtTable; RowIndex: Integer) of object;
-  TFtTableRowDblClickEvent = procedure(Sender: TFtTable; RowIndex: Integer) of object;
-  TFtTableColumnClickEvent = procedure(Sender: TFtTable; ColumnIndex: Integer) of object;
-  TFtIconSelectEvent = procedure(Sender: TFtIconView; ItemIndex: Integer) of object;
-  TFtIconActivateEvent = procedure(Sender: TFtIconView; ItemIndex: Integer) of object;
-  TFtIconContextMenuEvent = procedure(Sender: TFtIconView; ItemIndex: Integer; ScreenX, ScreenY: Integer) of object;
+  TFtTreeNodeSelectEvent = procedure(Sender: TObject; Node: TFtTreeNode) of object;
+  TFtTableSelectEvent = procedure(Sender: TObject; RowIndex: Integer) of object;
+  TFtTableActivateEvent = procedure(Sender: TObject; RowIndex: Integer) of object;
+  TFtTableColumnClickEvent = procedure(Sender: TObject; ColumnIndex: Integer) of object;
+  TFtTableColumnResizeEvent = procedure(Sender: TObject; ColumnIndex: Integer; NewWidth: Double) of object;
+  TFtIconSelectEvent = procedure(Sender: TObject; ItemIndex: Integer) of object;
+  TFtIconActivateEvent = procedure(Sender: TObject; ItemIndex: Integer) of object;
+  TFtIconContextMenuEvent = procedure(Sender: TObject; ItemIndex: Integer; ScreenX, ScreenY: Integer) of object;
 
   { TFtTreeNode — Node inside TFtTreeView }
   TFtTreeNode = class
   private
     FHandle: Pointer;
     FOwnsHandle: Boolean;
+    FTree: TFtTreeView;
 
     function  GetText: string;
     procedure SetText(const AValue: string);
@@ -58,7 +60,7 @@ type
     function  GetIconSelected: TFtBitmap;
     procedure SetIconSelected(ABitmap: TFtBitmap);
   public
-    constructor Wrap(AHandle: Pointer; AOwnsHandle: Boolean = False);
+    constructor Wrap(AHandle: Pointer; AOwnsHandle: Boolean = False; ATree: TFtTreeView = nil);
     destructor Destroy; override;
 
     function  AddChild(const AText: string): TFtTreeNode;
@@ -83,7 +85,11 @@ type
   TFtTreeView = class(TFtContainer)
   private
     FOnSelect: TFtTreeNodeSelectEvent;
+    FNodes: TFPList;
 
+    function  ResolveNode(AHandle: Pointer): TFtTreeNode;
+    procedure ReleaseNode(AHandle: Pointer);
+    procedure ClearNodeCache();
     function  GetRoot: TFtTreeNode;
     function  GetSelectedNode: TFtTreeNode;
     procedure SetSelectedNode(AValue: TFtTreeNode);
@@ -97,6 +103,7 @@ type
     procedure DoSelect(ANode: TFtTreeNode); virtual;
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer); reintroduce;
+    destructor Destroy; override;
 
     function  AddRoot(const AText: string): TFtTreeNode;
     function  AddNode(const AText: string; AParentNode: TFtTreeNode = nil): TFtTreeNode;
@@ -113,17 +120,20 @@ type
   { TFtTable — Multi-column DataGrid table widget }
   TFtTable = class(TFtContainer)
   private
-    FOnSelectRow: TFtTableRowSelectEvent;
-    FOnRowDoubleClick: TFtTableRowDblClickEvent;
+    FOnSelect: TFtTableSelectEvent;
+    FOnActivate: TFtTableActivateEvent;
     FOnColumnClick: TFtTableColumnClickEvent;
+    FOnColumnResize: TFtTableColumnResizeEvent;
 
     function  GetColumnCount: Integer;
     function  GetColumnTitle(AColIdx: Integer): string;
     procedure SetColumnTitle(AColIdx: Integer; const AValue: string);
     function  GetColumnWidth(AColIdx: Integer): Double;
     procedure SetColumnWidth(AColIdx: Integer; AValue: Double);
-    function  GetColumnAlign(AColIdx: Integer): TFtTextAlign;
-    procedure SetColumnAlign(AColIdx: Integer; AValue: TFtTextAlign);
+    function  GetColumnAlign(AColIdx: Integer): TFtTextAlignment;
+    procedure SetColumnAlign(AColIdx: Integer; AValue: TFtTextAlignment);
+    function  GetAllowColumnResize: Boolean;
+    procedure SetAllowColumnResize(AValue: Boolean);
 
     function  GetRowCount: Integer;
 
@@ -142,27 +152,37 @@ type
     function  GetZebraStriping: Boolean;
     procedure SetZebraStriping(AValue: Boolean);
 
-    procedure SetOnSelectRow(AValue: TFtTableRowSelectEvent);
-    procedure SetOnRowDoubleClick(AValue: TFtTableRowDblClickEvent);
+    procedure SetOnSelect(AValue: TFtTableSelectEvent);
+    procedure SetOnActivate(AValue: TFtTableActivateEvent);
     procedure SetOnColumnClick(AValue: TFtTableColumnClickEvent);
+    procedure SetOnColumnResize(AValue: TFtTableColumnResizeEvent);
   protected
-    procedure DoSelectRow(ARowIndex: Integer); virtual;
-    procedure DoRowDoubleClick(ARowIndex: Integer); virtual;
+    procedure DoSelect(ARowIndex: Integer); virtual;
+    procedure DoActivate(ARowIndex: Integer); virtual;
     procedure DoColumnClick(AColIndex: Integer); virtual;
+    procedure DoColumnResize(AColIndex: Integer; ANewWidth: Double); virtual;
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer); reintroduce;
 
     { Column Management }
-    function  AddColumn(const ATitle: string; AWidth: Double; AAlignment: TFtTextAlign = ftaLeft): Integer;
+    function  AddColumn(const ATitle: string; AWidth: Double; AAlignment: TFtTextAlignment = fttaLeft): Integer;
     procedure SetColumnIcon(AColIdx: Integer; AIcon: TFtBitmap);
     function  GetColumnIcon(AColIdx: Integer): TFtBitmap;
     procedure SetColumnSortOrder(AColIdx: Integer; AValue: TFtSortOrder);
     function  GetColumnSortOrder(AColIdx: Integer): TFtSortOrder;
+    procedure SetColumnResizable(AColIdx: Integer; AResizable: Boolean);
+    function  GetColumnResizable(AColIdx: Integer): Boolean;
+    procedure SetColumnMinWidth(AColIdx: Integer; AMinWidth: Double);
+    function  GetColumnMinWidth(AColIdx: Integer): Double;
+    procedure SetColumnMaxWidth(AColIdx: Integer; AMaxWidth: Double);
+    function  GetColumnMaxWidth(AColIdx: Integer): Double;
+    procedure AutoFitColumn(AColIdx: Integer);
+    procedure AutoFitColumns();
 
     { Row Management }
     function  AddRow(): Integer;
     procedure DeleteRow(ARowIdx: Integer);
-    procedure ClearRows();
+    procedure Clear();
     procedure ClearAll();
 
     { Cell Management }
@@ -182,7 +202,7 @@ type
     property ColumnCount: Integer read GetColumnCount;
     property ColumnTitles[AColIdx: Integer]: string read GetColumnTitle write SetColumnTitle;
     property ColumnWidths[AColIdx: Integer]: Double read GetColumnWidth write SetColumnWidth;
-    property ColumnAlignments[AColIdx: Integer]: TFtTextAlign read GetColumnAlign write SetColumnAlign;
+    property ColumnAlignments[AColIdx: Integer]: TFtTextAlignment read GetColumnAlign write SetColumnAlign;
     property ColumnSortOrders[AColIdx: Integer]: TFtSortOrder read GetColumnSortOrder write SetColumnSortOrder;
 
     property RowCount: Integer read GetRowCount;
@@ -196,10 +216,12 @@ type
     property RowHeight: Double read GetRowHeight write SetRowHeight;
     property ShowGridlines: Boolean read GetShowGridlines write SetShowGridlines;
     property ZebraStriping: Boolean read GetZebraStriping write SetZebraStriping;
+    property AllowColumnResize: Boolean read GetAllowColumnResize write SetAllowColumnResize;
 
-    property OnSelectRow: TFtTableRowSelectEvent read FOnSelectRow write SetOnSelectRow;
-    property OnRowDoubleClick: TFtTableRowDblClickEvent read FOnRowDoubleClick write SetOnRowDoubleClick;
+    property OnSelect: TFtTableSelectEvent read FOnSelect write SetOnSelect;
+    property OnActivate: TFtTableActivateEvent read FOnActivate write SetOnActivate;
     property OnColumnClick: TFtTableColumnClickEvent read FOnColumnClick write SetOnColumnClick;
+    property OnColumnResize: TFtTableColumnResizeEvent read FOnColumnResize write SetOnColumnResize;
   end;
 
   { TFtIconView — Flow Grid / Icon View widget }
@@ -210,8 +232,8 @@ type
     FOnContextMenu: TFtIconContextMenuEvent;
 
     function  GetItemCount: Integer;
-    function  GetItemCaption(AIndex: Integer): string;
-    procedure SetItemCaption(AIndex: Integer; const ACaption: string);
+    function  GetItemText(AIndex: Integer): string;
+    procedure SetItemText(AIndex: Integer; const ACaption: string);
     function  GetItemSubtext(AIndex: Integer): string;
     procedure SetItemSubtext(AIndex: Integer; const ASubtext: string);
     function  GetItemIcon(AIndex: Integer): TFtBitmap;
@@ -269,7 +291,7 @@ type
     procedure ScrollIntoView(AIndex: Integer);
 
     property ItemCount: Integer read GetItemCount;
-    property Captions[AIndex: Integer]: string read GetItemCaption write SetItemCaption;
+    property Texts[AIndex: Integer]: string read GetItemText write SetItemText;
     property Subtexts[AIndex: Integer]: string read GetItemSubtext write SetItemSubtext;
     property Icons[AIndex: Integer]: TFtBitmap read GetItemIcon write SetItemIcon;
     property IconNames[AIndex: Integer]: string read GetItemIconName write SetItemIconName;
@@ -297,36 +319,33 @@ implementation
 { C Callback Dispatchers }
 
 procedure TreeNodeSelectDispatcher(ATreeView: Pointer; ANode: Pointer; AUserData: Pointer); cdecl;
-var
-  nodeObj: TFtTreeNode;
 begin
   if (AUserData <> nil) and (ANode <> nil) then
-  begin
-    nodeObj := TFtTreeNode.Wrap(ANode, False);
-    try
-      TFtTreeView(AUserData).DoSelect(nodeObj);
-    finally
-      nodeObj.Free;
-    end;
-  end;
+    TFtTreeView(AUserData).DoSelect(TFtTreeView(AUserData).ResolveNode(ANode));
 end;
 
-procedure TableRowSelectDispatcher(ATable: Pointer; ARowIndex: cint32; AUserData: Pointer); cdecl;
+procedure TableSelectDispatcher(ATable: Pointer; ARowIndex: cint32; AUserData: Pointer); cdecl;
 begin
   if AUserData <> nil then
-    TFtTable(AUserData).DoSelectRow(ARowIndex);
+    TFtTable(AUserData).DoSelect(ARowIndex);
 end;
 
 procedure TableRowDblClickDispatcher(ATable: Pointer; ARowIndex: cint32; AUserData: Pointer); cdecl;
 begin
   if AUserData <> nil then
-    TFtTable(AUserData).DoRowDoubleClick(ARowIndex);
+    TFtTable(AUserData).DoActivate(ARowIndex);
 end;
 
 procedure TableColumnClickDispatcher(ATable: Pointer; AColIndex: cint32; AUserData: Pointer); cdecl;
 begin
   if AUserData <> nil then
     TFtTable(AUserData).DoColumnClick(AColIndex);
+end;
+
+procedure TableColumnResizeDispatcher(ATable: Pointer; AColIndex: cint32; ANewWidth: Double; AUserData: Pointer); cdecl;
+begin
+  if AUserData <> nil then
+    TFtTable(AUserData).DoColumnResize(AColIndex, ANewWidth);
 end;
 
 procedure IconViewSelectDispatcher(ASender: Pointer; AItemIndex: cint32; AUserData: Pointer); cdecl;
@@ -349,50 +368,53 @@ end;
 
 { TFtTreeNode }
 
-constructor TFtTreeNode.Wrap(AHandle: Pointer; AOwnsHandle: Boolean = False);
+constructor TFtTreeNode.Wrap(AHandle: Pointer; AOwnsHandle: Boolean = False; ATree: TFtTreeView = nil);
 begin
   inherited Create;
   FHandle := AHandle;
   FOwnsHandle := AOwnsHandle;
+  FTree := ATree;
 end;
 
 destructor TFtTreeNode.Destroy;
 begin
+  if (FTree <> nil) and (FTree.FNodes <> nil) then
+    FTree.FNodes.Remove(Self);
   inherited Destroy;
 end;
 
 function TFtTreeNode.GetText: string;
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_get_text) then
-    Result := StrPas(ft_treenode_get_text(FHandle))
+  if (FHandle <> nil) and Assigned(ft_tree_node_get_text) then
+    Result := StrPas(ft_tree_node_get_text(FHandle))
   else
     Result := '';
 end;
 
 procedure TFtTreeNode.SetText(const AValue: string);
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_set_text) then
-    ft_treenode_set_text(FHandle, PChar(AValue));
+  if (FHandle <> nil) and Assigned(ft_tree_node_set_text) then
+    ft_tree_node_set_text(FHandle, PChar(AValue));
 end;
 
 function TFtTreeNode.GetExpanded: Boolean;
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_get_expanded) then
-    Result := (ft_treenode_get_expanded(FHandle) <> 0)
+  if (FHandle <> nil) and Assigned(ft_tree_node_get_expanded) then
+    Result := (ft_tree_node_get_expanded(FHandle) <> 0)
   else
     Result := False;
 end;
 
 procedure TFtTreeNode.SetExpanded(AValue: Boolean);
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_set_expanded) then
-    ft_treenode_set_expanded(FHandle, Ord(AValue));
+  if (FHandle <> nil) and Assigned(ft_tree_node_set_expanded) then
+    ft_tree_node_set_expanded(FHandle, Ord(AValue));
 end;
 
 function TFtTreeNode.GetChildCount: Integer;
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_get_child_count) then
-    Result := ft_treenode_get_child_count(FHandle)
+  if (FHandle <> nil) and Assigned(ft_tree_node_get_child_count) then
+    Result := ft_tree_node_get_child_count(FHandle)
   else
     Result := 0;
 end;
@@ -401,11 +423,16 @@ function TFtTreeNode.GetChild(AIndex: Integer): TFtTreeNode;
 var
   ch: Pointer;
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_get_child) then
+  if (FHandle <> nil) and Assigned(ft_tree_node_get_child) then
   begin
-    ch := ft_treenode_get_child(FHandle, AIndex);
+    ch := ft_tree_node_get_child(FHandle, AIndex);
     if ch <> nil then
-      Result := TFtTreeNode.Wrap(ch, False)
+    begin
+      if FTree <> nil then
+        Result := FTree.ResolveNode(ch)
+      else
+        Result := TFtTreeNode.Wrap(ch, False);
+    end
     else
       Result := nil;
   end
@@ -417,11 +444,16 @@ function TFtTreeNode.GetParent: TFtTreeNode;
 var
   ph: Pointer;
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_get_parent) then
+  if (FHandle <> nil) and Assigned(ft_tree_node_get_parent) then
   begin
-    ph := ft_treenode_get_parent(FHandle);
+    ph := ft_tree_node_get_parent(FHandle);
     if ph <> nil then
-      Result := TFtTreeNode.Wrap(ph, False)
+    begin
+      if FTree <> nil then
+        Result := FTree.ResolveNode(ph)
+      else
+        Result := TFtTreeNode.Wrap(ph, False);
+    end
     else
       Result := nil;
   end
@@ -431,41 +463,46 @@ end;
 
 function TFtTreeNode.GetTag: Integer;
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_get_tag) then
-    Result := ft_treenode_get_tag(FHandle)
+  if (FHandle <> nil) and Assigned(ft_tree_node_get_tag) then
+    Result := ft_tree_node_get_tag(FHandle)
   else
     Result := 0;
 end;
 
 procedure TFtTreeNode.SetTag(AValue: Integer);
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_set_tag) then
-    ft_treenode_set_tag(FHandle, AValue);
+  if (FHandle <> nil) and Assigned(ft_tree_node_set_tag) then
+    ft_tree_node_set_tag(FHandle, AValue);
 end;
 
 function TFtTreeNode.GetData: Pointer;
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_get_data) then
-    Result := ft_treenode_get_data(FHandle)
+  if (FHandle <> nil) and Assigned(ft_tree_node_get_data) then
+    Result := ft_tree_node_get_data(FHandle)
   else
     Result := nil;
 end;
 
 procedure TFtTreeNode.SetData(AValue: Pointer);
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_set_data) then
-    ft_treenode_set_data(FHandle, AValue);
+  if (FHandle <> nil) and Assigned(ft_tree_node_set_data) then
+    ft_tree_node_set_data(FHandle, AValue);
 end;
 
 function TFtTreeNode.AddChild(const AText: string): TFtTreeNode;
 var
   ch: Pointer;
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_add_child) then
+  if (FHandle <> nil) and Assigned(ft_tree_node_add_child) then
   begin
-    ch := ft_treenode_add_child(FHandle, PChar(AText));
+    ch := ft_tree_node_add_child(FHandle, PChar(AText));
     if ch <> nil then
-      Result := TFtTreeNode.Wrap(ch, False)
+    begin
+      if FTree <> nil then
+        Result := FTree.ResolveNode(ch)
+      else
+        Result := TFtTreeNode.Wrap(ch, False);
+    end
     else
       Result := nil;
   end
@@ -474,9 +511,17 @@ begin
 end;
 
 procedure TFtTreeNode.DeleteChild(AIndex: Integer);
+var
+  ch: Pointer;
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_delete_child) then
-    ft_treenode_delete_child(FHandle, AIndex);
+  if (FTree <> nil) and (FHandle <> nil) and Assigned(ft_tree_node_get_child) then
+  begin
+    ch := ft_tree_node_get_child(FHandle, AIndex);
+    if ch <> nil then
+      FTree.ReleaseNode(ch);
+  end;
+  if (FHandle <> nil) and Assigned(ft_tree_node_delete_child) then
+    ft_tree_node_delete_child(FHandle, AIndex);
 end;
 
 procedure TFtTreeNode.SetIcon(ABitmap: TFtBitmap);
@@ -484,17 +529,17 @@ var
   bh: Pointer;
 begin
   if ABitmap <> nil then bh := ABitmap.Handle else bh := nil;
-  if (FHandle <> nil) and Assigned(ft_treenode_set_icon) then
-    ft_treenode_set_icon(FHandle, bh);
+  if (FHandle <> nil) and Assigned(ft_tree_node_set_icon) then
+    ft_tree_node_set_icon(FHandle, bh);
 end;
 
 function TFtTreeNode.GetIcon(): TFtBitmap;
 var
   bh: Pointer;
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_get_icon) then
+  if (FHandle <> nil) and Assigned(ft_tree_node_get_icon) then
   begin
-    bh := ft_treenode_get_icon(FHandle);
+    bh := ft_tree_node_get_icon(FHandle);
     if bh <> nil then
       Result := TFtBitmap.Wrap(bh, False)
     else
@@ -509,17 +554,17 @@ var
   bh: Pointer;
 begin
   if ABitmap <> nil then bh := ABitmap.Handle else bh := nil;
-  if (FHandle <> nil) and Assigned(ft_treenode_set_icon_selected) then
-    ft_treenode_set_icon_selected(FHandle, bh);
+  if (FHandle <> nil) and Assigned(ft_tree_node_set_icon_selected) then
+    ft_tree_node_set_icon_selected(FHandle, bh);
 end;
 
 function TFtTreeNode.GetIconSelected(): TFtBitmap;
 var
   bh: Pointer;
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_get_icon_selected) then
+  if (FHandle <> nil) and Assigned(ft_tree_node_get_icon_selected) then
   begin
-    bh := ft_treenode_get_icon_selected(FHandle);
+    bh := ft_tree_node_get_icon_selected(FHandle);
     if bh <> nil then
       Result := TFtBitmap.Wrap(bh, False)
     else
@@ -534,14 +579,14 @@ var
   v: cint32;
 begin
   if AValue then v := 1 else v := 0;
-  if (FHandle <> nil) and Assigned(ft_treenode_set_is_header) then
-    ft_treenode_set_is_header(FHandle, v);
+  if (FHandle <> nil) and Assigned(ft_tree_node_set_is_header) then
+    ft_tree_node_set_is_header(FHandle, v);
 end;
 
 function TFtTreeNode.GetIsHeader(): Boolean;
 begin
-  if (FHandle <> nil) and Assigned(ft_treenode_get_is_header) then
-    Result := ft_treenode_get_is_header(FHandle) <> 0
+  if (FHandle <> nil) and Assigned(ft_tree_node_get_is_header) then
+    Result := ft_tree_node_get_is_header(FHandle) <> 0
   else
     Result := False;
 end;
@@ -552,13 +597,75 @@ constructor TFtTreeView.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer);
 var
   pHandle, h: Pointer;
 begin
-  inherited Create(AParent, AX, AY, AW, AH);
+  CreateRaw(AParent);
+  FNodes := TFPList.Create;
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_treeview_create) then
-    h := ft_treeview_create(pHandle, AX, AY, AW, AH)
+  if Assigned(ft_tree_view_create) then
+    h := ft_tree_view_create(pHandle, AX, AY, AW, AH)
   else
     h := nil;
   SetHandle(h, True);
+end;
+
+destructor TFtTreeView.Destroy;
+begin
+  ClearNodeCache();
+  FreeAndNil(FNodes);
+  inherited Destroy;
+end;
+
+function TFtTreeView.ResolveNode(AHandle: Pointer): TFtTreeNode;
+var
+  i: Integer;
+  node: TFtTreeNode;
+begin
+  if AHandle = nil then
+    Exit(nil);
+  if FNodes = nil then
+    FNodes := TFPList.Create;
+  for i := 0 to FNodes.Count - 1 do
+  begin
+    node := TFtTreeNode(FNodes[i]);
+    if node.Handle = AHandle then
+      Exit(node);
+  end;
+  Result := TFtTreeNode.Wrap(AHandle, False, Self);
+  FNodes.Add(Result);
+end;
+
+procedure TFtTreeView.ReleaseNode(AHandle: Pointer);
+var
+  i: Integer;
+  node: TFtTreeNode;
+begin
+  if (AHandle = nil) or (FNodes = nil) then
+    Exit;
+  for i := FNodes.Count - 1 downto 0 do
+  begin
+    node := TFtTreeNode(FNodes[i]);
+    if node.Handle = AHandle then
+    begin
+      FNodes.Delete(i);
+      node.FTree := nil;
+      node.Free;
+    end;
+  end;
+end;
+
+procedure TFtTreeView.ClearNodeCache();
+var
+  i: Integer;
+  node: TFtTreeNode;
+begin
+  if FNodes = nil then
+    Exit;
+  for i := 0 to FNodes.Count - 1 do
+  begin
+    node := TFtTreeNode(FNodes[i]);
+    node.FTree := nil;
+    node.Free;
+  end;
+  FNodes.Clear;
 end;
 
 function TFtTreeView.AddRoot(const AText: string): TFtTreeNode;
@@ -571,13 +678,10 @@ var
   ph, nh: Pointer;
 begin
   if AParentNode <> nil then ph := AParentNode.Handle else ph := nil;
-  if (Handle <> nil) and Assigned(ft_treeview_add_node) then
+  if (Handle <> nil) and Assigned(ft_tree_view_add_node) then
   begin
-    nh := ft_treeview_add_node(Handle, PChar(AText), ph);
-    if nh <> nil then
-      Result := TFtTreeNode.Wrap(nh, False)
-    else
-      Result := nil;
+    nh := ft_tree_view_add_node(Handle, PChar(AText), ph);
+    Result := ResolveNode(nh);
   end
   else
     Result := nil;
@@ -585,21 +689,19 @@ end;
 
 procedure TFtTreeView.Clear();
 begin
-  if (Handle <> nil) and Assigned(ft_treeview_clear) then
-    ft_treeview_clear(Handle);
+  if (Handle <> nil) and Assigned(ft_tree_view_clear) then
+    ft_tree_view_clear(Handle);
+  ClearNodeCache();
 end;
 
 function TFtTreeView.GetRoot: TFtTreeNode;
 var
   rh: Pointer;
 begin
-  if (Handle <> nil) and Assigned(ft_treeview_get_root) then
+  if (Handle <> nil) and Assigned(ft_tree_view_get_root) then
   begin
-    rh := ft_treeview_get_root(Handle);
-    if rh <> nil then
-      Result := TFtTreeNode.Wrap(rh, False)
-    else
-      Result := nil;
+    rh := ft_tree_view_get_root(Handle);
+    Result := ResolveNode(rh);
   end
   else
     Result := nil;
@@ -609,13 +711,10 @@ function TFtTreeView.GetSelectedNode: TFtTreeNode;
 var
   sh: Pointer;
 begin
-  if (Handle <> nil) and Assigned(ft_treeview_get_selected_node) then
+  if (Handle <> nil) and Assigned(ft_tree_view_get_selected_node) then
   begin
-    sh := ft_treeview_get_selected_node(Handle);
-    if sh <> nil then
-      Result := TFtTreeNode.Wrap(sh, False)
-    else
-      Result := nil;
+    sh := ft_tree_view_get_selected_node(Handle);
+    Result := ResolveNode(sh);
   end
   else
     Result := nil;
@@ -626,43 +725,43 @@ var
   sh: Pointer;
 begin
   if AValue <> nil then sh := AValue.Handle else sh := nil;
-  if (Handle <> nil) and Assigned(ft_treeview_set_selected_node) then
-    ft_treeview_set_selected_node(Handle, sh);
+  if (Handle <> nil) and Assigned(ft_tree_view_set_selected_node) then
+    ft_tree_view_set_selected_node(Handle, sh);
 end;
 
 function TFtTreeView.GetItemHeight: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_treeview_get_item_height) then
-    Result := ft_treeview_get_item_height(Handle)
+  if (Handle <> nil) and Assigned(ft_tree_view_get_item_height) then
+    Result := ft_tree_view_get_item_height(Handle)
   else
     Result := 24.0;
 end;
 
 procedure TFtTreeView.SetItemHeight(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_treeview_set_item_height) then
-    ft_treeview_set_item_height(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_tree_view_set_item_height) then
+    ft_tree_view_set_item_height(Handle, AValue);
 end;
 
 function TFtTreeView.GetIndentWidth: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_treeview_get_indent_width) then
-    Result := ft_treeview_get_indent_width(Handle)
+  if (Handle <> nil) and Assigned(ft_tree_view_get_indent_width) then
+    Result := ft_tree_view_get_indent_width(Handle)
   else
     Result := 16.0;
 end;
 
 procedure TFtTreeView.SetIndentWidth(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_treeview_set_indent_width) then
-    ft_treeview_set_indent_width(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_tree_view_set_indent_width) then
+    ft_tree_view_set_indent_width(Handle, AValue);
 end;
 
 procedure TFtTreeView.SetOnSelect(AValue: TFtTreeNodeSelectEvent);
 begin
   FOnSelect := AValue;
-  if (Handle <> nil) and Assigned(ft_treeview_on_select) then
-    ft_treeview_on_select(Handle, @TreeNodeSelectDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_tree_view_on_select) then
+    ft_tree_view_on_select(Handle, @TreeNodeSelectDispatcher, Self);
 end;
 
 procedure TFtTreeView.DoSelect(ANode: TFtTreeNode);
@@ -677,7 +776,7 @@ constructor TFtTable.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer);
 var
   pHandle, h: Pointer;
 begin
-  inherited Create(AParent, AX, AY, AW, AH);
+  CreateRaw(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
   if Assigned(ft_table_create) then
     h := ft_table_create(pHandle, AX, AY, AW, AH)
@@ -686,7 +785,7 @@ begin
   SetHandle(h, True);
 end;
 
-function TFtTable.AddColumn(const ATitle: string; AWidth: Double; AAlignment: TFtTextAlign = ftaLeft): Integer;
+function TFtTable.AddColumn(const ATitle: string; AWidth: Double; AAlignment: TFtTextAlignment = fttaLeft): Integer;
 begin
   if (Handle <> nil) and Assigned(ft_table_add_column) then
     Result := ft_table_add_column(Handle, PChar(ATitle), AWidth, Ord(AAlignment))
@@ -730,18 +829,18 @@ begin
     ft_table_set_column_width(Handle, AColIdx, AValue);
 end;
 
-function TFtTable.GetColumnAlign(AColIdx: Integer): TFtTextAlign;
+function TFtTable.GetColumnAlign(AColIdx: Integer): TFtTextAlignment;
 begin
-  if (Handle <> nil) and Assigned(ft_table_get_column_align) then
-    Result := TFtTextAlign(ft_table_get_column_align(Handle, AColIdx))
+  if (Handle <> nil) and Assigned(ft_table_get_column_alignment) then
+    Result := TFtTextAlignment(ft_table_get_column_alignment(Handle, AColIdx))
   else
-    Result := ftaLeft;
+    Result := fttaLeft;
 end;
 
-procedure TFtTable.SetColumnAlign(AColIdx: Integer; AValue: TFtTextAlign);
+procedure TFtTable.SetColumnAlign(AColIdx: Integer; AValue: TFtTextAlignment);
 begin
-  if (Handle <> nil) and Assigned(ft_table_set_column_align) then
-    ft_table_set_column_align(Handle, AColIdx, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_table_set_column_alignment) then
+    ft_table_set_column_alignment(Handle, AColIdx, Ord(AValue));
 end;
 
 function TFtTable.GetColumnSortOrder(AColIdx: Integer): TFtSortOrder;
@@ -797,10 +896,10 @@ begin
     ft_table_delete_row(Handle, ARowIdx);
 end;
 
-procedure TFtTable.ClearRows();
+procedure TFtTable.Clear();
 begin
-  if (Handle <> nil) and Assigned(ft_table_clear_rows) then
-    ft_table_clear_rows(Handle);
+  if (Handle <> nil) and Assigned(ft_table_clear) then
+    ft_table_clear(Handle);
 end;
 
 procedure TFtTable.ClearAll();
@@ -991,30 +1090,30 @@ begin
     ft_table_set_zebra_striping(Handle, Ord(AValue));
 end;
 
-procedure TFtTable.SetOnSelectRow(AValue: TFtTableRowSelectEvent);
+procedure TFtTable.SetOnSelect(AValue: TFtTableSelectEvent);
 begin
-  FOnSelectRow := AValue;
-  if (Handle <> nil) and Assigned(ft_table_on_select_row) then
-    ft_table_on_select_row(Handle, @TableRowSelectDispatcher, Self);
+  FOnSelect := AValue;
+  if (Handle <> nil) and Assigned(ft_table_on_select) then
+    ft_table_on_select(Handle, @TableSelectDispatcher, Self);
 end;
 
-procedure TFtTable.SetOnRowDoubleClick(AValue: TFtTableRowDblClickEvent);
+procedure TFtTable.SetOnActivate(AValue: TFtTableActivateEvent);
 begin
-  FOnRowDoubleClick := AValue;
-  if (Handle <> nil) and Assigned(ft_table_on_row_double_click) then
-    ft_table_on_row_double_click(Handle, @TableRowDblClickDispatcher, Self);
+  FOnActivate := AValue;
+  if (Handle <> nil) and Assigned(ft_table_on_activate) then
+    ft_table_on_activate(Handle, @TableRowDblClickDispatcher, Self);
 end;
 
-procedure TFtTable.DoSelectRow(ARowIndex: Integer);
+procedure TFtTable.DoSelect(ARowIndex: Integer);
 begin
-  if Assigned(FOnSelectRow) then
-    FOnSelectRow(Self, ARowIndex);
+  if Assigned(FOnSelect) then
+    FOnSelect(Self, ARowIndex);
 end;
 
-procedure TFtTable.DoRowDoubleClick(ARowIndex: Integer);
+procedure TFtTable.DoActivate(ARowIndex: Integer);
 begin
-  if Assigned(FOnRowDoubleClick) then
-    FOnRowDoubleClick(Self, ARowIndex);
+  if Assigned(FOnActivate) then
+    FOnActivate(Self, ARowIndex);
 end;
 
 procedure TFtTable.SetOnColumnClick(AValue: TFtTableColumnClickEvent);
@@ -1030,13 +1129,94 @@ begin
     FOnColumnClick(Self, AColIndex);
 end;
 
+function TFtTable.GetAllowColumnResize: Boolean;
+begin
+  if (Handle <> nil) and Assigned(ft_table_get_allow_column_resize) then
+    Result := (ft_table_get_allow_column_resize(Handle) <> 0)
+  else
+    Result := False;
+end;
+
+procedure TFtTable.SetAllowColumnResize(AValue: Boolean);
+begin
+  if (Handle <> nil) and Assigned(ft_table_set_allow_column_resize) then
+    ft_table_set_allow_column_resize(Handle, Ord(AValue));
+end;
+
+procedure TFtTable.SetColumnResizable(AColIdx: Integer; AResizable: Boolean);
+begin
+  if (Handle <> nil) and Assigned(ft_table_set_column_resizable) then
+    ft_table_set_column_resizable(Handle, AColIdx, Ord(AResizable));
+end;
+
+function TFtTable.GetColumnResizable(AColIdx: Integer): Boolean;
+begin
+  if (Handle <> nil) and Assigned(ft_table_get_column_resizable) then
+    Result := (ft_table_get_column_resizable(Handle, AColIdx) <> 0)
+  else
+    Result := True;
+end;
+
+procedure TFtTable.SetColumnMinWidth(AColIdx: Integer; AMinWidth: Double);
+begin
+  if (Handle <> nil) and Assigned(ft_table_set_column_min_width) then
+    ft_table_set_column_min_width(Handle, AColIdx, AMinWidth);
+end;
+
+function TFtTable.GetColumnMinWidth(AColIdx: Integer): Double;
+begin
+  if (Handle <> nil) and Assigned(ft_table_get_column_min_width) then
+    Result := ft_table_get_column_min_width(Handle, AColIdx)
+  else
+    Result := 0.0;
+end;
+
+procedure TFtTable.SetColumnMaxWidth(AColIdx: Integer; AMaxWidth: Double);
+begin
+  if (Handle <> nil) and Assigned(ft_table_set_column_max_width) then
+    ft_table_set_column_max_width(Handle, AColIdx, AMaxWidth);
+end;
+
+function TFtTable.GetColumnMaxWidth(AColIdx: Integer): Double;
+begin
+  if (Handle <> nil) and Assigned(ft_table_get_column_max_width) then
+    Result := ft_table_get_column_max_width(Handle, AColIdx)
+  else
+    Result := 0.0;
+end;
+
+procedure TFtTable.AutoFitColumn(AColIdx: Integer);
+begin
+  if (Handle <> nil) and Assigned(ft_table_auto_fit_column) then
+    ft_table_auto_fit_column(Handle, AColIdx);
+end;
+
+procedure TFtTable.AutoFitColumns();
+begin
+  if (Handle <> nil) and Assigned(ft_table_auto_fit_columns) then
+    ft_table_auto_fit_columns(Handle);
+end;
+
+procedure TFtTable.SetOnColumnResize(AValue: TFtTableColumnResizeEvent);
+begin
+  FOnColumnResize := AValue;
+  if (Handle <> nil) and Assigned(ft_table_on_column_resize) then
+    ft_table_on_column_resize(Handle, @TableColumnResizeDispatcher, Self);
+end;
+
+procedure TFtTable.DoColumnResize(AColIndex: Integer; ANewWidth: Double);
+begin
+  if Assigned(FOnColumnResize) then
+    FOnColumnResize(Self, AColIndex, ANewWidth);
+end;
+
 { TFtIconView }
 
 constructor TFtIconView.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer);
 var
   pHandle, h: Pointer;
 begin
-  inherited Create(AParent, AX, AY, AW, AH);
+  CreateRaw(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
   if Assigned(ft_icon_view_create) then
     h := ft_icon_view_create(pHandle, AX, AY, AW, AH)
@@ -1095,13 +1275,13 @@ begin
     Result := 0;
 end;
 
-function TFtIconView.GetItemCaption(AIndex: Integer): string;
+function TFtIconView.GetItemText(AIndex: Integer): string;
 var
   p: PChar;
 begin
-  if (Handle <> nil) and Assigned(ft_icon_view_get_item_caption) then
+  if (Handle <> nil) and Assigned(ft_icon_view_get_item_text) then
   begin
-    p := ft_icon_view_get_item_caption(Handle, AIndex);
+    p := ft_icon_view_get_item_text(Handle, AIndex);
     if p <> nil then
       Result := StrPas(p)
     else
@@ -1111,10 +1291,10 @@ begin
     Result := '';
 end;
 
-procedure TFtIconView.SetItemCaption(AIndex: Integer; const ACaption: string);
+procedure TFtIconView.SetItemText(AIndex: Integer; const ACaption: string);
 begin
-  if (Handle <> nil) and Assigned(ft_icon_view_set_item_caption) then
-    ft_icon_view_set_item_caption(Handle, AIndex, PChar(ACaption));
+  if (Handle <> nil) and Assigned(ft_icon_view_set_item_text) then
+    ft_icon_view_set_item_text(Handle, AIndex, PChar(ACaption));
 end;
 
 function TFtIconView.GetItemSubtext(AIndex: Integer): string;
@@ -1386,15 +1566,15 @@ end;
 procedure TFtIconView.SetOnSelect(AValue: TFtIconSelectEvent);
 begin
   FOnSelect := AValue;
-  if (Handle <> nil) and Assigned(ft_icon_view_on_select_item) then
-    ft_icon_view_on_select_item(Handle, @IconViewSelectDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_icon_view_on_select) then
+    ft_icon_view_on_select(Handle, @IconViewSelectDispatcher, Self);
 end;
 
 procedure TFtIconView.SetOnActivate(AValue: TFtIconActivateEvent);
 begin
   FOnActivate := AValue;
-  if (Handle <> nil) and Assigned(ft_icon_view_on_item_activate) then
-    ft_icon_view_on_item_activate(Handle, @IconViewActivateDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_icon_view_on_activate) then
+    ft_icon_view_on_activate(Handle, @IconViewActivateDispatcher, Self);
 end;
 
 procedure TFtIconView.SetOnContextMenu(AValue: TFtIconContextMenuEvent);

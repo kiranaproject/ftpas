@@ -25,7 +25,7 @@ type
   TFtMainMenu = class;
 
   { Event Signatures }
-  TFtMenuClickEvent = procedure(Sender: TFtMenuItem) of object;
+  TFtMenuClickEvent = procedure(Sender: TObject) of object;
 
   { TFtMenuItem — Item inside popup menu or main menu }
   TFtMenuItem = class
@@ -33,8 +33,8 @@ type
     FHandle: Pointer;
     FOnClick: TFtMenuClickEvent;
 
-    function  GetCaption: string;
-    procedure SetCaption(const AValue: string);
+    function  GetText: string;
+    procedure SetText(const AValue: string);
     function  GetShortcut: string;
     procedure SetShortcut(const AValue: string);
     function  GetEnabled: Boolean;
@@ -55,7 +55,7 @@ type
     procedure SetSubMenu(ASubMenu: TFtPopupMenu);
 
     property Handle: Pointer read FHandle;
-    property Caption: string read GetCaption write SetCaption;
+    property Text: string read GetText write SetText;
     property Shortcut: string read GetShortcut write SetShortcut;
     property Enabled: Boolean read GetEnabled write SetEnabled;
     property Checked: Boolean read GetChecked write SetChecked;
@@ -129,18 +129,18 @@ begin
     FOnClick(Self);
 end;
 
-function TFtMenuItem.GetCaption: string;
+function TFtMenuItem.GetText: string;
 begin
-  if (FHandle <> nil) and Assigned(ft_menu_item_get_caption) then
-    Result := StrPas(ft_menu_item_get_caption(FHandle))
+  if (FHandle <> nil) and Assigned(ft_menu_item_get_text) then
+    Result := StrPas(ft_menu_item_get_text(FHandle))
   else
     Result := '';
 end;
 
-procedure TFtMenuItem.SetCaption(const AValue: string);
+procedure TFtMenuItem.SetText(const AValue: string);
 begin
-  if (FHandle <> nil) and Assigned(ft_menu_item_set_caption) then
-    ft_menu_item_set_caption(FHandle, PChar(AValue));
+  if (FHandle <> nil) and Assigned(ft_menu_item_set_text) then
+    ft_menu_item_set_text(FHandle, PChar(AValue));
 end;
 
 function TFtMenuItem.GetShortcut: string;

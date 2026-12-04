@@ -47,7 +47,7 @@ const
     '      anchors.leftMargin: mainWindow.controlsInsetLeft + 8;' + LineEnding +
     '      anchors.verticalCenter: parent.verticalCenter;' + LineEnding +
     '      height: 32;' + LineEnding +
-    '      spacing: 6;' + LineEnding +
+    '      gap: 6;' + LineEnding +
     LineEnding +
     '      Button {' + LineEnding +
     '        id: tab1;' + LineEnding +
@@ -94,7 +94,7 @@ const
     '      anchors.left: parent.left;' + LineEnding +
     '      anchors.leftMargin: 12;' + LineEnding +
     '      anchors.verticalCenter: parent.verticalCenter;' + LineEnding +
-    '      spacing: 8;' + LineEnding +
+    '      gap: 8;' + LineEnding +
     LineEnding +
     '      Button {' + LineEnding +
     '        id: btnBack;' + LineEnding +
@@ -155,9 +155,9 @@ const
     '    anchors.bottom: statusBar.top;' + LineEnding +
     '    anchors.margins: 16;' + LineEnding +
     '    color: "#313244";' + LineEnding +
-    '    radius: 8;' + LineEnding +
+    '    cornerRadius: 8;' + LineEnding +
     LineEnding +
-    '    Text {' + LineEnding +
+    '    Label {' + LineEnding +
     '      id: pageHeader;' + LineEnding +
     '      anchors.top: parent.top;' + LineEnding +
     '      anchors.left: parent.left;' + LineEnding +
@@ -166,7 +166,7 @@ const
     '      color: "#89b4fa";' + LineEnding +
     '    }' + LineEnding +
     LineEnding +
-    '    Text {' + LineEnding +
+    '    Label {' + LineEnding +
     '      id: urlStatus;' + LineEnding +
     '      anchors.top: pageHeader.bottom;' + LineEnding +
     '      anchors.left: parent.left;' + LineEnding +
@@ -181,7 +181,7 @@ const
     '      anchors.left: parent.left;' + LineEnding +
     '      anchors.leftMargin: 24;' + LineEnding +
     '      anchors.topMargin: 20;' + LineEnding +
-    '      spacing: 12;' + LineEnding +
+    '      gap: 12;' + LineEnding +
     LineEnding +
     '      Button {' + LineEnding +
     '        id: btnAction;' + LineEnding +
@@ -192,7 +192,7 @@ const
     '        }' + LineEnding +
     '      }' + LineEnding +
     LineEnding +
-    '      Text {' + LineEnding +
+    '      Label {' + LineEnding +
     '        anchors.verticalCenter: parent.verticalCenter;' + LineEnding +
     '        text: "Total Action Clicks: " + mainWindow.counterClicks;' + LineEnding +
     '        color: "#a6e3a1";' + LineEnding +
@@ -209,7 +209,7 @@ const
     '    height: 28;' + LineEnding +
     '    color: "#181825";' + LineEnding +
     LineEnding +
-    '    Text {' + LineEnding +
+    '    Label {' + LineEnding +
     '      anchors.left: parent.left;' + LineEnding +
     '      anchors.leftMargin: 12;' + LineEnding +
     '      anchors.verticalCenter: parent.verticalCenter;' + LineEnding +

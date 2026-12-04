@@ -32,10 +32,10 @@ type
     FSubmitBtn: TFtButton;
     FResetBtn: TFtButton;
 
-    procedure HandleSliderChange(Sender: TFtSlider; NewValue: Double);
-    procedure HandleSwitchToggle(Sender: TFtSwitch; Toggled: Boolean);
-    procedure HandleSubmitClick(Sender: TFtButton);
-    procedure HandleResetClick(Sender: TFtButton);
+    procedure HandleSliderChange(Sender: TObject; NewValue: Double);
+    procedure HandleSwitchToggle(Sender: TObject; Toggled: Boolean);
+    procedure HandleSubmitClick(Sender: TObject);
+    procedure HandleResetClick(Sender: TObject);
   public
     constructor Create(); reintroduce;
   end;
@@ -73,7 +73,7 @@ begin
   lbl := TFtLabel.Create(Self, 30, 204, 100, 24, 'Dark Theme:');
   FDarkModeSwitch := TFtSwitch.Create(Self, 150, 202, 54, 28);
   FDarkModeSwitch.Checked := FtApp.DarkMode;
-  FDarkModeSwitch.OnToggle := @HandleSwitchToggle;
+  FDarkModeSwitch.OnChange := @HandleSwitchToggle;
 
   { Slider }
   lbl := TFtLabel.Create(Self, 30, 250, 100, 24, 'Volume Level:');
@@ -99,13 +99,13 @@ begin
   FResetBtn.OnClick := @HandleResetClick;
 end;
 
-procedure TFormControlsWindow.HandleSliderChange(Sender: TFtSlider; NewValue: Double);
+procedure TFormControlsWindow.HandleSliderChange(Sender: TObject; NewValue: Double);
 begin
   FProgressBar.Value := NewValue;
   FStatusLabel.Text := Format('Volume set to %0.0f%%', [NewValue]);
 end;
 
-procedure TFormControlsWindow.HandleSwitchToggle(Sender: TFtSwitch; Toggled: Boolean);
+procedure TFormControlsWindow.HandleSwitchToggle(Sender: TObject; Toggled: Boolean);
 begin
   FtApp.DarkMode := Toggled;
   if Toggled then
@@ -114,7 +114,7 @@ begin
     FStatusLabel.Text := 'Light mode activated';
 end;
 
-procedure TFormControlsWindow.HandleSubmitClick(Sender: TFtButton);
+procedure TFormControlsWindow.HandleSubmitClick(Sender: TObject);
 var
   msg: string;
 begin
@@ -127,7 +127,7 @@ begin
   TFtMessageDialog.ShowInfo('Profile Saved', 'Successfully Recorded', msg);
 end;
 
-procedure TFormControlsWindow.HandleResetClick(Sender: TFtButton);
+procedure TFormControlsWindow.HandleResetClick(Sender: TObject);
 begin
   FNameEntry.Text := '';
   FDeptCombo.SelectedIndex := 0;

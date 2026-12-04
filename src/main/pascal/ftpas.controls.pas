@@ -18,17 +18,18 @@ unit ftpas.controls;
 interface
 
 uses
-  ctypes, Classes, SysUtils, ftpas.api, ftpas.types, ftpas.canvas, ftpas.widget;
+  ctypes, Classes, SysUtils, ftpas.api, ftpas.types, ftpas.canvas, ftpas.widget,
+  ftpas.layouts;
 
 type
   { Forward Declarations }
   TFtButton = class;
+  TFtToggleButton = class;
   TFtWindowButton = class;
   TFtSwitch = class;
   TFtCheckBox = class;
   TFtRadioButton = class;
   TFtLabel = class;
-  TFtText = TFtLabel;
   TFtEntry = class;
   TFtTextArea = class;
   TFtComboBox = class;
@@ -41,45 +42,44 @@ type
   TFtSegmentedControl = class;
 
   { Event Signatures }
-  TFtButtonClickEvent     = procedure(Sender: TFtButton) of object;
-  TFtButtonHoverEvent     = procedure(Sender: TFtButton; Hovered: Boolean) of object;
-  TFtButtonPressEvent     = procedure(Sender: TFtButton; Pressed: Boolean) of object;
-  TFtButtonToggleEvent    = procedure(Sender: TFtButton; Toggled: Boolean) of object;
+  TFtButtonClickEvent     = procedure(Sender: TObject) of object;
+  TFtButtonHoverEvent     = procedure(Sender: TObject; Hovered: Boolean) of object;
+  TFtButtonPressEvent     = procedure(Sender: TObject; Pressed: Boolean) of object;
+  TFtButtonToggleEvent    = procedure(Sender: TObject; Toggled: Boolean) of object;
 
-  TFtWindowButtonClickEvent = procedure(Sender: TFtWindowButton) of object;
+  TFtWindowButtonClickEvent = procedure(Sender: TObject) of object;
 
-  TFtSwitchToggleEvent    = procedure(Sender: TFtSwitch; Toggled: Boolean) of object;
-  TFtSwitchChangeEvent   = procedure(Sender: TFtSwitch; Checked: Boolean) of object;
+  TFtSwitchChangeEvent   = procedure(Sender: TObject; Checked: Boolean) of object;
 
-  TFtCheckChangeEvent    = procedure(Sender: TFtCheckBox; Checked: Boolean) of object;
-  TFtRadioChangeEvent    = procedure(Sender: TFtRadioButton; Checked: Boolean) of object;
+  TFtCheckChangeEvent    = procedure(Sender: TObject; Checked: Boolean) of object;
+  TFtRadioChangeEvent    = procedure(Sender: TObject; Checked: Boolean) of object;
 
-  TFtTextChangeEvent     = procedure(Sender: TFtWidget; const Text: string) of object;
-  TFtTextSubmitEvent     = procedure(Sender: TFtWidget; const Text: string) of object;
+  TFtTextChangeEvent     = procedure(Sender: TObject; const Text: string) of object;
+  TFtTextSubmitEvent     = procedure(Sender: TObject; const Text: string) of object;
 
-  TFtComboChangeEvent    = procedure(Sender: TFtComboBox; SelectedIndex: Integer; const Text: string) of object;
-  TFtSegmentSelectEvent  = procedure(Sender: TFtSegmentedControl; SelectedIndex: Integer; const Text: string) of object;
-  TFtSliderChangeEvent   = procedure(Sender: TFtSlider; Value: Double) of object;
-  TFtScrollEvent         = procedure(Sender: TFtWidget; Value: Double) of object;
+  TFtComboChangeEvent    = procedure(Sender: TObject; SelectedIndex: Integer; const Text: string) of object;
+  TFtSegmentSelectEvent  = procedure(Sender: TObject; SelectedIndex: Integer; const Text: string) of object;
+  TFtSliderChangeEvent   = procedure(Sender: TObject; Value: Double) of object;
+  TFtScrollEvent         = procedure(Sender: TObject; Value: Double) of object;
 
-  TFtPathNavigateEvent   = procedure(Sender: TFtPathBar; const Path: string) of object;
-  TFtPathModeChangeEvent = procedure(Sender: TFtPathBar; Mode: TFtPathBarMode) of object;
+  TFtPathNavigateEvent   = procedure(Sender: TObject; const Path: string) of object;
+  TFtPathModeChangeEvent = procedure(Sender: TObject; Mode: TFtPathBarMode) of object;
 
-  TFtUrlSubmitEvent      = procedure(Sender: TFtUrlEntry; const Url: string) of object;
-  TFtUrlSecurityEvent    = procedure(Sender: TFtUrlEntry; SecurityState: TFtUrlSecurityState) of object;
-  TFtUrlBookmarkEvent    = procedure(Sender: TFtUrlEntry; Bookmarked: Boolean) of object;
+  TFtUrlSubmitEvent      = procedure(Sender: TObject; const Url: string) of object;
+  TFtUrlSecurityEvent    = procedure(Sender: TObject; SecurityState: TFtUrlSecurityState) of object;
+  TFtUrlBookmarkEvent    = procedure(Sender: TObject; Bookmarked: Boolean) of object;
 
   { TFtButton — Push button and toggle button }
   TFtButton = class(TFtWidget)
   private
-    FCaption: string;
+    FText: string;
     FOnClick: TFtButtonClickEvent;
     FOnHover: TFtButtonHoverEvent;
     FOnPress: TFtButtonPressEvent;
     FOnToggle: TFtButtonToggleEvent;
 
-    function  GetCaption: string;
-    procedure SetCaption(const AValue: string);
+    function  GetText: string;
+    procedure SetText(const AValue: string);
     function  GetCornerRadius: Double;
     procedure SetCornerRadius(AValue: Double);
     function  GetShadow: Boolean;
@@ -95,8 +95,8 @@ type
     procedure SetIconPosition(AValue: TFtButtonIconPosition);
     function  GetIconGap: Integer;
     procedure SetIconGap(AValue: Integer);
-    function  GetAlignment: TFtTextAlign;
-    procedure SetAlignment(AValue: TFtTextAlign);
+    function  GetAlignment: TFtTextAlignment;
+    procedure SetAlignment(AValue: TFtTextAlignment);
     function  GetPaddingX: Double;
     procedure SetPaddingX(AValue: Double);
 
@@ -127,7 +127,7 @@ type
     procedure SetOnPaint(AHandler: TFtButtonPaintCallback; AUserData: Pointer = nil);
     procedure SetOnPaintIcon(AHandler: TFtButtonPaintCallback; AUserData: Pointer = nil);
 
-    property Caption: string read GetCaption write SetCaption;
+    property Text: string read GetText write SetText;
     property CornerRadius: Double read GetCornerRadius write SetCornerRadius;
     property Shadow: Boolean read GetShadow write SetShadow;
     property Flat: Boolean read GetFlat write SetFlat;
@@ -136,13 +136,19 @@ type
     property State: TFtButtonState read GetState;
     property IconPosition: TFtButtonIconPosition read GetIconPosition write SetIconPosition;
     property IconGap: Integer read GetIconGap write SetIconGap;
-    property Alignment: TFtTextAlign read GetAlignment write SetAlignment;
+    property Alignment: TFtTextAlignment read GetAlignment write SetAlignment;
     property PaddingX: Double read GetPaddingX write SetPaddingX;
 
     property OnClick: TFtButtonClickEvent read FOnClick write SetOnClick;
     property OnHover: TFtButtonHoverEvent read FOnHover write SetOnHover;
     property OnPress: TFtButtonPressEvent read FOnPress write SetOnPress;
     property OnToggle: TFtButtonToggleEvent read FOnToggle write SetOnToggle;
+  end;
+
+  { TFtToggleButton — Stateful toggle push button }
+  TFtToggleButton = class(TFtButton)
+  public
+    constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const AText: string = ''); reintroduce;
   end;
 
   { TFtWindowButton — Titlebar, tabs, and panel indicator button }
@@ -177,11 +183,10 @@ type
   { TFtSwitch — Modern iOS/macOS styled toggle switch }
   TFtSwitch = class(TFtWidget)
   private
-    FOnToggle: TFtSwitchToggleEvent;
     FOnChange: TFtSwitchChangeEvent;
 
-    function  GetCaption: string;
-    procedure SetCaption(const AValue: string);
+    function  GetText: string;
+    procedure SetText(const AValue: string);
     function  GetChecked: Boolean;
     procedure SetChecked(AValue: Boolean);
     function  GetCornerRadius: Double;
@@ -192,23 +197,20 @@ type
     function  GetTransitionDuration: Integer;
     procedure SetTransitionDuration(AValue: Integer);
 
-    procedure SetOnToggle(AValue: TFtSwitchToggleEvent);
     procedure SetOnChange(AValue: TFtSwitchChangeEvent);
   protected
-    procedure DoToggle(AToggled: Boolean); virtual;
     procedure DoChange(AChecked: Boolean); virtual;
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const ACaption: string = ''); reintroduce;
     procedure Toggle();
 
-    property Caption: string read GetCaption write SetCaption;
+    property Text: string read GetText write SetText;
     property Checked: Boolean read GetChecked write SetChecked;
     property CornerRadius: Double read GetCornerRadius write SetCornerRadius;
     property Shadow: Boolean read GetShadow write SetShadow;
     property State: Integer read GetState;
     property TransitionDuration: Integer read GetTransitionDuration write SetTransitionDuration;
 
-    property OnToggle: TFtSwitchToggleEvent read FOnToggle write SetOnToggle;
     property OnChange: TFtSwitchChangeEvent read FOnChange write SetOnChange;
   end;
 
@@ -217,8 +219,8 @@ type
   private
     FOnChange: TFtCheckChangeEvent;
 
-    function  GetCaption: string;
-    procedure SetCaption(const AValue: string);
+    function  GetText: string;
+    procedure SetText(const AValue: string);
     function  GetChecked: Boolean;
     procedure SetChecked(AValue: Boolean);
     function  GetCornerRadius: Double;
@@ -231,7 +233,7 @@ type
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const ACaption: string = ''); reintroduce;
     procedure Toggle();
 
-    property Caption: string read GetCaption write SetCaption;
+    property Text: string read GetText write SetText;
     property Checked: Boolean read GetChecked write SetChecked;
     property CornerRadius: Double read GetCornerRadius write SetCornerRadius;
     property OnChange: TFtCheckChangeEvent read FOnChange write SetOnChange;
@@ -242,8 +244,8 @@ type
   private
     FOnChange: TFtRadioChangeEvent;
 
-    function  GetCaption: string;
-    procedure SetCaption(const AValue: string);
+    function  GetText: string;
+    procedure SetText(const AValue: string);
     function  GetChecked: Boolean;
     procedure SetChecked(AValue: Boolean);
     function  GetGroup: Integer;
@@ -255,7 +257,7 @@ type
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const ACaption: string = ''); reintroduce;
 
-    property Caption: string read GetCaption write SetCaption;
+    property Text: string read GetText write SetText;
     property Checked: Boolean read GetChecked write SetChecked;
     property Group: Integer read GetGroup write SetGroup;
     property OnChange: TFtRadioChangeEvent read FOnChange write SetOnChange;
@@ -266,8 +268,8 @@ type
   private
     function  GetText: string;
     procedure SetText(const AValue: string);
-    function  GetAlignment: TFtTextAlign;
-    procedure SetAlignment(AValue: TFtTextAlign);
+    function  GetAlignment: TFtTextAlignment;
+    procedure SetAlignment(AValue: TFtTextAlignment);
     function  GetSelectable: Boolean;
     procedure SetSelectable(AValue: Boolean);
     function  GetSelectedText: string;
@@ -283,14 +285,14 @@ type
     procedure Copy();
 
     property Text: string read GetText write SetText;
-    property Alignment: TFtTextAlign read GetAlignment write SetAlignment;
+    property Alignment: TFtTextAlignment read GetAlignment write SetAlignment;
     property Selectable: Boolean read GetSelectable write SetSelectable;
     property SelectedText: string read GetSelectedText;
     property WordWrap: Boolean read GetWordWrap write SetWordWrap;
   end;
 
   { TFtEntry — Single-line text input field }
-  TFtEntry = class(TFtWidget)
+  TFtEntry = class(TFtContainer)
   private
     FOnChange: TFtTextChangeEvent;
     FOnSubmit: TFtTextSubmitEvent;
@@ -331,7 +333,7 @@ type
   end;
 
   { TFtTextArea — Multi-line scrollable text editor }
-  TFtTextArea = class(TFtWidget)
+  TFtTextArea = class(TFtContainer)
   private
     FOnChange: TFtTextChangeEvent;
 
@@ -442,8 +444,8 @@ type
   private
     FOnChange: TFtSliderChangeEvent;
 
-    function  GetOrientation: TFtSliderOrientation;
-    procedure SetOrientation(AValue: TFtSliderOrientation);
+    function  GetOrientation: TFtOrientation;
+    procedure SetOrientation(AValue: TFtOrientation);
     function  GetMin: Double;
     function  GetMax: Double;
     function  GetValue: Double;
@@ -458,11 +460,11 @@ type
     procedure DoChange(AValue: Double); virtual;
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer;
-                       AOrientation: TFtSliderOrientation = ftsoHorizontal); reintroduce;
+                       AOrientation: TFtOrientation = ftoHorizontal); reintroduce;
 
     procedure SetRange(AMin, AMax: Double);
 
-    property Orientation: TFtSliderOrientation read GetOrientation write SetOrientation;
+    property Orientation: TFtOrientation read GetOrientation write SetOrientation;
     property Min: Double read GetMin;
     property Max: Double read GetMax;
     property Value: Double read GetValue write SetValue;
@@ -475,8 +477,8 @@ type
   { TFtProgressBar — Continuous and indeterminate progress indicator }
   TFtProgressBar = class(TFtWidget)
   private
-    function  GetOrientation: TFtProgressOrientation;
-    procedure SetOrientation(AValue: TFtProgressOrientation);
+    function  GetOrientation: TFtOrientation;
+    procedure SetOrientation(AValue: TFtOrientation);
     function  GetMin: Double;
     function  GetMax: Double;
     function  GetValue: Double;
@@ -491,11 +493,11 @@ type
     procedure SetCornerRadius(AValue: Double);
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer;
-                       AOrientation: TFtProgressOrientation = ftpoHorizontal); reintroduce;
+                       AOrientation: TFtOrientation = ftoHorizontal); reintroduce;
 
     procedure SetRange(AMin, AMax: Double);
 
-    property Orientation: TFtProgressOrientation read GetOrientation write SetOrientation;
+    property Orientation: TFtOrientation read GetOrientation write SetOrientation;
     property Min: Double read GetMin;
     property Max: Double read GetMax;
     property Value: Double read GetValue write SetValue;
@@ -510,6 +512,13 @@ type
   private
     function  GetScaleMode: TFtImageScaleMode;
     procedure SetScaleMode(AValue: TFtImageScaleMode);
+    function  GetIsPlaying: Boolean;
+    function  GetFrameCount: Integer;
+    function  GetCurrentFrame: Integer;
+    procedure SetCurrentFrame(AValue: Integer);
+    function  GetAutoPlay: Boolean;
+    procedure SetAutoPlay(AValue: Boolean);
+    function  GetIsSVGAnimated: Boolean;
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const AFilePath: string = ''); reintroduce;
 
@@ -520,8 +529,16 @@ type
     procedure InvalidateCache();
     procedure SetBitmap(ABitmap: TFtBitmap; AOwnsBitmap: Boolean = False);
     function  GetBitmap(): TFtBitmap;
+    procedure Play();
+    procedure Pause();
+    procedure Stop();
 
     property ScaleMode: TFtImageScaleMode read GetScaleMode write SetScaleMode;
+    property IsPlaying: Boolean read GetIsPlaying;
+    property FrameCount: Integer read GetFrameCount;
+    property CurrentFrame: Integer read GetCurrentFrame write SetCurrentFrame;
+    property AutoPlay: Boolean read GetAutoPlay write SetAutoPlay;
+    property IsSVGAnimated: Boolean read GetIsSVGAnimated;
   end;
 
   { TFtScrollBar — Standalone scrollbar control }
@@ -529,8 +546,8 @@ type
   private
     FOnScroll: TFtScrollEvent;
 
-    function  GetOrientation: TFtScrollBarOrientation;
-    procedure SetOrientation(AValue: TFtScrollBarOrientation);
+    function  GetOrientation: TFtOrientation;
+    procedure SetOrientation(AValue: TFtOrientation);
     function  GetValue: Double;
     procedure SetValue(AValue: Double);
     function  GetMin: Double;
@@ -545,11 +562,11 @@ type
     procedure DoScroll(AValue: Double); virtual;
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer;
-                       AOrientation: TFtScrollBarOrientation = ftsboHorizontal); reintroduce;
+                       AOrientation: TFtOrientation = ftoHorizontal); reintroduce;
 
     procedure SetRange(AMin, AMax, APageSize: Double);
 
-    property Orientation: TFtScrollBarOrientation read GetOrientation write SetOrientation;
+    property Orientation: TFtOrientation read GetOrientation write SetOrientation;
     property Value: Double read GetValue write SetValue;
     property Min: Double read GetMin;
     property Max: Double read GetMax;
@@ -561,7 +578,7 @@ type
   end;
 
   { TFtPathBar — Nautilus-style breadcrumb path entry }
-  TFtPathBar = class(TFtWidget)
+  TFtPathBar = class(TFtContainer)
   private
     FOnNavigate: TFtPathNavigateEvent;
     FOnModeChange: TFtPathModeChangeEvent;
@@ -596,7 +613,7 @@ type
   end;
 
   { TFtUrlEntry — Omnibox browser URL entry with security badges }
-  TFtUrlEntry = class(TFtWidget)
+  TFtUrlEntry = class(TFtContainer)
   private
     FOnSubmit: TFtUrlSubmitEvent;
     FOnSecurityClick: TFtUrlSecurityEvent;
@@ -678,12 +695,6 @@ procedure WindowButtonClickDispatcher(AWidget: Pointer; AUserData: Pointer); cde
 begin
   if AUserData <> nil then
     TFtWindowButton(AUserData).DoClick();
-end;
-
-procedure SwitchToggleDispatcher(AWidget: Pointer; AToggled: cint32; AUserData: Pointer); cdecl;
-begin
-  if AUserData <> nil then
-    TFtSwitch(AUserData).DoToggle(AToggled <> 0);
 end;
 
 procedure SwitchChangeDispatcher(AWidget: Pointer; AToggled: cint32; AUserData: Pointer); cdecl;
@@ -783,7 +794,7 @@ var
   pHandle, h: Pointer;
 begin
   inherited Create(AParent);
-  FCaption := ACaption;
+  FText := ACaption;
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
   if Assigned(ft_button_create) then
     h := ft_button_create(pHandle, AX, AY, AW, AH, PChar(ACaption))
@@ -797,7 +808,7 @@ var
   pHandle, h: Pointer;
 begin
   inherited Create(AParent);
-  FCaption := ACaption;
+  FText := ACaption;
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
   if Assigned(ft_toggle_button_create) then
     h := ft_toggle_button_create(pHandle, AX, AY, AW, AH, PChar(ACaption))
@@ -806,19 +817,19 @@ begin
   SetHandle(h, True);
 end;
 
-function TFtButton.GetCaption: string;
+function TFtButton.GetText: string;
 begin
-  if (Handle <> nil) and Assigned(ft_button_get_caption) then
-    Result := StrPas(ft_button_get_caption(Handle))
+  if (Handle <> nil) and Assigned(ft_button_get_text) then
+    Result := StrPas(ft_button_get_text(Handle))
   else
-    Result := FCaption;
+    Result := FText;
 end;
 
-procedure TFtButton.SetCaption(const AValue: string);
+procedure TFtButton.SetText(const AValue: string);
 begin
-  FCaption := AValue;
-  if (Handle <> nil) and Assigned(ft_button_set_caption) then
-    ft_button_set_caption(Handle, PChar(AValue));
+  FText := AValue;
+  if (Handle <> nil) and Assigned(ft_button_set_text) then
+    ft_button_set_text(Handle, PChar(AValue));
 end;
 
 function TFtButton.GetCornerRadius: Double;
@@ -904,7 +915,7 @@ begin
   if (Handle <> nil) and Assigned(ft_button_get_icon_position) then
     Result := TFtButtonIconPosition(ft_button_get_icon_position(Handle))
   else
-    Result := ftipLeft;
+    Result := ftbipLeft;
 end;
 
 procedure TFtButton.SetIconPosition(AValue: TFtButtonIconPosition);
@@ -927,18 +938,18 @@ begin
     ft_button_set_icon_gap(Handle, AValue);
 end;
 
-function TFtButton.GetAlignment: TFtTextAlign;
+function TFtButton.GetAlignment: TFtTextAlignment;
 begin
-  if (Handle <> nil) and Assigned(ft_button_get_align) then
-    Result := TFtTextAlign(ft_button_get_align(Handle))
+  if (Handle <> nil) and Assigned(ft_button_get_alignment) then
+    Result := TFtTextAlignment(ft_button_get_alignment(Handle))
   else
-    Result := ftaCenter;
+    Result := fttaCenter;
 end;
 
-procedure TFtButton.SetAlignment(AValue: TFtTextAlign);
+procedure TFtButton.SetAlignment(AValue: TFtTextAlignment);
 begin
-  if (Handle <> nil) and Assigned(ft_button_set_align) then
-    ft_button_set_align(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_button_set_alignment) then
+    ft_button_set_alignment(Handle, Ord(AValue));
 end;
 
 function TFtButton.GetPaddingX: Double;
@@ -970,7 +981,12 @@ end;
 procedure TFtButton.SetIconBitmap(ABitmap: TFtBitmap; AOwnsBitmap: Boolean = False);
 begin
   if (Handle <> nil) and (ABitmap <> nil) and Assigned(ft_button_set_icon_bitmap) then
-    ft_button_set_icon_bitmap(Handle, ABitmap.Handle, Ord(AOwnsBitmap));
+  begin
+    if AOwnsBitmap then
+      ft_button_set_icon_bitmap(Handle, ABitmap.ReleaseHandle(), 1)
+    else
+      ft_button_set_icon_bitmap(Handle, ABitmap.Handle, 0);
+  end;
 end;
 
 procedure TFtButton.ClearIcon();
@@ -1066,6 +1082,13 @@ procedure TFtButton.DoToggle(AToggled: Boolean);
 begin
   if Assigned(FOnToggle) then
     FOnToggle(Self, AToggled);
+end;
+
+{ TFtToggleButton }
+
+constructor TFtToggleButton.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const AText: string = '');
+begin
+  inherited CreateToggle(AParent, AX, AY, AW, AH, AText);
 end;
 
 { TFtWindowButton }
@@ -1183,18 +1206,18 @@ begin
     ft_switch_toggle(Handle);
 end;
 
-function TFtSwitch.GetCaption: string;
+function TFtSwitch.GetText: string;
 begin
-  if (Handle <> nil) and Assigned(ft_switch_get_caption) then
-    Result := StrPas(ft_switch_get_caption(Handle))
+  if (Handle <> nil) and Assigned(ft_switch_get_text) then
+    Result := StrPas(ft_switch_get_text(Handle))
   else
     Result := '';
 end;
 
-procedure TFtSwitch.SetCaption(const AValue: string);
+procedure TFtSwitch.SetText(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_switch_set_caption) then
-    ft_switch_set_caption(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_switch_set_text) then
+    ft_switch_set_text(Handle, PChar(AValue));
 end;
 
 function TFtSwitch.GetChecked: Boolean;
@@ -1261,24 +1284,11 @@ begin
     ft_switch_set_transition_duration(Handle, AValue);
 end;
 
-procedure TFtSwitch.SetOnToggle(AValue: TFtSwitchToggleEvent);
-begin
-  FOnToggle := AValue;
-  if (Handle <> nil) and Assigned(ft_switch_on_toggle) then
-    ft_switch_on_toggle(Handle, @SwitchToggleDispatcher, Self);
-end;
-
 procedure TFtSwitch.SetOnChange(AValue: TFtSwitchChangeEvent);
 begin
   FOnChange := AValue;
   if (Handle <> nil) and Assigned(ft_switch_on_change) then
     ft_switch_on_change(Handle, @SwitchChangeDispatcher, Self);
-end;
-
-procedure TFtSwitch.DoToggle(AToggled: Boolean);
-begin
-  if Assigned(FOnToggle) then
-    FOnToggle(Self, AToggled);
 end;
 
 procedure TFtSwitch.DoChange(AChecked: Boolean);
@@ -1295,8 +1305,8 @@ var
 begin
   inherited Create(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_checkbox_create) then
-    h := ft_checkbox_create(pHandle, AX, AY, AW, AH, PChar(ACaption))
+  if Assigned(ft_check_box_create) then
+    h := ft_check_box_create(pHandle, AX, AY, AW, AH, PChar(ACaption))
   else
     h := nil;
   SetHandle(h, True);
@@ -1304,57 +1314,57 @@ end;
 
 procedure TFtCheckBox.Toggle();
 begin
-  if (Handle <> nil) and Assigned(ft_checkbox_toggle) then
-    ft_checkbox_toggle(Handle);
+  if (Handle <> nil) and Assigned(ft_check_box_toggle) then
+    ft_check_box_toggle(Handle);
 end;
 
-function TFtCheckBox.GetCaption: string;
+function TFtCheckBox.GetText: string;
 begin
-  if (Handle <> nil) and Assigned(ft_checkbox_get_caption) then
-    Result := StrPas(ft_checkbox_get_caption(Handle))
+  if (Handle <> nil) and Assigned(ft_check_box_get_text) then
+    Result := StrPas(ft_check_box_get_text(Handle))
   else
     Result := '';
 end;
 
-procedure TFtCheckBox.SetCaption(const AValue: string);
+procedure TFtCheckBox.SetText(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_checkbox_set_caption) then
-    ft_checkbox_set_caption(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_check_box_set_text) then
+    ft_check_box_set_text(Handle, PChar(AValue));
 end;
 
 function TFtCheckBox.GetChecked: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_checkbox_get_checked) then
-    Result := (ft_checkbox_get_checked(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_check_box_get_checked) then
+    Result := (ft_check_box_get_checked(Handle) <> 0)
   else
     Result := False;
 end;
 
 procedure TFtCheckBox.SetChecked(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_checkbox_set_checked) then
-    ft_checkbox_set_checked(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_check_box_set_checked) then
+    ft_check_box_set_checked(Handle, Ord(AValue));
 end;
 
 function TFtCheckBox.GetCornerRadius: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_checkbox_get_corner_radius) then
-    Result := ft_checkbox_get_corner_radius(Handle)
+  if (Handle <> nil) and Assigned(ft_check_box_get_corner_radius) then
+    Result := ft_check_box_get_corner_radius(Handle)
   else
     Result := -1.0;
 end;
 
 procedure TFtCheckBox.SetCornerRadius(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_checkbox_set_corner_radius) then
-    ft_checkbox_set_corner_radius(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_check_box_set_corner_radius) then
+    ft_check_box_set_corner_radius(Handle, AValue);
 end;
 
 procedure TFtCheckBox.SetOnChange(AValue: TFtCheckChangeEvent);
 begin
   FOnChange := AValue;
-  if (Handle <> nil) and Assigned(ft_checkbox_on_toggle) then
-    ft_checkbox_on_toggle(Handle, @CheckChangeDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_check_box_on_change) then
+    ft_check_box_on_change(Handle, @CheckChangeDispatcher, Self);
 end;
 
 procedure TFtCheckBox.DoChange(AChecked: Boolean);
@@ -1371,60 +1381,60 @@ var
 begin
   inherited Create(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_radio_create) then
-    h := ft_radio_create(pHandle, AX, AY, AW, AH, PChar(ACaption))
+  if Assigned(ft_radio_button_create) then
+    h := ft_radio_button_create(pHandle, AX, AY, AW, AH, PChar(ACaption))
   else
     h := nil;
   SetHandle(h, True);
 end;
 
-function TFtRadioButton.GetCaption: string;
+function TFtRadioButton.GetText: string;
 begin
-  if (Handle <> nil) and Assigned(ft_radio_get_caption) then
-    Result := StrPas(ft_radio_get_caption(Handle))
+  if (Handle <> nil) and Assigned(ft_radio_button_get_text) then
+    Result := StrPas(ft_radio_button_get_text(Handle))
   else
     Result := '';
 end;
 
-procedure TFtRadioButton.SetCaption(const AValue: string);
+procedure TFtRadioButton.SetText(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_radio_set_caption) then
-    ft_radio_set_caption(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_radio_button_set_text) then
+    ft_radio_button_set_text(Handle, PChar(AValue));
 end;
 
 function TFtRadioButton.GetChecked: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_radio_get_checked) then
-    Result := (ft_radio_get_checked(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_radio_button_get_checked) then
+    Result := (ft_radio_button_get_checked(Handle) <> 0)
   else
     Result := False;
 end;
 
 procedure TFtRadioButton.SetChecked(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_radio_set_checked) then
-    ft_radio_set_checked(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_radio_button_set_checked) then
+    ft_radio_button_set_checked(Handle, Ord(AValue));
 end;
 
 function TFtRadioButton.GetGroup: Integer;
 begin
-  if (Handle <> nil) and Assigned(ft_radio_get_group) then
-    Result := ft_radio_get_group(Handle)
+  if (Handle <> nil) and Assigned(ft_radio_button_get_group) then
+    Result := ft_radio_button_get_group(Handle)
   else
     Result := 0;
 end;
 
 procedure TFtRadioButton.SetGroup(AValue: Integer);
 begin
-  if (Handle <> nil) and Assigned(ft_radio_set_group) then
-    ft_radio_set_group(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_radio_button_set_group) then
+    ft_radio_button_set_group(Handle, AValue);
 end;
 
 procedure TFtRadioButton.SetOnChange(AValue: TFtRadioChangeEvent);
 begin
   FOnChange := AValue;
-  if (Handle <> nil) and Assigned(ft_radio_on_toggle) then
-    ft_radio_on_toggle(Handle, @RadioChangeDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_radio_button_on_change) then
+    ft_radio_button_on_change(Handle, @RadioChangeDispatcher, Self);
 end;
 
 procedure TFtRadioButton.DoChange(AChecked: Boolean);
@@ -1441,8 +1451,8 @@ var
 begin
   inherited Create(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_text_create) then
-    h := ft_text_create(pHandle, AX, AY, AW, AH, PChar(AText))
+  if Assigned(ft_label_create) then
+    h := ft_label_create(pHandle, AX, AY, AW, AH, PChar(AText))
   else
     h := nil;
   SetHandle(h, True);
@@ -1450,96 +1460,96 @@ end;
 
 function TFtLabel.GetText: string;
 begin
-  if (Handle <> nil) and Assigned(ft_text_get_text) then
-    Result := StrPas(ft_text_get_text(Handle))
+  if (Handle <> nil) and Assigned(ft_label_get_text) then
+    Result := StrPas(ft_label_get_text(Handle))
   else
     Result := '';
 end;
 
 procedure TFtLabel.SetText(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_text_set_text) then
-    ft_text_set_text(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_label_set_text) then
+    ft_label_set_text(Handle, PChar(AValue));
 end;
 
-function TFtLabel.GetAlignment: TFtTextAlign;
+function TFtLabel.GetAlignment: TFtTextAlignment;
 begin
-  if (Handle <> nil) and Assigned(ft_text_get_alignment) then
-    Result := TFtTextAlign(ft_text_get_alignment(Handle))
+  if (Handle <> nil) and Assigned(ft_label_get_alignment) then
+    Result := TFtTextAlignment(ft_label_get_alignment(Handle))
   else
-    Result := ftaLeft;
+    Result := fttaLeft;
 end;
 
-procedure TFtLabel.SetAlignment(AValue: TFtTextAlign);
+procedure TFtLabel.SetAlignment(AValue: TFtTextAlignment);
 begin
-  if (Handle <> nil) and Assigned(ft_text_set_alignment) then
-    ft_text_set_alignment(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_label_set_alignment) then
+    ft_label_set_alignment(Handle, Ord(AValue));
 end;
 
 function TFtLabel.GetSelectable: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_text_get_selectable) then
-    Result := (ft_text_get_selectable(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_label_get_selectable) then
+    Result := (ft_label_get_selectable(Handle) <> 0)
   else
     Result := False;
 end;
 
 procedure TFtLabel.SetSelectable(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_text_set_selectable) then
-    ft_text_set_selectable(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_label_set_selectable) then
+    ft_label_set_selectable(Handle, Ord(AValue));
 end;
 
 function TFtLabel.GetSelectedText: string;
 begin
-  if (Handle <> nil) and Assigned(ft_text_get_selected_text) then
-    Result := StrPas(ft_text_get_selected_text(Handle))
+  if (Handle <> nil) and Assigned(ft_label_get_selected_text) then
+    Result := StrPas(ft_label_get_selected_text(Handle))
   else
     Result := '';
 end;
 
 function TFtLabel.GetWordWrap: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_text_get_word_wrap) then
-    Result := (ft_text_get_word_wrap(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_label_get_word_wrap) then
+    Result := (ft_label_get_word_wrap(Handle) <> 0)
   else
     Result := False;
 end;
 
 procedure TFtLabel.SetWordWrap(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_text_set_word_wrap) then
-    ft_text_set_word_wrap(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_label_set_word_wrap) then
+    ft_label_set_word_wrap(Handle, Ord(AValue));
 end;
 
 procedure TFtLabel.SetColor(R, G, B: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_text_set_color) then
-    ft_text_set_color(Handle, R, G, B);
+  if (Handle <> nil) and Assigned(ft_label_set_color) then
+    ft_label_set_color(Handle, R, G, B);
 end;
 
 procedure TFtLabel.ResetColor();
 begin
-  if (Handle <> nil) and Assigned(ft_text_reset_color) then
-    ft_text_reset_color(Handle);
+  if (Handle <> nil) and Assigned(ft_label_reset_color) then
+    ft_label_reset_color(Handle);
 end;
 
 procedure TFtLabel.SelectAll();
 begin
-  if (Handle <> nil) and Assigned(ft_text_select_all) then
-    ft_text_select_all(Handle);
+  if (Handle <> nil) and Assigned(ft_label_select_all) then
+    ft_label_select_all(Handle);
 end;
 
 procedure TFtLabel.ClearSelection();
 begin
-  if (Handle <> nil) and Assigned(ft_text_clear_selection) then
-    ft_text_clear_selection(Handle);
+  if (Handle <> nil) and Assigned(ft_label_clear_selection) then
+    ft_label_clear_selection(Handle);
 end;
 
 procedure TFtLabel.Copy();
 begin
-  if (Handle <> nil) and Assigned(ft_text_copy) then
-    ft_text_copy(Handle);
+  if (Handle <> nil) and Assigned(ft_label_copy) then
+    ft_label_copy(Handle);
 end;
 
 { TFtEntry }
@@ -1548,7 +1558,7 @@ constructor TFtEntry.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const A
 var
   pHandle, h: Pointer;
 begin
-  inherited Create(AParent);
+  CreateRaw(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
   if Assigned(ft_entry_create) then
     h := ft_entry_create(pHandle, AX, AY, AW, AH, PChar(AText))
@@ -1690,10 +1700,10 @@ constructor TFtTextArea.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; cons
 var
   pHandle, h: Pointer;
 begin
-  inherited Create(AParent);
+  CreateRaw(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_textarea_create) then
-    h := ft_textarea_create(pHandle, AX, AY, AW, AH, PChar(AText))
+  if Assigned(ft_text_area_create) then
+    h := ft_text_area_create(pHandle, AX, AY, AW, AH, PChar(AText))
   else
     h := nil;
   SetHandle(h, True);
@@ -1701,79 +1711,79 @@ end;
 
 function TFtTextArea.GetText: string;
 begin
-  if (Handle <> nil) and Assigned(ft_textarea_get_text) then
-    Result := StrPas(ft_textarea_get_text(Handle))
+  if (Handle <> nil) and Assigned(ft_text_area_get_text) then
+    Result := StrPas(ft_text_area_get_text(Handle))
   else
     Result := '';
 end;
 
 procedure TFtTextArea.SetText(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_textarea_set_text) then
-    ft_textarea_set_text(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_text_area_set_text) then
+    ft_text_area_set_text(Handle, PChar(AValue));
 end;
 
 function TFtTextArea.GetPlaceholder: string;
 begin
-  if (Handle <> nil) and Assigned(ft_textarea_get_placeholder) then
-    Result := StrPas(ft_textarea_get_placeholder(Handle))
+  if (Handle <> nil) and Assigned(ft_text_area_get_placeholder) then
+    Result := StrPas(ft_text_area_get_placeholder(Handle))
   else
     Result := '';
 end;
 
 procedure TFtTextArea.SetPlaceholder(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_textarea_set_placeholder) then
-    ft_textarea_set_placeholder(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_text_area_set_placeholder) then
+    ft_text_area_set_placeholder(Handle, PChar(AValue));
 end;
 
 function TFtTextArea.GetReadOnly: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_textarea_get_readonly) then
-    Result := (ft_textarea_get_readonly(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_text_area_get_readonly) then
+    Result := (ft_text_area_get_readonly(Handle) <> 0)
   else
     Result := False;
 end;
 
 procedure TFtTextArea.SetReadOnly(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_textarea_set_readonly) then
-    ft_textarea_set_readonly(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_text_area_set_readonly) then
+    ft_text_area_set_readonly(Handle, Ord(AValue));
 end;
 
 function TFtTextArea.GetCornerRadius: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_textarea_get_corner_radius) then
-    Result := ft_textarea_get_corner_radius(Handle)
+  if (Handle <> nil) and Assigned(ft_text_area_get_corner_radius) then
+    Result := ft_text_area_get_corner_radius(Handle)
   else
     Result := 0.0;
 end;
 
 procedure TFtTextArea.SetCornerRadius(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_textarea_set_corner_radius) then
-    ft_textarea_set_corner_radius(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_text_area_set_corner_radius) then
+    ft_text_area_set_corner_radius(Handle, AValue);
 end;
 
 function TFtTextArea.GetScrollBarMode: TFtScrollBarMode;
 begin
-  if (Handle <> nil) and Assigned(ft_textarea_get_scrollbar_mode) then
-    Result := TFtScrollBarMode(ft_textarea_get_scrollbar_mode(Handle))
+  if (Handle <> nil) and Assigned(ft_text_area_get_scrollbar_mode) then
+    Result := TFtScrollBarMode(ft_text_area_get_scrollbar_mode(Handle))
   else
     Result := ftsbmAutoBoth;
 end;
 
 procedure TFtTextArea.SetScrollBarMode(AValue: TFtScrollBarMode);
 begin
-  if (Handle <> nil) and Assigned(ft_textarea_set_scrollbar_mode) then
-    ft_textarea_set_scrollbar_mode(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_text_area_set_scrollbar_mode) then
+    ft_text_area_set_scrollbar_mode(Handle, Ord(AValue));
 end;
 
 procedure TFtTextArea.SetOnChange(AValue: TFtTextChangeEvent);
 begin
   FOnChange := AValue;
-  if (Handle <> nil) and Assigned(ft_textarea_on_change) then
-    ft_textarea_on_change(Handle, @TextAreaChangeDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_text_area_on_change) then
+    ft_text_area_on_change(Handle, @TextAreaChangeDispatcher, Self);
 end;
 
 procedure TFtTextArea.DoChange(const AText: string);
@@ -1790,8 +1800,8 @@ var
 begin
   inherited Create(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_combobox_create) then
-    h := ft_combobox_create(pHandle, AX, AY, AW, AH)
+  if Assigned(ft_combo_box_create) then
+    h := ft_combo_box_create(pHandle, AX, AY, AW, AH)
   else
     h := nil;
   SetHandle(h, True);
@@ -1799,123 +1809,123 @@ end;
 
 function TFtComboBox.AddItem(const AItem: string): Integer;
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_add_item) then
-    Result := ft_combobox_add_item(Handle, PChar(AItem))
+  if (Handle <> nil) and Assigned(ft_combo_box_add_item) then
+    Result := ft_combo_box_add_item(Handle, PChar(AItem))
   else
     Result := -1;
 end;
 
 procedure TFtComboBox.Clear();
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_clear) then
-    ft_combobox_clear(Handle);
+  if (Handle <> nil) and Assigned(ft_combo_box_clear) then
+    ft_combo_box_clear(Handle);
 end;
 
 procedure TFtComboBox.Popup();
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_popup) then
-    ft_combobox_popup(Handle);
+  if (Handle <> nil) and Assigned(ft_combo_box_popup) then
+    ft_combo_box_popup(Handle);
 end;
 
 function TFtComboBox.GetItemCount: Integer;
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_get_item_count) then
-    Result := ft_combobox_get_item_count(Handle)
+  if (Handle <> nil) and Assigned(ft_combo_box_get_item_count) then
+    Result := ft_combo_box_get_item_count(Handle)
   else
     Result := 0;
 end;
 
 function TFtComboBox.GetItem(AIndex: Integer): string;
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_get_item) then
-    Result := StrPas(ft_combobox_get_item(Handle, AIndex))
+  if (Handle <> nil) and Assigned(ft_combo_box_get_item) then
+    Result := StrPas(ft_combo_box_get_item(Handle, AIndex))
   else
     Result := '';
 end;
 
 function TFtComboBox.GetSelectedIndex: Integer;
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_get_selected) then
-    Result := ft_combobox_get_selected(Handle)
+  if (Handle <> nil) and Assigned(ft_combo_box_get_selected) then
+    Result := ft_combo_box_get_selected(Handle)
   else
     Result := -1;
 end;
 
 procedure TFtComboBox.SetSelectedIndex(AIndex: Integer);
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_set_selected) then
-    ft_combobox_set_selected(Handle, AIndex);
+  if (Handle <> nil) and Assigned(ft_combo_box_set_selected) then
+    ft_combo_box_set_selected(Handle, AIndex);
 end;
 
 function TFtComboBox.GetSelectedText: string;
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_get_selected_text) then
-    Result := StrPas(ft_combobox_get_selected_text(Handle))
+  if (Handle <> nil) and Assigned(ft_combo_box_get_selected_text) then
+    Result := StrPas(ft_combo_box_get_selected_text(Handle))
   else
     Result := '';
 end;
 
 function TFtComboBox.GetText: string;
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_get_text) then
-    Result := StrPas(ft_combobox_get_text(Handle))
+  if (Handle <> nil) and Assigned(ft_combo_box_get_text) then
+    Result := StrPas(ft_combo_box_get_text(Handle))
   else
     Result := '';
 end;
 
 procedure TFtComboBox.SetText(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_set_text) then
-    ft_combobox_set_text(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_combo_box_set_text) then
+    ft_combo_box_set_text(Handle, PChar(AValue));
 end;
 
 function TFtComboBox.GetPlaceholder: string;
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_get_placeholder) then
-    Result := StrPas(ft_combobox_get_placeholder(Handle))
+  if (Handle <> nil) and Assigned(ft_combo_box_get_placeholder) then
+    Result := StrPas(ft_combo_box_get_placeholder(Handle))
   else
     Result := '';
 end;
 
 procedure TFtComboBox.SetPlaceholder(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_set_placeholder) then
-    ft_combobox_set_placeholder(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_combo_box_set_placeholder) then
+    ft_combo_box_set_placeholder(Handle, PChar(AValue));
 end;
 
 function TFtComboBox.GetEditable: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_get_editable) then
-    Result := (ft_combobox_get_editable(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_combo_box_get_editable) then
+    Result := (ft_combo_box_get_editable(Handle) <> 0)
   else
     Result := False;
 end;
 
 procedure TFtComboBox.SetEditable(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_set_editable) then
-    ft_combobox_set_editable(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_combo_box_set_editable) then
+    ft_combo_box_set_editable(Handle, Ord(AValue));
 end;
 
 function TFtComboBox.GetCornerRadius: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_get_corner_radius) then
-    Result := ft_combobox_get_corner_radius(Handle)
+  if (Handle <> nil) and Assigned(ft_combo_box_get_corner_radius) then
+    Result := ft_combo_box_get_corner_radius(Handle)
   else
     Result := -1.0;
 end;
 
 procedure TFtComboBox.SetCornerRadius(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_combobox_set_corner_radius) then
-    ft_combobox_set_corner_radius(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_combo_box_set_corner_radius) then
+    ft_combo_box_set_corner_radius(Handle, AValue);
 end;
 
 procedure TFtComboBox.SetOnChange(AValue: TFtComboChangeEvent);
 begin
   FOnChange := AValue;
-  if (Handle <> nil) and Assigned(ft_combobox_on_change) then
-    ft_combobox_on_change(Handle, @ComboChangeDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_combo_box_on_change) then
+    ft_combo_box_on_change(Handle, @ComboChangeDispatcher, Self);
 end;
 
 procedure TFtComboBox.DoChange(AIndex: Integer; const AText: string);
@@ -2064,7 +2074,7 @@ end;
 { TFtSlider }
 
 constructor TFtSlider.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer;
-                             AOrientation: TFtSliderOrientation = ftsoHorizontal);
+                             AOrientation: TFtOrientation = ftoHorizontal);
 var
   pHandle, h: Pointer;
 begin
@@ -2083,15 +2093,15 @@ begin
     ft_slider_set_range(Handle, AMin, AMax);
 end;
 
-function TFtSlider.GetOrientation: TFtSliderOrientation;
+function TFtSlider.GetOrientation: TFtOrientation;
 begin
   if (Handle <> nil) and Assigned(ft_slider_get_orientation) then
-    Result := TFtSliderOrientation(ft_slider_get_orientation(Handle))
+    Result := TFtOrientation(ft_slider_get_orientation(Handle))
   else
-    Result := ftsoHorizontal;
+    Result := ftoHorizontal;
 end;
 
-procedure TFtSlider.SetOrientation(AValue: TFtSliderOrientation);
+procedure TFtSlider.SetOrientation(AValue: TFtOrientation);
 begin
   if (Handle <> nil) and Assigned(ft_slider_set_orientation) then
     ft_slider_set_orientation(Handle, Ord(AValue));
@@ -2171,14 +2181,14 @@ end;
 { TFtProgressBar }
 
 constructor TFtProgressBar.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer;
-                                  AOrientation: TFtProgressOrientation = ftpoHorizontal);
+                                  AOrientation: TFtOrientation = ftoHorizontal);
 var
   pHandle, h: Pointer;
 begin
   inherited Create(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_progressbar_create) then
-    h := ft_progressbar_create(pHandle, AX, AY, AW, AH, Ord(AOrientation))
+  if Assigned(ft_progress_bar_create) then
+    h := ft_progress_bar_create(pHandle, AX, AY, AW, AH, Ord(AOrientation))
   else
     h := nil;
   SetHandle(h, True);
@@ -2186,108 +2196,108 @@ end;
 
 procedure TFtProgressBar.SetRange(AMin, AMax: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_set_range) then
-    ft_progressbar_set_range(Handle, AMin, AMax);
+  if (Handle <> nil) and Assigned(ft_progress_bar_set_range) then
+    ft_progress_bar_set_range(Handle, AMin, AMax);
 end;
 
-function TFtProgressBar.GetOrientation: TFtProgressOrientation;
+function TFtProgressBar.GetOrientation: TFtOrientation;
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_get_orientation) then
-    Result := TFtProgressOrientation(ft_progressbar_get_orientation(Handle))
+  if (Handle <> nil) and Assigned(ft_progress_bar_get_orientation) then
+    Result := TFtOrientation(ft_progress_bar_get_orientation(Handle))
   else
-    Result := ftpoHorizontal;
+    Result := ftoHorizontal;
 end;
 
-procedure TFtProgressBar.SetOrientation(AValue: TFtProgressOrientation);
+procedure TFtProgressBar.SetOrientation(AValue: TFtOrientation);
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_set_orientation) then
-    ft_progressbar_set_orientation(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_progress_bar_set_orientation) then
+    ft_progress_bar_set_orientation(Handle, Ord(AValue));
 end;
 
 function TFtProgressBar.GetMin: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_get_min) then
-    Result := ft_progressbar_get_min(Handle)
+  if (Handle <> nil) and Assigned(ft_progress_bar_get_min) then
+    Result := ft_progress_bar_get_min(Handle)
   else
     Result := 0.0;
 end;
 
 function TFtProgressBar.GetMax: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_get_max) then
-    Result := ft_progressbar_get_max(Handle)
+  if (Handle <> nil) and Assigned(ft_progress_bar_get_max) then
+    Result := ft_progress_bar_get_max(Handle)
   else
     Result := 100.0;
 end;
 
 function TFtProgressBar.GetValue: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_get_value) then
-    Result := ft_progressbar_get_value(Handle)
+  if (Handle <> nil) and Assigned(ft_progress_bar_get_value) then
+    Result := ft_progress_bar_get_value(Handle)
   else
     Result := 0.0;
 end;
 
 procedure TFtProgressBar.SetValue(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_set_value) then
-    ft_progressbar_set_value(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_progress_bar_set_value) then
+    ft_progress_bar_set_value(Handle, AValue);
 end;
 
 function TFtProgressBar.GetIndeterminate: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_get_indeterminate) then
-    Result := (ft_progressbar_get_indeterminate(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_progress_bar_get_indeterminate) then
+    Result := (ft_progress_bar_get_indeterminate(Handle) <> 0)
   else
     Result := False;
 end;
 
 procedure TFtProgressBar.SetIndeterminate(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_set_indeterminate) then
-    ft_progressbar_set_indeterminate(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_progress_bar_set_indeterminate) then
+    ft_progress_bar_set_indeterminate(Handle, Ord(AValue));
 end;
 
 function TFtProgressBar.GetShowText: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_get_show_text) then
-    Result := (ft_progressbar_get_show_text(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_progress_bar_get_show_text) then
+    Result := (ft_progress_bar_get_show_text(Handle) <> 0)
   else
     Result := False;
 end;
 
 procedure TFtProgressBar.SetShowText(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_set_show_text) then
-    ft_progressbar_set_show_text(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_progress_bar_set_show_text) then
+    ft_progress_bar_set_show_text(Handle, Ord(AValue));
 end;
 
 function TFtProgressBar.GetTextFormat: string;
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_get_text_format) then
-    Result := StrPas(ft_progressbar_get_text_format(Handle))
+  if (Handle <> nil) and Assigned(ft_progress_bar_get_text_format) then
+    Result := StrPas(ft_progress_bar_get_text_format(Handle))
   else
     Result := '%.0f%%';
 end;
 
 procedure TFtProgressBar.SetTextFormat(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_set_text_format) then
-    ft_progressbar_set_text_format(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_progress_bar_set_text_format) then
+    ft_progress_bar_set_text_format(Handle, PChar(AValue));
 end;
 
 function TFtProgressBar.GetCornerRadius: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_get_corner_radius) then
-    Result := ft_progressbar_get_corner_radius(Handle)
+  if (Handle <> nil) and Assigned(ft_progress_bar_get_corner_radius) then
+    Result := ft_progress_bar_get_corner_radius(Handle)
   else
     Result := -1.0;
 end;
 
 procedure TFtProgressBar.SetCornerRadius(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_progressbar_set_corner_radius) then
-    ft_progressbar_set_corner_radius(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_progress_bar_set_corner_radius) then
+    ft_progress_bar_set_corner_radius(Handle, AValue);
 end;
 
 { TFtImage }
@@ -2338,7 +2348,12 @@ end;
 procedure TFtImage.SetBitmap(ABitmap: TFtBitmap; AOwnsBitmap: Boolean = False);
 begin
   if (Handle <> nil) and (ABitmap <> nil) and Assigned(ft_image_set_bitmap) then
-    ft_image_set_bitmap(Handle, ABitmap.Handle, Ord(AOwnsBitmap));
+  begin
+    if AOwnsBitmap then
+      ft_image_set_bitmap(Handle, ABitmap.ReleaseHandle(), 1)
+    else
+      ft_image_set_bitmap(Handle, ABitmap.Handle, 0);
+  end;
 end;
 
 function TFtImage.GetBitmap(): TFtBitmap;
@@ -2371,17 +2386,87 @@ begin
     ft_image_set_scale_mode(Handle, Ord(AValue));
 end;
 
+procedure TFtImage.Play();
+begin
+  if (Handle <> nil) and Assigned(ft_image_play) then
+    ft_image_play(Handle);
+end;
+
+procedure TFtImage.Pause();
+begin
+  if (Handle <> nil) and Assigned(ft_image_pause) then
+    ft_image_pause(Handle);
+end;
+
+procedure TFtImage.Stop();
+begin
+  if (Handle <> nil) and Assigned(ft_image_stop) then
+    ft_image_stop(Handle);
+end;
+
+function TFtImage.GetIsPlaying: Boolean;
+begin
+  if (Handle <> nil) and Assigned(ft_image_is_playing) then
+    Result := (ft_image_is_playing(Handle) <> 0)
+  else
+    Result := False;
+end;
+
+function TFtImage.GetFrameCount: Integer;
+begin
+  if (Handle <> nil) and Assigned(ft_image_get_frame_count) then
+    Result := ft_image_get_frame_count(Handle)
+  else
+    Result := 0;
+end;
+
+function TFtImage.GetCurrentFrame: Integer;
+begin
+  if (Handle <> nil) and Assigned(ft_image_get_current_frame) then
+    Result := ft_image_get_current_frame(Handle)
+  else
+    Result := 0;
+end;
+
+procedure TFtImage.SetCurrentFrame(AValue: Integer);
+begin
+  if (Handle <> nil) and Assigned(ft_image_set_current_frame) then
+    ft_image_set_current_frame(Handle, AValue);
+end;
+
+function TFtImage.GetAutoPlay: Boolean;
+begin
+  if (Handle <> nil) and Assigned(ft_image_get_autoplay) then
+    Result := (ft_image_get_autoplay(Handle) <> 0)
+  else
+    Result := False;
+end;
+
+procedure TFtImage.SetAutoPlay(AValue: Boolean);
+begin
+  if (Handle <> nil) and Assigned(ft_image_set_autoplay) then
+    ft_image_set_autoplay(Handle, Ord(AValue));
+end;
+
+function TFtImage.GetIsSVGAnimated: Boolean;
+begin
+  if (Handle <> nil) and Assigned(ft_image_is_svg_animated) then
+    Result := (ft_image_is_svg_animated(Handle) <> 0)
+  else
+    Result := False;
+end;
+
 { TFtScrollBar }
 
 constructor TFtScrollBar.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer;
-                                AOrientation: TFtScrollBarOrientation = ftsboHorizontal);
+                                AOrientation: TFtOrientation = ftoHorizontal);
 var
   pHandle, h: Pointer;
 begin
   inherited Create(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_scrollbar_create) then
-    h := ft_scrollbar_create(pHandle, AX, AY, AW, AH, Ord(AOrientation))
+  if Assigned(ft_scroll_bar_create) then
+    h := ft_scroll_bar_create(pHandle, AX, AY, AW, AH, Ord(AOrientation))
   else
     h := nil;
   SetHandle(h, True);
@@ -2389,87 +2474,87 @@ end;
 
 procedure TFtScrollBar.SetRange(AMin, AMax, APageSize: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_scrollbar_set_range) then
-    ft_scrollbar_set_range(Handle, AMin, AMax, APageSize);
+  if (Handle <> nil) and Assigned(ft_scroll_bar_set_range) then
+    ft_scroll_bar_set_range(Handle, AMin, AMax, APageSize);
 end;
 
-function TFtScrollBar.GetOrientation: TFtScrollBarOrientation;
+function TFtScrollBar.GetOrientation: TFtOrientation;
 begin
-  if (Handle <> nil) and Assigned(ft_scrollbar_get_orientation) then
-    Result := TFtScrollBarOrientation(ft_scrollbar_get_orientation(Handle))
+  if (Handle <> nil) and Assigned(ft_scroll_bar_get_orientation) then
+    Result := TFtOrientation(ft_scroll_bar_get_orientation(Handle))
   else
-    Result := ftsboHorizontal;
+    Result := ftoHorizontal;
 end;
 
-procedure TFtScrollBar.SetOrientation(AValue: TFtScrollBarOrientation);
+procedure TFtScrollBar.SetOrientation(AValue: TFtOrientation);
 begin
-  if (Handle <> nil) and Assigned(ft_scrollbar_set_orientation) then
-    ft_scrollbar_set_orientation(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_scroll_bar_set_orientation) then
+    ft_scroll_bar_set_orientation(Handle, Ord(AValue));
 end;
 
 function TFtScrollBar.GetValue: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_scrollbar_get_value) then
-    Result := ft_scrollbar_get_value(Handle)
+  if (Handle <> nil) and Assigned(ft_scroll_bar_get_value) then
+    Result := ft_scroll_bar_get_value(Handle)
   else
     Result := 0.0;
 end;
 
 procedure TFtScrollBar.SetValue(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_scrollbar_set_value) then
-    ft_scrollbar_set_value(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_scroll_bar_set_value) then
+    ft_scroll_bar_set_value(Handle, AValue);
 end;
 
 function TFtScrollBar.GetMin: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_scrollbar_get_min) then
-    Result := ft_scrollbar_get_min(Handle)
+  if (Handle <> nil) and Assigned(ft_scroll_bar_get_min) then
+    Result := ft_scroll_bar_get_min(Handle)
   else
     Result := 0.0;
 end;
 
 function TFtScrollBar.GetMax: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_scrollbar_get_max) then
-    Result := ft_scrollbar_get_max(Handle)
+  if (Handle <> nil) and Assigned(ft_scroll_bar_get_max) then
+    Result := ft_scroll_bar_get_max(Handle)
   else
     Result := 100.0;
 end;
 
 function TFtScrollBar.GetPageSize: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_scrollbar_get_page_size) then
-    Result := ft_scrollbar_get_page_size(Handle)
+  if (Handle <> nil) and Assigned(ft_scroll_bar_get_page_size) then
+    Result := ft_scroll_bar_get_page_size(Handle)
   else
     Result := 10.0;
 end;
 
 function TFtScrollBar.GetStep: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_scrollbar_get_step) then
-    Result := ft_scrollbar_get_step(Handle)
+  if (Handle <> nil) and Assigned(ft_scroll_bar_get_step) then
+    Result := ft_scroll_bar_get_step(Handle)
   else
     Result := 1.0;
 end;
 
 procedure TFtScrollBar.SetStep(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_scrollbar_set_step) then
-    ft_scrollbar_set_step(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_scroll_bar_set_step) then
+    ft_scroll_bar_set_step(Handle, AValue);
 end;
 
 procedure TFtScrollBar.SetCornerRadius(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_scrollbar_set_corner_radius) then
-    ft_scrollbar_set_corner_radius(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_scroll_bar_set_corner_radius) then
+    ft_scroll_bar_set_corner_radius(Handle, AValue);
 end;
 
 procedure TFtScrollBar.SetOnScroll(AValue: TFtScrollEvent);
 begin
   FOnScroll := AValue;
-  if (Handle <> nil) and Assigned(ft_scrollbar_on_scroll) then
-    ft_scrollbar_on_scroll(Handle, @ScrollBarScrollDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_scroll_bar_on_scroll) then
+    ft_scroll_bar_on_scroll(Handle, @ScrollBarScrollDispatcher, Self);
 end;
 
 procedure TFtScrollBar.DoScroll(AValue: Double);
@@ -2484,7 +2569,7 @@ constructor TFtPathBar.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const
 var
   pHandle, h: Pointer;
 begin
-  inherited Create(AParent);
+  CreateRaw(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
   if Assigned(ft_path_bar_create) then
     h := ft_path_bar_create(pHandle, AX, AY, AW, AH, PChar(AInitialPath))
@@ -2595,7 +2680,7 @@ constructor TFtUrlEntry.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; cons
 var
   pHandle, h: Pointer;
 begin
-  inherited Create(AParent);
+  CreateRaw(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
   if Assigned(ft_url_entry_create) then
     h := ft_url_entry_create(pHandle, AX, AY, AW, AH, PChar(AInitialUrl))

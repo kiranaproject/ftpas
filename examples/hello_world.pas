@@ -22,7 +22,7 @@ type
     FButton: TFtButton;
     FClickCount: Integer;
 
-    procedure HandleButtonClick(Sender: TFtButton);
+    procedure HandleButtonClick(Sender: TObject);
   public
     constructor Create(); reintroduce;
   end;
@@ -34,14 +34,14 @@ begin
 
   { Title / Greeting Label — Self passed as parent window }
   FLabel := TFtLabel.Create(Self, 40, 60, 400, 36, 'Welcome to Floria Toolkit (ftpas)!');
-  FLabel.Alignment := ftaCenter;
+  FLabel.Alignment := fttaCenter;
 
   { Action Button — Self passed as parent window }
   FButton := TFtButton.Create(Self, 160, 140, 160, 42, 'Click Me!');
   FButton.OnClick := @HandleButtonClick;
 end;
 
-procedure THelloWindow.HandleButtonClick(Sender: TFtButton);
+procedure THelloWindow.HandleButtonClick(Sender: TObject);
 begin
   Inc(FClickCount);
   FLabel.Text := Format('Button clicked %d time(s)!', [FClickCount]);

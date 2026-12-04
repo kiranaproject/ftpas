@@ -25,13 +25,13 @@ type
   TFtWindow = class;
 
   { Window Event Procedural Signatures }
-  TFtWindowResizeEvent    = procedure(Sender: TFtWindow; ANewWidth, ANewHeight: Integer) of object;
-  TFtWindowMouseEvent     = procedure(Sender: TFtWindow; AX, AY, AButton: Integer) of object;
-  TFtWindowMouseMoveEvent = procedure(Sender: TFtWindow; AX, AY: Integer) of object;
-  TFtWindowKeyEvent       = procedure(Sender: TFtWindow; AKey: LongWord; AIsDown: Boolean) of object;
-  TFtWindowGLDrawEvent    = procedure(Sender: TFtWindow; AWidth, AHeight: Integer) of object;
-  TFtWindowCloseEvent     = function(Sender: TFtWindow): Boolean of object;
-  TFtWindowPopupDismissEvent = procedure(Sender: TFtWindow) of object;
+  TFtWindowResizeEvent    = procedure(Sender: TObject; ANewWidth, ANewHeight: Integer) of object;
+  TFtWindowMouseEvent     = procedure(Sender: TObject; AX, AY, AButton: Integer) of object;
+  TFtWindowMouseMoveEvent = procedure(Sender: TObject; AX, AY: Integer) of object;
+  TFtWindowKeyEvent       = procedure(Sender: TObject; AKey: LongWord; AIsDown: Boolean) of object;
+  TFtWindowGLDrawEvent    = procedure(Sender: TObject; AWidth, AHeight: Integer) of object;
+  TFtWindowCloseEvent     = function(Sender: TObject): Boolean of object;
+  TFtWindowPopupDismissEvent = procedure(Sender: TObject) of object;
 
   { TFtWindow — High-level Window class }
   TFtWindow = class(TFtWidget)
@@ -51,6 +51,7 @@ type
 
     function  GetTitle: string;
     procedure SetTitle(const AValue: string);
+    procedure SetWindowClass(const AValue: string);
     function  GetBorderless: Boolean;
     procedure SetBorderless(AValue: Boolean);
     function  GetExtendedClientArea: Boolean;
@@ -125,6 +126,7 @@ type
 
     { Properties }
     property Title: string read GetTitle write SetTitle;
+    property WindowClass: string write SetWindowClass;
     property Borderless: Boolean read GetBorderless write SetBorderless;
     property ExtendedClientArea: Boolean read GetExtendedClientArea write SetExtendedClientArea;
     property WindowControlsInset: TFtWindowControlsInset read GetWindowControlsInset;
@@ -425,6 +427,12 @@ begin
   FTitle := AValue;
   if (Handle <> nil) and Assigned(ft_window_set_title) then
     ft_window_set_title(Handle, PChar(AValue));
+end;
+
+procedure TFtWindow.SetWindowClass(const AValue: string);
+begin
+  if (Handle <> nil) and Assigned(ft_window_set_window_class) then
+    ft_window_set_window_class(Handle, PChar(AValue));
 end;
 
 function TFtWindow.GetBorderless: Boolean;

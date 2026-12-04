@@ -45,6 +45,7 @@ type
     procedure TestBitmapCreation();
     procedure TestBitmapScaling();
     procedure TestCanvasWrapper();
+    procedure TestBitmapReleaseHandle();
   end;
 
   { Test 4: Widgets & Core Window Controls }
@@ -57,6 +58,7 @@ type
     procedure TestSwitchAndCheckBox();
     procedure TestWidgetHierarchy();
     procedure TestWidgetVisibilityAndShowing();
+    procedure TestImageAnimationAndToggleButton();
   end;
 
   { Test 5: Layout Containers & Size Group }
@@ -74,6 +76,8 @@ type
     procedure TestTableColumnsAndRows();
     procedure TestTreeViewNodes();
     procedure TestIconView();
+    procedure TestTableColumnResizeAndAutoFit();
+    procedure TestTreeViewNodeCaching();
   end;
 
   { Test 7: Creative Tools Suite }
@@ -111,6 +115,7 @@ type
     procedure TestFTMLUrlEntryDeclarative();
     procedure TestFTMLRemainingWidgetsDeclarative();
     procedure TestFTMLEntryCursorPositionPreservedOnEdit();
+    procedure TestFTMLStrictCanonicalAndNewWidgets();
   end;
 
 { TLibraryLoadingTest }
@@ -258,6 +263,34 @@ begin
   end;
 end;
 
+procedure TBitmapAndCanvasTest.TestBitmapReleaseHandle();
+var
+  win: TFtWindow;
+  btn: TFtButton;
+  img: TFtImage;
+  bmp1, bmp2: TFtBitmap;
+begin
+  win := TFtWindow.Create(300, 200, 'BitmapReleaseTest');
+  try
+    btn := TFtButton.Create(win, 10, 10, 100, 32, 'Icon');
+    img := TFtImage.Create(win, 10, 50, 32, 32);
+
+    bmp1 := TFtBitmap.Create(16, 16);
+    AssertTrue('bmp1 initially owns handle', bmp1.OwnsHandle);
+    btn.SetIconBitmap(bmp1, True);
+    AssertFalse('bmp1 releases ownership after SetIconBitmap(True)', bmp1.OwnsHandle);
+    bmp1.Free();
+
+    bmp2 := TFtBitmap.Create(24, 24);
+    AssertTrue('bmp2 initially owns handle', bmp2.OwnsHandle);
+    img.SetBitmap(bmp2, True);
+    AssertFalse('bmp2 releases ownership after SetBitmap(True)', bmp2.OwnsHandle);
+    bmp2.Free();
+  finally
+    win.Free();
+  end;
+end;
+
 { TWidgetAndControlsTest }
 
 procedure TWidgetAndControlsTest.TestWindowCreation();
@@ -308,18 +341,18 @@ begin
   try
     btn := TFtButton.Create(win, 10, 10, 120, 32, 'Submit');
     AssertNotNull('Button handle should exist', btn.Handle);
-    AssertEquals('Button caption should match', 'Submit', btn.Caption);
-    btn.Caption := 'Cancel';
-    AssertEquals('Button caption should update', 'Cancel', btn.Caption);
+    AssertEquals('Button caption should match', 'Submit', btn.Text);
+    btn.Text := 'Cancel';
+    AssertEquals('Button caption should update', 'Cancel', btn.Text);
     AssertTrue('Button should be enabled by default', btn.Enabled);
     btn.Enabled := False;
     AssertFalse('Button enabled should be false', btn.Enabled);
     btn.Enabled := True;
-    AssertEquals('Button default alignment should be center', Ord(ftaCenter), Ord(btn.Alignment));
-    btn.Alignment := ftaLeft;
-    AssertEquals('Button alignment should update to left', Ord(ftaLeft), Ord(btn.Alignment));
-    btn.Alignment := ftaRight;
-    AssertEquals('Button alignment should update to right', Ord(ftaRight), Ord(btn.Alignment));
+    AssertEquals('Button default alignment should be center', Ord(fttaCenter), Ord(btn.Alignment));
+    btn.Alignment := fttaLeft;
+    AssertEquals('Button alignment should update to left', Ord(fttaLeft), Ord(btn.Alignment));
+    btn.Alignment := fttaRight;
+    AssertEquals('Button alignment should update to right', Ord(fttaRight), Ord(btn.Alignment));
     AssertEquals('Button default padding_x should be 8.0', 8.0, btn.PaddingX);
     btn.PaddingX := 12.0;
     AssertEquals('Button padding_x should update to 12.0', 12.0, btn.PaddingX);
@@ -377,7 +410,7 @@ begin
 
     cb := TFtCheckBox.Create(win, 10, 50, 120, 24, 'Accept Terms');
     AssertNotNull('CheckBox handle should exist', cb.Handle);
-    AssertEquals('CheckBox caption should match', 'Accept Terms', cb.Caption);
+    AssertEquals('CheckBox caption should match', 'Accept Terms', cb.Text);
     cb.Checked := True;
     AssertTrue('CheckBox checked should be true', cb.Checked);
     cb.Checked := False;
@@ -459,6 +492,39 @@ begin
     AssertFalse('Window not showing', win.Showing);
     AssertFalse('Panel not showing when window hidden', panel.Showing);
     AssertFalse('Button not showing when window hidden', btn.Showing);
+  finally
+    win.Free();
+  end;
+end;
+
+procedure TWidgetAndControlsTest.TestImageAnimationAndToggleButton();
+var
+  win: TFtWindow;
+  tb: TFtToggleButton;
+  img: TFtImage;
+  sc: TFtNumberScrubber;
+begin
+  win := TFtWindow.Create(320, 240, 'AnimAndToggleTest');
+  try
+    win.WindowClass := 'KiranaTestApp';
+    tb := TFtToggleButton.Create(win, 10, 10, 120, 32, 'ToggleMe');
+    AssertTrue('TFtToggleButton inherits TFtButton', tb is TFtButton);
+    AssertEquals('ToggleButton text matches', 'ToggleMe', tb.Text);
+
+    img := TFtImage.Create(win, 10, 50, 48, 48);
+    img.AutoPlay := False;
+    AssertFalse('Image AutoPlay false', img.AutoPlay);
+    img.AutoPlay := True;
+    AssertTrue('Image AutoPlay true', img.AutoPlay);
+    img.Play();
+    img.Pause();
+    img.Stop();
+    AssertEquals('Static image frame count >= 0', 0, img.FrameCount);
+
+    sc := TFtNumberScrubber.Create(win, 10, 110, 140, 28, 'Scale');
+    sc.SetRange(5.0, 250.0);
+    AssertEquals('Scrubber Min reads 5.0', 5.0, sc.Min, 0.001);
+    AssertEquals('Scrubber Max reads 250.0', 250.0, sc.Max, 0.001);
   finally
     win.Free();
   end;
@@ -553,6 +619,10 @@ begin
     p2 := nb.AddTab('Tab Two With Long Title That Might Overflow', True);
     p3 := nb.AddTab('Tab Three', False);
 
+    AssertTrue('TabPage inherits TFtContainer', p1 is TFtContainer);
+    AssertTrue('GetPage(0) returns cached p1 instance', nb.GetPage(0) = p1);
+    AssertTrue('GetPage(1) returns cached p2 instance', nb.GetPage(1) = p2);
+
     AssertEquals('PageCount is 3', 3, nb.PageCount);
     AssertEquals('ActiveIndex defaults to 0', 0, nb.ActiveIndex);
     AssertEquals('Default MaxTabWidth is 200.0', 200.0, nb.MaxTabWidth);
@@ -576,7 +646,7 @@ begin
     nb.RemoveTab(0);
     AssertEquals('PageCount is 2 after remove', 2, nb.PageCount);
 
-    nb.ClearTabs();
+    nb.Clear();
     AssertEquals('PageCount is 0 after clear', 0, nb.PageCount);
   finally
     win.Free();
@@ -660,9 +730,9 @@ begin
     iv.IconNames[idx1] := 'file-image';
 
     AssertEquals('IconView item count should be 2', 2, iv.ItemCount);
-    AssertEquals('Item 0 caption should match', 'Document.pdf', iv.Captions[idx0]);
+    AssertEquals('Item 0 caption should match', 'Document.pdf', iv.Texts[idx0]);
     AssertEquals('Item 0 subtext should match', '1.2 MB', iv.Subtexts[idx0]);
-    AssertEquals('Item 1 caption should match', 'Photo.png', iv.Captions[idx1]);
+    AssertEquals('Item 1 caption should match', 'Photo.png', iv.Texts[idx1]);
     AssertEquals('Item 1 icon name should match', 'file-image', iv.IconNames[idx1]);
 
     iv.ZoomLevel := ftizLarge;
@@ -685,6 +755,60 @@ begin
 
     iv.Clear();
     AssertEquals('Item count after clear should be 0', 0, iv.ItemCount);
+  finally
+    win.Free();
+  end;
+end;
+
+procedure TViewsTest.TestTableColumnResizeAndAutoFit();
+var
+  win: TFtWindow;
+  tbl: TFtTable;
+  rIdx: Integer;
+begin
+  win := TFtWindow.Create(500, 300, 'TableResizeTest');
+  try
+    tbl := TFtTable.Create(win, 10, 10, 480, 260);
+    tbl.AddColumn('Key', 80.0);
+    tbl.AddColumn('Description', 160.0);
+    rIdx := tbl.AddRow();
+    tbl.SetCell(rIdx, 0, 'alpha');
+    tbl.SetCell(rIdx, 1, 'A longer sample table description');
+
+    tbl.AllowColumnResize := True;
+    AssertTrue('AllowColumnResize should be true', tbl.AllowColumnResize);
+    tbl.SetColumnResizable(0, False);
+    AssertFalse('Column 0 resizable should be false', tbl.GetColumnResizable(0));
+    tbl.SetColumnMinWidth(1, 90.0);
+    AssertEquals('Column 1 min width should be 90', 90.0, tbl.GetColumnMinWidth(1), 0.001);
+    tbl.SetColumnMaxWidth(1, 320.0);
+    AssertEquals('Column 1 max width should be 320', 320.0, tbl.GetColumnMaxWidth(1), 0.001);
+    tbl.AutoFitColumn(1);
+    tbl.AutoFitColumns();
+    tbl.Clear();
+    AssertEquals('RowCount after Clear is 0', 0, tbl.RowCount);
+    AssertEquals('ColumnCount retained after Clear', 2, tbl.ColumnCount);
+  finally
+    win.Free();
+  end;
+end;
+
+procedure TViewsTest.TestTreeViewNodeCaching();
+var
+  win: TFtWindow;
+  tree: TFtTreeView;
+  rootNode, childNode: TFtTreeNode;
+begin
+  win := TFtWindow.Create(300, 400, 'TreeCacheTest');
+  try
+    tree := TFtTreeView.Create(win, 10, 10, 280, 360);
+    rootNode := tree.AddRoot('Workspace');
+    childNode := rootNode.AddChild('src');
+    AssertTrue('tree.Root.Children[0] returns same cached wrapper', tree.Root.Children[0] = rootNode);
+    AssertTrue('childNode.Parent returns same cached wrapper', childNode.Parent = rootNode);
+    AssertTrue('rootNode.Children[0] returns same cached wrapper', rootNode.Children[0] = childNode);
+    tree.Clear();
+    AssertEquals('Root ChildCount is 0 after Clear', 0, tree.Root.ChildCount);
   finally
     win.Free();
   end;
@@ -718,7 +842,7 @@ var
 begin
   win := TFtWindow.Create(400, 300, 'RulerTest');
   try
-    ruler := TFtRuler.Create(win, ftroHorizontal, 0, 0, 400, 24);
+    ruler := TFtRuler.Create(win, ftoHorizontal, 0, 0, 400, 24);
     AssertNotNull('Ruler handle should exist', ruler.Handle);
     ruler.SetOriginAndScale(50.0, 1.5);
     ruler.Thickness := 28;
@@ -822,9 +946,9 @@ const
     'Rectangle {' + LineEnding +
     '  id: mainCard;' + LineEnding +
     '  width: 300; height: 200;' + LineEnding +
-    '  radius: 8;' + LineEnding +
+    '  cornerRadius: 8;' + LineEnding +
     '  color: "#222233";' + LineEnding +
-    '  Text {' + LineEnding +
+    '  Label {' + LineEnding +
     '    id: titleLabel;' + LineEnding +
     '    text: "Welcome to FTML";' + LineEnding +
     '  }' + LineEnding +
@@ -855,7 +979,7 @@ begin
     btnW := host.FindWidget('actionBtn');
     AssertNotNull('Found actionBtn widget', btnW);
     AssertTrue('actionBtn is TFtButton', btnW is TFtButton);
-    AssertEquals('actionBtn caption', 'Click Here', TFtButton(btnW).Caption);
+    AssertEquals('actionBtn caption', 'Click Here', TFtButton(btnW).Text);
   finally
     win.Free();
   end;
@@ -872,7 +996,7 @@ const
     'Rectangle {' + LineEnding +
     '  id: root;' + LineEnding +
     '  property string statusMsg: "Initializing";' + LineEnding +
-    '  Text {' + LineEnding +
+    '  Label {' + LineEnding +
     '    id: statusLbl;' + LineEnding +
     '    text: "Status: " + root.statusMsg;' + LineEnding +
     '  }' + LineEnding +
@@ -915,7 +1039,7 @@ const
     '      counterRoot.count = counterRoot.count + 1;' + LineEnding +
     '    }' + LineEnding +
     '  }' + LineEnding +
-    '  Text {' + LineEnding +
+    '  Label {' + LineEnding +
     '    id: countLbl;' + LineEnding +
     '    text: "Count: " + counterRoot.count;' + LineEnding +
     '  }' + LineEnding +
@@ -1137,7 +1261,7 @@ const
     '  Panel {' + LineEnding +
     '    id: childPanel;' + LineEnding +
     '    width: 200; height: 100;' + LineEnding +
-    '    radius: 8;' + LineEnding +
+    '    cornerRadius: 8;' + LineEnding +
     '  }' + LineEnding +
     '  Rectangle {' + LineEnding +
     '    id: childRect;' + LineEnding +
@@ -1214,7 +1338,7 @@ begin
     btn := form.FindWidget('testResBtn');
     AssertNotNull('Widget from resource found', btn);
     AssertTrue('Widget is TFtButton', btn is TFtButton);
-    AssertEquals('Button text matches', 'Resource Button', TFtButton(btn).Caption);
+    AssertEquals('Button text matches', 'Resource Button', TFtButton(btn).Text);
 
     // Explicit ReadComponentRes call on form instance
     AssertTrue('Explicit ReadComponentRes call succeeds', form.ReadComponentRes('TTestFormRes'));
@@ -1647,7 +1771,7 @@ begin
     AssertTrue('is TFtPopupMenu', pmW is TFtPopupMenu);
     pm := TFtPopupMenu(pmW);
     AssertEquals('ItemCount is 3', 3, pm.ItemCount);
-    AssertEquals('Item 0 caption is Copy', 'Copy', pm.Items[0].Caption);
+    AssertEquals('Item 0 caption is Copy', 'Copy', pm.Items[0].Text);
     AssertEquals('Item 0 shortcut is Ctrl+C', 'Ctrl+C', pm.Items[0].Shortcut);
     AssertTrue('Item 2 is checked', pm.Items[2].Checked);
 
@@ -1704,6 +1828,59 @@ begin
     // Setting identical text on widget must not reset cursor position
     entry.Text := 'abcdefgh';
     AssertEquals('Cursor position must be preserved at 3 after identical text assignment', 3, entry.CursorPos);
+  finally
+    win.Free();
+  end;
+end;
+
+procedure TFTMLIntegrationTest.TestFTMLStrictCanonicalAndNewWidgets();
+var
+  win: TFtFTMLWindow;
+  w: TFtWidget;
+const
+  SRC =
+    'Window {' + LineEnding +
+    '  id: canonWin;' + LineEnding +
+    '  width: 600; height: 420;' + LineEnding +
+    '  MainMenu {' + LineEnding +
+    '    id: canonMenu;' + LineEnding +
+    '    Menu { title: "File"; MenuItem { text: "Quit"; } }' + LineEnding +
+    '  }' + LineEnding +
+    '  Row {' + LineEnding +
+    '    id: canonRow;' + LineEnding +
+    '    gap: 14;' + LineEnding +
+    '    Label { id: canonLabel; text: "Canonical"; alignment: "center"; }' + LineEnding +
+    '    ToggleButton { id: canonToggle; text: "Pin"; toggled: true; hint: "Pin window"; }' + LineEnding +
+    '    ProgressBar { id: canonProg; value: 0.45; }' + LineEnding +
+    '    Image { id: canonImg; autoPlay: false; }' + LineEnding +
+    '  }' + LineEnding +
+    '  Table {' + LineEnding +
+    '    id: canonTable;' + LineEnding +
+    '    allowColumnResize: true;' + LineEnding +
+    '    TableColumn { title: "Col"; width: 100; alignment: "right"; }' + LineEnding +
+    '  }' + LineEnding +
+    '}' + LineEnding;
+begin
+  win := TFtFTMLWindow.Create(600, 420, 'Canonical FTML');
+  try
+    AssertNotNull('Canonical FTML loads', win.LoadString(SRC));
+    w := win.FindWidget('canonMenu');
+    AssertTrue('MainMenu is TFtMainMenu', w is TFtMainMenu);
+    w := win.FindWidget('canonRow');
+    AssertEquals('Row gap is 14', 14.0, TFtHBox(w).Gap, 0.001);
+    w := win.FindWidget('canonLabel');
+    AssertTrue('Label is TFtLabel', w is TFtLabel);
+    AssertEquals('Label alignment is center', Ord(fttaCenter), Ord(TFtLabel(w).Alignment));
+    w := win.FindWidget('canonToggle');
+    AssertTrue('ToggleButton is TFtToggleButton', w is TFtToggleButton);
+    AssertTrue('ToggleButton is toggled', TFtToggleButton(w).Toggled);
+    AssertEquals('Hint matches', 'Pin window', w.Hint);
+    w := win.FindWidget('canonProg');
+    AssertEquals('ProgressBar value is 0.45', 0.45, TFtProgressBar(w).Value, 0.001);
+    w := win.FindWidget('canonImg');
+    AssertFalse('Image autoPlay is false', TFtImage(w).AutoPlay);
+    w := win.FindWidget('canonTable');
+    AssertTrue('Table allowColumnResize is true', TFtTable(w).AllowColumnResize);
   finally
     win.Free();
   end;

@@ -34,10 +34,10 @@ type
     FBrushRadius: Double;
     FShowGrid: Boolean;
 
-    procedure HandlePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandleScrubberChange(Sender: TFtNumberScrubber; NewValue: Double);
-    procedure HandleGridToggle(Sender: TFtButton);
-    procedure HandleClearCanvas(Sender: TFtButton);
+    procedure HandlePaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandleScrubberChange(Sender: TObject; NewValue: Double);
+    procedure HandleGridToggle(Sender: TObject);
+    procedure HandleClearCanvas(Sender: TObject);
   public
     constructor Create(); reintroduce;
   end;
@@ -49,7 +49,7 @@ begin
   FShowGrid := True;
 
   { Horizontal Top Ruler — Attached to Self (Window) }
-  FRulerH := TFtRuler.Create(Self, ftroHorizontal, 0, 0, 800, 24);
+  FRulerH := TFtRuler.Create(Self, ftoHorizontal, 0, 0, 800, 24);
   FRulerH.SetOriginAndScale(0.0, 1.0);
   FRulerH.UnitKind := ftruPixels;
   FRulerH.ShowPointer := True;
@@ -86,26 +86,28 @@ begin
   FStatusLabel := TFtLabel.Create(Self, 16, 36, 300, 24, 'Creative Canvas Ready');
 end;
 
-procedure TFloatingNavWindow.HandlePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TFloatingNavWindow.HandlePaint(Sender: TObject; Canvas: TFtCanvas);
 var
   gx, gy: Integer;
+  area: TFtDrawingArea;
 begin
+  area := TFtDrawingArea(Sender);
   { Background }
-  Canvas.DrawRect(0, 0, Sender.Width, Sender.Height, 0.95, 0.96, 0.98, 1.0);
+  Canvas.DrawRect(0, 0, area.Width, area.Height, 0.95, 0.96, 0.98, 1.0);
 
   { Grid lines if enabled }
   if FShowGrid then
   begin
     gx := 0;
-    while gx < Sender.Width do
+    while gx < area.Width do
     begin
-      Canvas.DrawLine(gx, 0, gx, Sender.Height, 1.0, 0.88, 0.90, 0.92, 0.8);
+      Canvas.DrawLine(gx, 0, gx, area.Height, 1.0, 0.88, 0.90, 0.92, 0.8);
       Inc(gx, 40);
     end;
     gy := 0;
-    while gy < Sender.Height do
+    while gy < area.Height do
     begin
-      Canvas.DrawLine(0, gy, Sender.Width, gy, 1.0, 0.88, 0.90, 0.92, 0.8);
+      Canvas.DrawLine(0, gy, area.Width, gy, 1.0, 0.88, 0.90, 0.92, 0.8);
       Inc(gy, 40);
     end;
   end;
@@ -117,14 +119,14 @@ begin
   Canvas.DrawTextCentered(250, 260, 300, 30, 'Floria Toolkit ftpas', 1.0, 1.0, 1.0);
 end;
 
-procedure TFloatingNavWindow.HandleScrubberChange(Sender: TFtNumberScrubber; NewValue: Double);
+procedure TFloatingNavWindow.HandleScrubberChange(Sender: TObject; NewValue: Double);
 begin
   FBrushRadius := NewValue;
   FStatusLabel.Text := Format('Radius: %0.1f px', [NewValue]);
   FDrawingArea.Invalidate();
 end;
 
-procedure TFloatingNavWindow.HandleGridToggle(Sender: TFtButton);
+procedure TFloatingNavWindow.HandleGridToggle(Sender: TObject);
 begin
   FShowGrid := not FShowGrid;
   FDrawingArea.Invalidate();
@@ -134,7 +136,7 @@ begin
     FStatusLabel.Text := 'Grid disabled';
 end;
 
-procedure TFloatingNavWindow.HandleClearCanvas(Sender: TFtButton);
+procedure TFloatingNavWindow.HandleClearCanvas(Sender: TObject);
 begin
   FBrushRadius := 24.0;
   FScrubber.Value := 24.0;

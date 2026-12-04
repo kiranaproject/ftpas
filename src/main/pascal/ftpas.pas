@@ -49,25 +49,26 @@ type
   TFtButtonIconPosition  = ftpas.types.TFtButtonIconPosition;
   TFtWindowButtonKind    = ftpas.types.TFtWindowButtonKind;
   TFtWindowButtonStyle   = ftpas.types.TFtWindowButtonStyle;
-  TFtTextAlign           = ftpas.types.TFtTextAlign;
+  TFtTextAlignment       = ftpas.types.TFtTextAlignment;
+  TFtSortOrder           = ftpas.types.TFtSortOrder;
+  TFtIconZoomLevel       = ftpas.types.TFtIconZoomLevel;
   TFtPathBarMode         = ftpas.types.TFtPathBarMode;
   TFtUrlSecurityState    = ftpas.types.TFtUrlSecurityState;
-  TFtScrollBarOrientation= ftpas.types.TFtScrollBarOrientation;
+  TFtOrientation         = ftpas.types.TFtOrientation;
   TFtScrollBarMode       = ftpas.types.TFtScrollBarMode;
   TFtFlexDirection       = ftpas.types.TFtFlexDirection;
   TFtJustifyContent      = ftpas.types.TFtJustifyContent;
   TFtAlignItems          = ftpas.types.TFtAlignItems;
   TFtFlexWrap            = ftpas.types.TFtFlexWrap;
   TFtAnchorMode          = ftpas.types.TFtAnchorMode;
-  TFtSliderOrientation   = ftpas.types.TFtSliderOrientation;
-  TFtProgressOrientation = ftpas.types.TFtProgressOrientation;
   TFtImageScaleMode      = ftpas.types.TFtImageScaleMode;
-  TFtSplitterOrientation = ftpas.types.TFtSplitterOrientation;
   TFtSizeGroupMode       = ftpas.types.TFtSizeGroupMode;
-  TFtRulerOrientation    = ftpas.types.TFtRulerOrientation;
   TFtRulerUnit           = ftpas.types.TFtRulerUnit;
   TFtFileDialogType      = ftpas.types.TFtFileDialogType;
   TFtModalResult         = ftpas.types.TFtModalResult;
+  TFtMessageDialogSeverity = ftpas.types.TFtMessageDialogSeverity;
+  TFtMessageDialogButtons  = ftpas.types.TFtMessageDialogButtons;
+  TFtBlendMode             = ftpas.types.TFtBlendMode;
 
   { Application & Canvas }
   TFtApp                 = ftpas.app.TFtApp;
@@ -81,12 +82,12 @@ type
 
   { Standard Controls }
   TFtButton              = ftpas.controls.TFtButton;
+  TFtToggleButton        = ftpas.controls.TFtToggleButton;
   TFtWindowButton        = ftpas.controls.TFtWindowButton;
   TFtSwitch              = ftpas.controls.TFtSwitch;
   TFtCheckBox            = ftpas.controls.TFtCheckBox;
   TFtRadioButton         = ftpas.controls.TFtRadioButton;
   TFtLabel               = ftpas.controls.TFtLabel;
-  TFtText                = ftpas.controls.TFtText;
   TFtEntry               = ftpas.controls.TFtEntry;
   TFtTextArea            = ftpas.controls.TFtTextArea;
   TFtComboBox            = ftpas.controls.TFtComboBox;
@@ -116,7 +117,11 @@ type
   TFtTreeNode            = ftpas.views.TFtTreeNode;
   TFtTreeView            = ftpas.views.TFtTreeView;
   TFtTable               = ftpas.views.TFtTable;
-  TFtTableColumnClickEvent = ftpas.views.TFtTableColumnClickEvent;
+  TFtIconView            = ftpas.views.TFtIconView;
+  TFtTableSelectEvent       = ftpas.views.TFtTableSelectEvent;
+  TFtTableActivateEvent     = ftpas.views.TFtTableActivateEvent;
+  TFtTableColumnClickEvent  = ftpas.views.TFtTableColumnClickEvent;
+  TFtTableColumnResizeEvent = ftpas.views.TFtTableColumnResizeEvent;
 
   { Creative Suite }
   TFtDrawingArea         = ftpas.creative.TFtDrawingArea;

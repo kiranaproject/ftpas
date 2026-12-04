@@ -35,9 +35,9 @@ type
   TFtNotebook = class;
 
   { Event Signatures }
-  TFtContainerScrollEvent    = procedure(Sender: TFtContainer; Value: Double) of object;
-  TFtSplitterPositionEvent   = procedure(Sender: TFtSplitter; Position: Double) of object;
-  TFtNotebookTabChangeEvent  = procedure(Sender: TFtNotebook; NewIndex, OldIndex: Integer) of object;
+  TFtContainerScrollEvent    = procedure(Sender: TObject; Value: Double) of object;
+  TFtSplitterPositionEvent   = procedure(Sender: TObject; Position: Double) of object;
+  TFtNotebookTabChangeEvent  = procedure(Sender: TObject; NewIndex, OldIndex: Integer) of object;
 
   { TFtContainer — Scrollable viewport / frame }
   TFtContainer = class(TFtWidget)
@@ -63,6 +63,7 @@ type
 
     procedure SetOnScroll(AValue: TFtContainerScrollEvent);
   protected
+    constructor CreateRaw(AParent: TFtWidget);
     procedure DoScroll(AValue: Double); virtual;
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer); reintroduce;
@@ -93,7 +94,7 @@ type
   TFtPanel = class(TFtContainer);
 
   { TFtFlexBox — Micro-Flexbox layout container }
-  TFtFlexBox = class(TFtWidget)
+  TFtFlexBox = class(TFtContainer)
   private
     function  GetDirection: TFtFlexDirection;
     procedure SetDirection(AValue: TFtFlexDirection);
@@ -111,7 +112,6 @@ type
 
     procedure UpdateLayout();
     function  AddSplitter(): TFtWidget;
-    procedure SetPadding(APadX, APadY: Double);
 
     property Direction: TFtFlexDirection read GetDirection write SetDirection;
     property Wrap: TFtFlexWrap read GetWrap write SetWrap;
@@ -139,7 +139,7 @@ type
   end;
 
   { TFtFloatingBar — Floating capsule / HUD overlay bar }
-  TFtFloatingBar = class(TFtWidget)
+  TFtFloatingBar = class(TFtHBox)
   private
     function  GetAnchor: TFtAnchorMode;
     procedure SetAnchor(AValue: TFtAnchorMode);
@@ -157,7 +157,7 @@ type
   end;
 
   { TFtGrid — 2D CSS-style grid layout }
-  TFtGrid = class(TFtWidget)
+  TFtGrid = class(TFtContainer)
   private
     function  GetColumnCount: Integer;
     procedure SetColumnCount(AValue: Integer);
@@ -183,7 +183,7 @@ type
   end;
 
   { TFtFormGrid — Form layout with label-control pairs }
-  TFtFormGrid = class(TFtWidget)
+  TFtFormGrid = class(TFtGrid)
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer); reintroduce;
 
@@ -198,8 +198,8 @@ type
   private
     FOnPositionChange: TFtSplitterPositionEvent;
 
-    function  GetOrientation: TFtSplitterOrientation;
-    procedure SetOrientation(AValue: TFtSplitterOrientation);
+    function  GetOrientation: TFtOrientation;
+    procedure SetOrientation(AValue: TFtOrientation);
     function  GetPos: Double;
     procedure SetPos(AValue: Double);
     procedure SetRatio(AValue: Double);
@@ -213,12 +213,12 @@ type
     procedure DoPositionChange(APosition: Double); virtual;
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer;
-                       AOrientation: TFtSplitterOrientation = ftspoHorizontal); reintroduce;
+                       AOrientation: TFtOrientation = ftoHorizontal); reintroduce;
 
     procedure SetPanes(APane1, APane2: TFtWidget);
     procedure SetMinSizes(AMinPane1, AMinPane2: Double);
 
-    property Orientation: TFtSplitterOrientation read GetOrientation write SetOrientation;
+    property Orientation: TFtOrientation read GetOrientation write SetOrientation;
     property Pos: Double read GetPos write SetPos;
     property Ratio: Double write SetRatio;
     property SplitterSize: Double read GetSplitterSize write SetSplitterSize;
@@ -229,20 +229,18 @@ type
   end;
 
   { TFtTabPage — Individual tab inside TFtNotebook }
-  TFtTabPage = class
+  TFtTabPage = class(TFtContainer)
   private
-    FHandle: Pointer;
     function  GetTitle: string;
     procedure SetTitle(const AValue: string);
     function  GetCloseable: Boolean;
     procedure SetCloseable(AValue: Boolean);
   public
-    constructor Wrap(AHandle: Pointer);
+    constructor Wrap(AHandle: Pointer; AParent: TFtWidget = nil; AOwnsHandle: Boolean = False); reintroduce;
 
     procedure SetIcon(ABitmap: TFtBitmap);
     function  GetIcon(): TFtBitmap;
 
-    property Handle: Pointer read FHandle;
     property Title: string read GetTitle write SetTitle;
     property Closeable: Boolean read GetCloseable write SetCloseable;
   end;
@@ -252,6 +250,7 @@ type
   private
     FOnTabChange: TFtNotebookTabChangeEvent;
 
+    function  ResolveTabPage(AHandle: Pointer): TFtTabPage;
     function  GetPageCount: Integer;
     function  GetActiveIndex: Integer;
     procedure SetActiveIndex(AValue: Integer);
@@ -272,7 +271,7 @@ type
 
     function  AddTab(const ATitle: string; ACloseable: Boolean = False): TFtTabPage;
     procedure RemoveTab(AIndex: Integer);
-    procedure ClearTabs();
+    procedure Clear();
     function  GetPage(AIndex: Integer): TFtTabPage;
     procedure EnsureTabVisible(AIndex: Integer);
 
@@ -326,6 +325,11 @@ begin
 end;
 
 { TFtContainer }
+
+constructor TFtContainer.CreateRaw(AParent: TFtWidget);
+begin
+  inherited Create(AParent);
+end;
 
 constructor TFtContainer.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer);
 var
@@ -543,10 +547,10 @@ constructor TFtFlexBox.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer;
 var
   pHandle, h: Pointer;
 begin
-  inherited Create(AParent);
+  CreateRaw(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_flexbox_create) then
-    h := ft_flexbox_create(pHandle, AX, AY, AW, AH, Ord(ADirection))
+  if Assigned(ft_flex_box_create) then
+    h := ft_flex_box_create(pHandle, AX, AY, AW, AH, Ord(ADirection))
   else
     h := nil;
   SetHandle(h, True);
@@ -554,97 +558,91 @@ end;
 
 procedure TFtFlexBox.UpdateLayout();
 begin
-  if (Handle <> nil) and Assigned(ft_flexbox_update_layout) then
-    ft_flexbox_update_layout(Handle);
+  if (Handle <> nil) and Assigned(ft_flex_box_update_layout) then
+    ft_flex_box_update_layout(Handle);
 end;
 
 function TFtFlexBox.AddSplitter(): TFtWidget;
 var
   sHandle: Pointer;
 begin
-  if (Handle <> nil) and Assigned(ft_flexbox_add_splitter) then
+  if (Handle <> nil) and Assigned(ft_flex_box_add_splitter) then
   begin
-    sHandle := ft_flexbox_add_splitter(Handle);
+    sHandle := ft_flex_box_add_splitter(Handle);
     Result := TFtWidget.Wrap(sHandle, Self, False);
   end
   else
     Result := nil;
 end;
 
-procedure TFtFlexBox.SetPadding(APadX, APadY: Double);
-begin
-  if (Handle <> nil) and Assigned(ft_container_set_padding) then
-    ft_container_set_padding(Handle, APadX, APadY);
-end;
-
 function TFtFlexBox.GetDirection: TFtFlexDirection;
 begin
-  if (Handle <> nil) and Assigned(ft_flexbox_get_direction) then
-    Result := TFtFlexDirection(ft_flexbox_get_direction(Handle))
+  if (Handle <> nil) and Assigned(ft_flex_box_get_direction) then
+    Result := TFtFlexDirection(ft_flex_box_get_direction(Handle))
   else
     Result := ftfdRow;
 end;
 
 procedure TFtFlexBox.SetDirection(AValue: TFtFlexDirection);
 begin
-  if (Handle <> nil) and Assigned(ft_flexbox_set_direction) then
-    ft_flexbox_set_direction(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_flex_box_set_direction) then
+    ft_flex_box_set_direction(Handle, Ord(AValue));
 end;
 
 function TFtFlexBox.GetWrap: TFtFlexWrap;
 begin
-  if (Handle <> nil) and Assigned(ft_flexbox_get_wrap) then
-    Result := TFtFlexWrap(ft_flexbox_get_wrap(Handle))
+  if (Handle <> nil) and Assigned(ft_flex_box_get_wrap) then
+    Result := TFtFlexWrap(ft_flex_box_get_wrap(Handle))
   else
     Result := ftfwNoWrap;
 end;
 
 procedure TFtFlexBox.SetWrap(AValue: TFtFlexWrap);
 begin
-  if (Handle <> nil) and Assigned(ft_flexbox_set_wrap) then
-    ft_flexbox_set_wrap(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_flex_box_set_wrap) then
+    ft_flex_box_set_wrap(Handle, Ord(AValue));
 end;
 
 function TFtFlexBox.GetJustifyContent: TFtJustifyContent;
 begin
-  if (Handle <> nil) and Assigned(ft_flexbox_get_justify_content) then
-    Result := TFtJustifyContent(ft_flexbox_get_justify_content(Handle))
+  if (Handle <> nil) and Assigned(ft_flex_box_get_justify_content) then
+    Result := TFtJustifyContent(ft_flex_box_get_justify_content(Handle))
   else
     Result := ftjcStart;
 end;
 
 procedure TFtFlexBox.SetJustifyContent(AValue: TFtJustifyContent);
 begin
-  if (Handle <> nil) and Assigned(ft_flexbox_set_justify_content) then
-    ft_flexbox_set_justify_content(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_flex_box_set_justify_content) then
+    ft_flex_box_set_justify_content(Handle, Ord(AValue));
 end;
 
 function TFtFlexBox.GetAlignItems: TFtAlignItems;
 begin
-  if (Handle <> nil) and Assigned(ft_flexbox_get_align_items) then
-    Result := TFtAlignItems(ft_flexbox_get_align_items(Handle))
+  if (Handle <> nil) and Assigned(ft_flex_box_get_align_items) then
+    Result := TFtAlignItems(ft_flex_box_get_align_items(Handle))
   else
     Result := ftaiStretch;
 end;
 
 procedure TFtFlexBox.SetAlignItems(AValue: TFtAlignItems);
 begin
-  if (Handle <> nil) and Assigned(ft_flexbox_set_align_items) then
-    ft_flexbox_set_align_items(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_flex_box_set_align_items) then
+    ft_flex_box_set_align_items(Handle, Ord(AValue));
 end;
 
 function TFtFlexBox.GetGap: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_flexbox_get_gap) then
-    Result := ft_flexbox_get_gap(Handle)
+  if (Handle <> nil) and Assigned(ft_flex_box_get_gap) then
+    Result := ft_flex_box_get_gap(Handle)
   else
     Result := 0.0;
 end;
 
 procedure TFtFlexBox.SetGap(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_flexbox_set_gap) then
-    ft_flexbox_set_gap(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_flex_box_set_gap) then
+    ft_flex_box_set_gap(Handle, AValue);
 end;
 
 { TFtHBox }
@@ -682,7 +680,7 @@ constructor TFtFloatingBar.Create(AParent: TFtWidget; AAnchorMode: TFtAnchorMode
 var
   pHandle, h: Pointer;
 begin
-  inherited Create(AParent);
+  CreateRaw(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
   if Assigned(ft_floating_bar_create) then
     h := ft_floating_bar_create(pHandle, Ord(AAnchorMode), AWidth, AHeight)
@@ -748,7 +746,7 @@ constructor TFtGrid.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer);
 var
   pHandle, h: Pointer;
 begin
-  inherited Create(AParent);
+  CreateRaw(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
   if Assigned(ft_grid_create) then
     h := ft_grid_create(pHandle, AX, AY, AW, AH)
@@ -857,7 +855,7 @@ constructor TFtFormGrid.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer);
 var
   pHandle, h: Pointer;
 begin
-  inherited Create(AParent);
+  CreateRaw(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
   if Assigned(ft_form_grid_create) then
     h := ft_form_grid_create(pHandle, AX, AY, AW, AH)
@@ -915,7 +913,7 @@ end;
 { TFtSplitter }
 
 constructor TFtSplitter.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer;
-                               AOrientation: TFtSplitterOrientation = ftspoHorizontal);
+                               AOrientation: TFtOrientation = ftoHorizontal);
 var
   pHandle, h: Pointer;
 begin
@@ -944,15 +942,15 @@ begin
     ft_splitter_set_min_sizes(Handle, AMinPane1, AMinPane2);
 end;
 
-function TFtSplitter.GetOrientation: TFtSplitterOrientation;
+function TFtSplitter.GetOrientation: TFtOrientation;
 begin
   if (Handle <> nil) and Assigned(ft_splitter_get_orientation) then
-    Result := TFtSplitterOrientation(ft_splitter_get_orientation(Handle))
+    Result := TFtOrientation(ft_splitter_get_orientation(Handle))
   else
-    Result := ftspoHorizontal;
+    Result := ftoHorizontal;
 end;
 
-procedure TFtSplitter.SetOrientation(AValue: TFtSplitterOrientation);
+procedure TFtSplitter.SetOrientation(AValue: TFtOrientation);
 begin
   if (Handle <> nil) and Assigned(ft_splitter_set_orientation) then
     ft_splitter_set_orientation(Handle, Ord(AValue));
@@ -1023,38 +1021,37 @@ end;
 
 { TFtTabPage }
 
-constructor TFtTabPage.Wrap(AHandle: Pointer);
+constructor TFtTabPage.Wrap(AHandle: Pointer; AParent: TFtWidget = nil; AOwnsHandle: Boolean = False);
 begin
-  inherited Create;
-  FHandle := AHandle;
+  inherited Wrap(AHandle, AParent, AOwnsHandle);
 end;
 
 function TFtTabPage.GetTitle: string;
 begin
-  if (FHandle <> nil) and Assigned(ft_tab_page_get_title) then
-    Result := StrPas(ft_tab_page_get_title(FHandle))
+  if (Handle <> nil) and Assigned(ft_tab_page_get_title) then
+    Result := StrPas(ft_tab_page_get_title(Handle))
   else
     Result := '';
 end;
 
 procedure TFtTabPage.SetTitle(const AValue: string);
 begin
-  if (FHandle <> nil) and Assigned(ft_tab_page_set_title) then
-    ft_tab_page_set_title(FHandle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_tab_page_set_title) then
+    ft_tab_page_set_title(Handle, PChar(AValue));
 end;
 
 function TFtTabPage.GetCloseable: Boolean;
 begin
-  if (FHandle <> nil) and Assigned(ft_tab_page_get_closeable) then
-    Result := (ft_tab_page_get_closeable(FHandle) <> 0)
+  if (Handle <> nil) and Assigned(ft_tab_page_get_closeable) then
+    Result := (ft_tab_page_get_closeable(Handle) <> 0)
   else
     Result := False;
 end;
 
 procedure TFtTabPage.SetCloseable(AValue: Boolean);
 begin
-  if (FHandle <> nil) and Assigned(ft_tab_page_set_closeable) then
-    ft_tab_page_set_closeable(FHandle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_tab_page_set_closeable) then
+    ft_tab_page_set_closeable(Handle, Ord(AValue));
 end;
 
 procedure TFtTabPage.SetIcon(ABitmap: TFtBitmap);
@@ -1062,17 +1059,17 @@ var
   bHandle: Pointer;
 begin
   if ABitmap <> nil then bHandle := ABitmap.Handle else bHandle := nil;
-  if (FHandle <> nil) and Assigned(ft_tab_page_set_icon) then
-    ft_tab_page_set_icon(FHandle, bHandle);
+  if (Handle <> nil) and Assigned(ft_tab_page_set_icon) then
+    ft_tab_page_set_icon(Handle, bHandle);
 end;
 
 function TFtTabPage.GetIcon(): TFtBitmap;
 var
   bHandle: Pointer;
 begin
-  if (FHandle <> nil) and Assigned(ft_tab_page_get_icon) then
+  if (Handle <> nil) and Assigned(ft_tab_page_get_icon) then
   begin
-    bHandle := ft_tab_page_get_icon(FHandle);
+    bHandle := ft_tab_page_get_icon(Handle);
     if bHandle <> nil then
       Result := TFtBitmap.Wrap(bHandle, False)
     else
@@ -1083,6 +1080,19 @@ begin
 end;
 
 { TFtNotebook }
+
+function TFtNotebook.ResolveTabPage(AHandle: Pointer): TFtTabPage;
+var
+  w: TFtWidget;
+begin
+  if AHandle = nil then
+    Exit(nil);
+  w := TFtWidget.FindWidget(AHandle);
+  if w is TFtTabPage then
+    Result := TFtTabPage(w)
+  else
+    Result := TFtTabPage.Wrap(AHandle, Self, False);
+end;
 
 constructor TFtNotebook.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer);
 var
@@ -1104,10 +1114,7 @@ begin
   if (Handle <> nil) and Assigned(ft_notebook_add_tab) then
   begin
     pHandle := ft_notebook_add_tab(Handle, PChar(ATitle), Ord(ACloseable));
-    if pHandle <> nil then
-      Result := TFtTabPage.Wrap(pHandle)
-    else
-      Result := nil;
+    Result := ResolveTabPage(pHandle);
   end
   else
     Result := nil;
@@ -1119,10 +1126,10 @@ begin
     ft_notebook_remove_tab(Handle, AIndex);
 end;
 
-procedure TFtNotebook.ClearTabs();
+procedure TFtNotebook.Clear();
 begin
-  if (Handle <> nil) and Assigned(ft_notebook_clear_tabs) then
-    ft_notebook_clear_tabs(Handle);
+  if (Handle <> nil) and Assigned(ft_notebook_clear) then
+    ft_notebook_clear(Handle);
 end;
 
 function TFtNotebook.GetPage(AIndex: Integer): TFtTabPage;
@@ -1132,10 +1139,7 @@ begin
   if (Handle <> nil) and Assigned(ft_notebook_get_page) then
   begin
     pHandle := ft_notebook_get_page(Handle, AIndex);
-    if pHandle <> nil then
-      Result := TFtTabPage.Wrap(pHandle)
-    else
-      Result := nil;
+    Result := ResolveTabPage(pHandle);
   end
   else
     Result := nil;

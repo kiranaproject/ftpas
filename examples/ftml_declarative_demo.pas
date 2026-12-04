@@ -36,8 +36,8 @@ const
     '    anchors.margins: 24;' + LineEnding +
     '    height: 64;' + LineEnding +
     '    color: "#1e1e2e";' + LineEnding +
-    '    radius: 10;' + LineEnding +
-    '    Text {' + LineEnding +
+    '    cornerRadius: 10;' + LineEnding +
+    '    Label {' + LineEnding +
     '      id: appTitle;' + LineEnding +
     '      anchors.left: parent.left;' + LineEnding +
     '      anchors.leftMargin: 20;' + LineEnding +
@@ -56,9 +56,9 @@ const
     '    anchors.margins: 24;' + LineEnding +
     '    anchors.topMargin: 16;' + LineEnding +
     '    color: "#313244";' + LineEnding +
-    '    radius: 12;' + LineEnding +
+    '    cornerRadius: 12;' + LineEnding +
     LineEnding +
-    '    Text {' + LineEnding +
+    '    Label {' + LineEnding +
     '      id: welcomeLabel;' + LineEnding +
     '      anchors.top: parent.top;' + LineEnding +
     '      anchors.left: parent.left;' + LineEnding +
@@ -67,7 +67,7 @@ const
     '      color: "#cdd6f4";' + LineEnding +
     '    }' + LineEnding +
     LineEnding +
-    '    Text {' + LineEnding +
+    '    Label {' + LineEnding +
     '      id: counterDisplay;' + LineEnding +
     '      anchors.top: welcomeLabel.bottom;' + LineEnding +
     '      anchors.left: parent.left;' + LineEnding +
@@ -84,7 +84,7 @@ const
     '      anchors.leftMargin: 24;' + LineEnding +
     '      anchors.topMargin: 14;' + LineEnding +
     '      height: 44;' + LineEnding +
-    '      spacing: 12;' + LineEnding +
+    '      gap: 12;' + LineEnding +
     '      Button {' + LineEnding +
     '        id: incButton;' + LineEnding +
     '        width: 140; height: 38;' + LineEnding +
@@ -103,7 +103,7 @@ const
     '      }' + LineEnding +
     '    }' + LineEnding +
     LineEnding +
-    '    Text {' + LineEnding +
+    '    Label {' + LineEnding +
     '      id: inputPrompt;' + LineEnding +
     '      anchors.top: buttonBar.bottom;' + LineEnding +
     '      anchors.left: parent.left;' + LineEnding +
@@ -127,7 +127,7 @@ const
     '      }' + LineEnding +
     '    }' + LineEnding +
     LineEnding +
-    '    Text {' + LineEnding +
+    '    Label {' + LineEnding +
     '      id: calcLabel;' + LineEnding +
     '      anchors.top: nameInput.bottom;' + LineEnding +
     '      anchors.left: parent.left;' + LineEnding +
@@ -151,14 +151,14 @@ const
     '      Rectangle {' + LineEnding +
     '        id: statCard1;' + LineEnding +
     '        color: "#1e1e2e";' + LineEnding +
-    '        radius: 8;' + LineEnding +
+    '        cornerRadius: 8;' + LineEnding +
     '        gridColumn: 0; gridRow: 0;' + LineEnding +
-    '        Text {' + LineEnding +
+    '        Label {' + LineEnding +
     '          x: 16; y: 14;' + LineEnding +
     '          text: "Computation";' + LineEnding +
     '          color: "#89dceb";' + LineEnding +
     '        }' + LineEnding +
-    '        Text {' + LineEnding +
+    '        Label {' + LineEnding +
     '          x: 16; y: 40;' + LineEnding +
     '          text: "2^" + rootWindow.clickCount + " = " + computePower(2, rootWindow.clickCount);' + LineEnding +
     '          color: "#f9e2af";' + LineEnding +
@@ -167,14 +167,14 @@ const
     '      Rectangle {' + LineEnding +
     '        id: statCard2;' + LineEnding +
     '        color: "#1e1e2e";' + LineEnding +
-    '        radius: 8;' + LineEnding +
+    '        cornerRadius: 8;' + LineEnding +
     '        gridColumn: 1; gridRow: 0;' + LineEnding +
-    '        Text {' + LineEnding +
+    '        Label {' + LineEnding +
     '          x: 16; y: 14;' + LineEnding +
     '          text: "Active User";' + LineEnding +
     '          color: "#cba6f7";' + LineEnding +
     '        }' + LineEnding +
-    '        Text {' + LineEnding +
+    '        Label {' + LineEnding +
     '          x: 16; y: 40;' + LineEnding +
     '          text: rootWindow.userName;' + LineEnding +
     '          color: "#a6e3a1";' + LineEnding +
@@ -183,14 +183,14 @@ const
     '      Rectangle {' + LineEnding +
     '        id: statCard3;' + LineEnding +
     '        color: "#1e1e2e";' + LineEnding +
-    '        radius: 8;' + LineEnding +
+    '        cornerRadius: 8;' + LineEnding +
     '        gridColumn: 2; gridRow: 0;' + LineEnding +
-    '        Text {' + LineEnding +
+    '        Label {' + LineEnding +
     '          x: 16; y: 14;' + LineEnding +
     '          text: "Layout Mode";' + LineEnding +
     '          color: "#f38ba8";' + LineEnding +
     '        }' + LineEnding +
-    '        Text {' + LineEnding +
+    '        Label {' + LineEnding +
     '          x: 16; y: 40;' + LineEnding +
     '          text: "Responsive Anchors";' + LineEnding +
     '          color: "#cdd6f4";' + LineEnding +

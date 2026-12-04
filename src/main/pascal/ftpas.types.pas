@@ -57,10 +57,10 @@ type
   );
 
   TFtButtonIconPosition = (
-    ftipLeft  = FT_BUTTON_ICON_LEFT,
-    ftipRight = FT_BUTTON_ICON_RIGHT,
-    ftipTop   = FT_BUTTON_ICON_TOP,
-    ftipOnly  = FT_BUTTON_ICON_ONLY
+    ftbipLeft  = FT_BUTTON_ICON_LEFT,
+    ftbipRight = FT_BUTTON_ICON_RIGHT,
+    ftbipTop   = FT_BUTTON_ICON_TOP,
+    ftbipOnly  = FT_BUTTON_ICON_ONLY
   );
 
   TFtWindowButtonKind = (
@@ -80,10 +80,10 @@ type
     ftwsSquare   = FT_WINDOW_BUTTON_SQUARE
   );
 
-  TFtTextAlign = (
-    ftaLeft   = FT_TEXT_ALIGN_LEFT,
-    ftaCenter = FT_TEXT_ALIGN_CENTER,
-    ftaRight  = FT_TEXT_ALIGN_RIGHT
+  TFtTextAlignment = (
+    fttaLeft   = FT_TEXT_ALIGN_LEFT,
+    fttaCenter = FT_TEXT_ALIGN_CENTER,
+    fttaRight  = FT_TEXT_ALIGN_RIGHT
   );
 
   TFtSortOrder = (
@@ -112,9 +112,9 @@ type
     ftussCustom   = FT_URL_SECURITY_CUSTOM
   );
 
-  TFtScrollBarOrientation = (
-    ftsboHorizontal = FT_SCROLLBAR_HORIZONTAL,
-    ftsboVertical   = FT_SCROLLBAR_VERTICAL
+  TFtOrientation = (
+    ftoHorizontal = FT_ORIENTATION_HORIZONTAL,
+    ftoVertical   = FT_ORIENTATION_VERTICAL
   );
 
   TFtScrollBarMode = (
@@ -161,26 +161,11 @@ type
     ftamCenter       = FT_ANCHOR_CENTER
   );
 
-  TFtSliderOrientation = (
-    ftsoHorizontal = FT_SLIDER_HORIZONTAL,
-    ftsoVertical   = FT_SLIDER_VERTICAL
-  );
-
-  TFtProgressOrientation = (
-    ftpoHorizontal = FT_PROGRESS_HORIZONTAL,
-    ftpoVertical   = FT_PROGRESS_VERTICAL
-  );
-
   TFtImageScaleMode = (
     ftismFit     = FT_IMAGE_SCALE_FIT,
     ftismStretch = FT_IMAGE_SCALE_STRETCH,
     ftismCenter  = FT_IMAGE_SCALE_CENTER,
     ftismNone    = FT_IMAGE_SCALE_NONE
-  );
-
-  TFtSplitterOrientation = (
-    ftspoHorizontal = FT_SPLITTER_HORIZONTAL,
-    ftspoVertical   = FT_SPLITTER_VERTICAL
   );
 
   TFtSizeGroupMode = (
@@ -207,7 +192,7 @@ type
     ftmrClose  = FT_MODAL_CLOSE
   );
 
-  TFtMsgDialogSeverity = (
+  TFtMessageDialogSeverity = (
     ftmdCustom   = FT_MSG_DIALOG_CUSTOM,
     ftmdInfo     = FT_MSG_DIALOG_INFO,
     ftmdWarning  = FT_MSG_DIALOG_WARNING,
@@ -216,18 +201,13 @@ type
     ftmdSuccess  = FT_MSG_DIALOG_SUCCESS
   );
 
-  TFtMsgDialogButtons = (
+  TFtMessageDialogButtons = (
     ftmbOk           = FT_MSG_BUTTONS_OK,
     ftmbOkCancel     = FT_MSG_BUTTONS_OK_CANCEL,
     ftmbYesNo        = FT_MSG_BUTTONS_YES_NO,
     ftmbYesNoCancel  = FT_MSG_BUTTONS_YES_NO_CANCEL,
     ftmbRetryCancel  = FT_MSG_BUTTONS_RETRY_CANCEL,
     ftmbCustom       = FT_MSG_BUTTONS_CUSTOM
-  );
-
-  TFtRulerOrientation = (
-    ftroHorizontal = FT_RULER_HORIZONTAL,
-    ftroVertical   = FT_RULER_VERTICAL
   );
 
   TFtRulerUnit = (

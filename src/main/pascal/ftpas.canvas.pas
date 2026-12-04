@@ -44,6 +44,7 @@ type
     constructor Wrap(AHandle: Pointer; AOwnsHandle: Boolean = False);
     destructor Destroy; override;
 
+    function ReleaseHandle(): Pointer;
     function CreateScaled(ANewWidth, ANewHeight: Integer): TFtBitmap;
     procedure SaveToFile(const AFilePath: string);
 
@@ -169,6 +170,12 @@ begin
     FHandle := nil;
   end;
   inherited Destroy;
+end;
+
+function TFtBitmap.ReleaseHandle(): Pointer;
+begin
+  FOwnsHandle := False;
+  Result := FHandle;
 end;
 
 function TFtBitmap.GetWidth: Integer;

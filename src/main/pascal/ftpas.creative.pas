@@ -27,15 +27,15 @@ type
   TFtCamera2D = class;
 
   { Event Signatures }
-  TFtDrawingPaintEvent  = procedure(Sender: TFtDrawingArea; Canvas: TFtCanvas) of object;
-  TFtDrawingMouseEvent  = procedure(Sender: TFtDrawingArea; X, Y, Button: Integer) of object;
-  TFtDrawingMouseMoveEvent = procedure(Sender: TFtDrawingArea; X, Y: Integer) of object;
-  TFtDrawingWheelEvent  = procedure(Sender: TFtDrawingArea; X, Y, DeltaX, DeltaY: Integer) of object;
-  TFtDrawingKeyEvent    = procedure(Sender: TFtDrawingArea; KeySym, State: LongWord) of object;
-  TFtDrawingResizeEvent = procedure(Sender: TFtDrawingArea; NewWidth, NewHeight: Integer) of object;
+  TFtDrawingPaintEvent  = procedure(Sender: TObject; Canvas: TFtCanvas) of object;
+  TFtDrawingMouseEvent  = procedure(Sender: TObject; X, Y, Button: Integer) of object;
+  TFtDrawingMouseMoveEvent = procedure(Sender: TObject; X, Y: Integer) of object;
+  TFtDrawingWheelEvent  = procedure(Sender: TObject; X, Y, DeltaX, DeltaY: Integer) of object;
+  TFtDrawingKeyEvent    = procedure(Sender: TObject; KeySym, State: LongWord) of object;
+  TFtDrawingResizeEvent = procedure(Sender: TObject; NewWidth, NewHeight: Integer) of object;
 
-  TFtRulerGuideEvent    = procedure(Sender: TFtRuler; WorldPos: Double) of object;
-  TFtScrubberChangeEvent= procedure(Sender: TFtNumberScrubber; NewValue: Double) of object;
+  TFtRulerGuideEvent    = procedure(Sender: TObject; WorldPos: Double) of object;
+  TFtScrubberChangeEvent= procedure(Sender: TObject; NewValue: Double) of object;
 
   { TFtDrawingArea — Interactive vector canvas widget }
   TFtDrawingArea = class(TFtWidget)
@@ -110,7 +110,7 @@ type
   protected
     procedure DoCreateGuide(AWorldPos: Double); virtual;
   public
-    constructor Create(AParent: TFtWidget; AOrientation: TFtRulerOrientation;
+    constructor Create(AParent: TFtWidget; AOrientation: TFtOrientation;
                        AX, AY, AW, AH: Integer); reintroduce;
 
     procedure SetOriginAndScale(AOrigin, AScale: Double);
@@ -130,6 +130,8 @@ type
 
     function  GetValue: Double;
     procedure SetValue(AValue: Double);
+    function  GetMin: Double;
+    function  GetMax: Double;
     procedure SetStep(AValue: Double);
     procedure SetDecimals(AValue: Integer);
     procedure SetSuffix(const AValue: string);
@@ -143,6 +145,8 @@ type
 
     procedure SetRange(AMinVal, AMaxVal: Double);
 
+    property Min: Double read GetMin;
+    property Max: Double read GetMax;
     property Value: Double read GetValue write SetValue;
     property Step: Double write SetStep;
     property Decimals: Integer write SetDecimals;
@@ -273,8 +277,8 @@ var
 begin
   inherited Create(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_drawingarea_create) then
-    h := ft_drawingarea_create(pHandle, AX, AY, AW, AH)
+  if Assigned(ft_drawing_area_create) then
+    h := ft_drawing_area_create(pHandle, AX, AY, AW, AH)
   else
     h := nil;
   SetHandle(h, True);
@@ -282,92 +286,92 @@ end;
 
 function TFtDrawingArea.GetCursor: TFtCursorType;
 begin
-  if (Handle <> nil) and Assigned(ft_drawingarea_get_cursor) then
-    Result := TFtCursorType(ft_drawingarea_get_cursor(Handle))
+  if (Handle <> nil) and Assigned(ft_drawing_area_get_cursor) then
+    Result := TFtCursorType(ft_drawing_area_get_cursor(Handle))
   else
     Result := ftcDefault;
 end;
 
 procedure TFtDrawingArea.SetCursor(AValue: TFtCursorType);
 begin
-  if (Handle <> nil) and Assigned(ft_drawingarea_set_cursor) then
-    ft_drawingarea_set_cursor(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_drawing_area_set_cursor) then
+    ft_drawing_area_set_cursor(Handle, Ord(AValue));
 end;
 
 procedure TFtDrawingArea.SetClipToBounds(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_drawingarea_set_clip_to_bounds) then
-    ft_drawingarea_set_clip_to_bounds(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_drawing_area_set_clip_to_bounds) then
+    ft_drawing_area_set_clip_to_bounds(Handle, Ord(AValue));
 end;
 
 procedure TFtDrawingArea.SetOnPaint(AValue: TFtDrawingPaintEvent);
 begin
   FOnPaint := AValue;
-  if (Handle <> nil) and Assigned(ft_drawingarea_on_paint) then
-    ft_drawingarea_on_paint(Handle, @DrawingPaintDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_drawing_area_on_paint) then
+    ft_drawing_area_on_paint(Handle, @DrawingPaintDispatcher, Self);
 end;
 
 procedure TFtDrawingArea.SetOnMouseDown(AValue: TFtDrawingMouseEvent);
 begin
   FOnMouseDown := AValue;
-  if (Handle <> nil) and Assigned(ft_drawingarea_on_mouse_down) then
-    ft_drawingarea_on_mouse_down(Handle, @DrawingMouseDownDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_drawing_area_on_mouse_down) then
+    ft_drawing_area_on_mouse_down(Handle, @DrawingMouseDownDispatcher, Self);
 end;
 
 procedure TFtDrawingArea.SetOnMouseUp(AValue: TFtDrawingMouseEvent);
 begin
   FOnMouseUp := AValue;
-  if (Handle <> nil) and Assigned(ft_drawingarea_on_mouse_up) then
-    ft_drawingarea_on_mouse_up(Handle, @DrawingMouseUpDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_drawing_area_on_mouse_up) then
+    ft_drawing_area_on_mouse_up(Handle, @DrawingMouseUpDispatcher, Self);
 end;
 
 procedure TFtDrawingArea.SetOnMouseMove(AValue: TFtDrawingMouseMoveEvent);
 begin
   FOnMouseMove := AValue;
-  if (Handle <> nil) and Assigned(ft_drawingarea_on_mouse_move) then
-    ft_drawingarea_on_mouse_move(Handle, @DrawingMouseMoveDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_drawing_area_on_mouse_move) then
+    ft_drawing_area_on_mouse_move(Handle, @DrawingMouseMoveDispatcher, Self);
 end;
 
 procedure TFtDrawingArea.SetOnMouseWheel(AValue: TFtDrawingWheelEvent);
 begin
   FOnMouseWheel := AValue;
-  if (Handle <> nil) and Assigned(ft_drawingarea_on_mouse_wheel) then
-    ft_drawingarea_on_mouse_wheel(Handle, @DrawingWheelDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_drawing_area_on_mouse_wheel) then
+    ft_drawing_area_on_mouse_wheel(Handle, @DrawingWheelDispatcher, Self);
 end;
 
 procedure TFtDrawingArea.SetOnMouseEnter(AValue: TFtDrawingMouseMoveEvent);
 begin
   FOnMouseEnter := AValue;
-  if (Handle <> nil) and Assigned(ft_drawingarea_on_mouse_enter) then
-    ft_drawingarea_on_mouse_enter(Handle, @DrawingMouseEnterDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_drawing_area_on_mouse_enter) then
+    ft_drawing_area_on_mouse_enter(Handle, @DrawingMouseEnterDispatcher, Self);
 end;
 
 procedure TFtDrawingArea.SetOnMouseLeave(AValue: TFtDrawingMouseMoveEvent);
 begin
   FOnMouseLeave := AValue;
-  if (Handle <> nil) and Assigned(ft_drawingarea_on_mouse_leave) then
-    ft_drawingarea_on_mouse_leave(Handle, @DrawingMouseLeaveDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_drawing_area_on_mouse_leave) then
+    ft_drawing_area_on_mouse_leave(Handle, @DrawingMouseLeaveDispatcher, Self);
 end;
 
 procedure TFtDrawingArea.SetOnKeyDown(AValue: TFtDrawingKeyEvent);
 begin
   FOnKeyDown := AValue;
-  if (Handle <> nil) and Assigned(ft_drawingarea_on_key_down) then
-    ft_drawingarea_on_key_down(Handle, @DrawingKeyDownDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_drawing_area_on_key_down) then
+    ft_drawing_area_on_key_down(Handle, @DrawingKeyDownDispatcher, Self);
 end;
 
 procedure TFtDrawingArea.SetOnKeyUp(AValue: TFtDrawingKeyEvent);
 begin
   FOnKeyUp := AValue;
-  if (Handle <> nil) and Assigned(ft_drawingarea_on_key_up) then
-    ft_drawingarea_on_key_up(Handle, @DrawingKeyUpDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_drawing_area_on_key_up) then
+    ft_drawing_area_on_key_up(Handle, @DrawingKeyUpDispatcher, Self);
 end;
 
 procedure TFtDrawingArea.SetOnResize(AValue: TFtDrawingResizeEvent);
 begin
   FOnResize := AValue;
-  if (Handle <> nil) and Assigned(ft_drawingarea_on_resize) then
-    ft_drawingarea_on_resize(Handle, @DrawingResizeDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_drawing_area_on_resize) then
+    ft_drawing_area_on_resize(Handle, @DrawingResizeDispatcher, Self);
 end;
 
 procedure TFtDrawingArea.DoPaint(ACanvas: TFtCanvas);
@@ -442,7 +446,7 @@ end;
 
 { TFtRuler }
 
-constructor TFtRuler.Create(AParent: TFtWidget; AOrientation: TFtRulerOrientation;
+constructor TFtRuler.Create(AParent: TFtWidget; AOrientation: TFtOrientation;
                             AX, AY, AW, AH: Integer);
 var
   pHandle, h: Pointer;
@@ -515,8 +519,8 @@ var
 begin
   inherited Create(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_numberscrubber_create) then
-    h := ft_numberscrubber_create(pHandle, AX, AY, AW, AH, PChar(ALabel))
+  if Assigned(ft_number_scrubber_create) then
+    h := ft_number_scrubber_create(pHandle, AX, AY, AW, AH, PChar(ALabel))
   else
     h := nil;
   SetHandle(h, True);
@@ -524,53 +528,69 @@ end;
 
 procedure TFtNumberScrubber.SetRange(AMinVal, AMaxVal: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_numberscrubber_set_range) then
-    ft_numberscrubber_set_range(Handle, AMinVal, AMaxVal);
+  if (Handle <> nil) and Assigned(ft_number_scrubber_set_range) then
+    ft_number_scrubber_set_range(Handle, AMinVal, AMaxVal);
+end;
+
+function TFtNumberScrubber.GetMin: Double;
+begin
+  if (Handle <> nil) and Assigned(ft_number_scrubber_get_min) then
+    Result := ft_number_scrubber_get_min(Handle)
+  else
+    Result := 0.0;
+end;
+
+function TFtNumberScrubber.GetMax: Double;
+begin
+  if (Handle <> nil) and Assigned(ft_number_scrubber_get_max) then
+    Result := ft_number_scrubber_get_max(Handle)
+  else
+    Result := 0.0;
 end;
 
 function TFtNumberScrubber.GetValue: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_numberscrubber_get_value) then
-    Result := ft_numberscrubber_get_value(Handle)
+  if (Handle <> nil) and Assigned(ft_number_scrubber_get_value) then
+    Result := ft_number_scrubber_get_value(Handle)
   else
     Result := 0.0;
 end;
 
 procedure TFtNumberScrubber.SetValue(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_numberscrubber_set_value) then
-    ft_numberscrubber_set_value(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_number_scrubber_set_value) then
+    ft_number_scrubber_set_value(Handle, AValue);
 end;
 
 procedure TFtNumberScrubber.SetStep(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_numberscrubber_set_step) then
-    ft_numberscrubber_set_step(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_number_scrubber_set_step) then
+    ft_number_scrubber_set_step(Handle, AValue);
 end;
 
 procedure TFtNumberScrubber.SetDecimals(AValue: Integer);
 begin
-  if (Handle <> nil) and Assigned(ft_numberscrubber_set_decimals) then
-    ft_numberscrubber_set_decimals(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_number_scrubber_set_decimals) then
+    ft_number_scrubber_set_decimals(Handle, AValue);
 end;
 
 procedure TFtNumberScrubber.SetSuffix(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_numberscrubber_set_suffix) then
-    ft_numberscrubber_set_suffix(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_number_scrubber_set_suffix) then
+    ft_number_scrubber_set_suffix(Handle, PChar(AValue));
 end;
 
 procedure TFtNumberScrubber.SetPrefix(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_numberscrubber_set_prefix) then
-    ft_numberscrubber_set_prefix(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_number_scrubber_set_prefix) then
+    ft_number_scrubber_set_prefix(Handle, PChar(AValue));
 end;
 
 procedure TFtNumberScrubber.SetOnChange(AValue: TFtScrubberChangeEvent);
 begin
   FOnChange := AValue;
-  if (Handle <> nil) and Assigned(ft_numberscrubber_on_change) then
-    ft_numberscrubber_on_change(Handle, @ScrubberChangeDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_number_scrubber_on_change) then
+    ft_number_scrubber_on_change(Handle, @ScrubberChangeDispatcher, Self);
 end;
 
 procedure TFtNumberScrubber.DoChange(ANewValue: Double);

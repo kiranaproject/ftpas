@@ -33,7 +33,7 @@ type
 
   { Notified for every widget instantiated from markup. Host applications use
     this to attach native behaviour (e.g. a terminal view on a DrawingArea). }
-  TFtFTMLWidgetCreatedEvent = procedure(Sender: TFtFTMLHost;
+  TFtFTMLWidgetCreatedEvent = procedure(Sender: TObject;
     AItem: TFloriaFTMLItem; AWidget: TFtWidget) of object;
 
   { Menu item bindings (menus are not widgets, so they are tracked apart). }
@@ -65,29 +65,30 @@ type
     FItem: TFloriaFTMLItem;
   public
     constructor Create(AHost: TFtFTMLHost; AItem: TFloriaFTMLItem);
-    procedure HandleButtonClick(Sender: TFtButton);
-    procedure HandleEntryChange(Sender: TFtWidget; const AText: string);
-    procedure HandleSwitchToggle(Sender: TFtSwitch; AToggled: Boolean);
-    procedure HandleCheckBoxChange(Sender: TFtCheckBox; AChecked: Boolean);
-    procedure HandleSliderChange(Sender: TFtSlider; AValue: Double);
-    procedure HandleTextAreaChange(Sender: TFtWidget; const AText: string);
-    procedure HandleRadioChange(Sender: TFtRadioButton; AChecked: Boolean);
-    procedure HandleMenuItemClick(Sender: TFtMenuItem);
-    procedure HandleUrlSubmit(Sender: TFtUrlEntry; const Url: string);
-    procedure HandleUrlSecurityClick(Sender: TFtUrlEntry; SecurityState: TFtUrlSecurityState);
-    procedure HandleUrlBookmarkClick(Sender: TFtUrlEntry; Bookmarked: Boolean);
-    procedure HandleComboBoxChange(Sender: TFtComboBox; SelectedIndex: Integer; const Text: string);
-    procedure HandleSegmentSelect(Sender: TFtSegmentedControl; SelectedIndex: Integer; const Text: string);
-    procedure HandlePathNavigate(Sender: TFtPathBar; const Path: string);
-    procedure HandlePathModeChange(Sender: TFtPathBar; Mode: TFtPathBarMode);
-    procedure HandleWindowButtonClick(Sender: TFtWindowButton);
-    procedure HandleScrubberChange(Sender: TFtNumberScrubber; NewValue: Double);
-    procedure HandleRulerCreateGuide(Sender: TFtRuler; WorldPos: Double);
-    procedure HandleTreeSelect(Sender: TFtTreeView; Node: TFtTreeNode);
-    procedure HandleTableRowSelect(Sender: TFtTable; RowIndex: Integer);
-    procedure HandleTableRowDblClick(Sender: TFtTable; RowIndex: Integer);
-    procedure HandleIconSelect(Sender: TFtIconView; ItemIndex: Integer);
-    procedure HandleIconActivate(Sender: TFtIconView; ItemIndex: Integer);
+    procedure HandleButtonClick(Sender: TObject);
+    procedure HandleButtonToggle(Sender: TObject; AToggled: Boolean);
+    procedure HandleEntryChange(Sender: TObject; const AText: string);
+    procedure HandleSwitchChange(Sender: TObject; AChecked: Boolean);
+    procedure HandleCheckBoxChange(Sender: TObject; AChecked: Boolean);
+    procedure HandleSliderChange(Sender: TObject; AValue: Double);
+    procedure HandleTextAreaChange(Sender: TObject; const AText: string);
+    procedure HandleRadioChange(Sender: TObject; AChecked: Boolean);
+    procedure HandleMenuItemClick(Sender: TObject);
+    procedure HandleUrlSubmit(Sender: TObject; const Url: string);
+    procedure HandleUrlSecurityClick(Sender: TObject; SecurityState: TFtUrlSecurityState);
+    procedure HandleUrlBookmarkClick(Sender: TObject; Bookmarked: Boolean);
+    procedure HandleComboBoxChange(Sender: TObject; SelectedIndex: Integer; const Text: string);
+    procedure HandleSegmentSelect(Sender: TObject; SelectedIndex: Integer; const Text: string);
+    procedure HandlePathNavigate(Sender: TObject; const Path: string);
+    procedure HandlePathModeChange(Sender: TObject; Mode: TFtPathBarMode);
+    procedure HandleWindowButtonClick(Sender: TObject);
+    procedure HandleScrubberChange(Sender: TObject; NewValue: Double);
+    procedure HandleRulerCreateGuide(Sender: TObject; WorldPos: Double);
+    procedure HandleTreeSelect(Sender: TObject; Node: TFtTreeNode);
+    procedure HandleTableSelect(Sender: TObject; RowIndex: Integer);
+    procedure HandleTableActivate(Sender: TObject; RowIndex: Integer);
+    procedure HandleIconSelect(Sender: TObject; ItemIndex: Integer);
+    procedure HandleIconActivate(Sender: TObject; ItemIndex: Integer);
   end;
 
   { TFtFTMLHost — Container widget hosting an FTML component hierarchy }
@@ -223,13 +224,23 @@ begin
   FItem := AItem;
 end;
 
-procedure TFtFTMLSignalBridge.HandleButtonClick(Sender: TFtButton);
+procedure TFtFTMLSignalBridge.HandleButtonClick(Sender: TObject);
 begin
   if FHost <> nil then
     FHost.EmitItemSignal(FItem, 'clicked');
 end;
 
-procedure TFtFTMLSignalBridge.HandleEntryChange(Sender: TFtWidget; const AText: string);
+procedure TFtFTMLSignalBridge.HandleButtonToggle(Sender: TObject; AToggled: Boolean);
+begin
+  if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
+  begin
+    FItem.SetProperty('toggled', JSMakeBoolean(AToggled));
+    FItem.SetProperty('checked', JSMakeBoolean(AToggled));
+    FHost.EmitItemSignal(FItem, 'toggled');
+  end;
+end;
+
+procedure TFtFTMLSignalBridge.HandleEntryChange(Sender: TObject; const AText: string);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -238,25 +249,25 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleSwitchToggle(Sender: TFtSwitch; AToggled: Boolean);
-begin
-  if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
-  begin
-    FItem.SetProperty('checked', JSMakeBoolean(AToggled));
-    FHost.EmitItemSignal(FItem, 'toggled');
-  end;
-end;
-
-procedure TFtFTMLSignalBridge.HandleCheckBoxChange(Sender: TFtCheckBox; AChecked: Boolean);
+procedure TFtFTMLSignalBridge.HandleSwitchChange(Sender: TObject; AChecked: Boolean);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
     FItem.SetProperty('checked', JSMakeBoolean(AChecked));
-    FHost.EmitItemSignal(FItem, 'toggled');
+    FHost.EmitItemSignal(FItem, 'change');
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleSliderChange(Sender: TFtSlider; AValue: Double);
+procedure TFtFTMLSignalBridge.HandleCheckBoxChange(Sender: TObject; AChecked: Boolean);
+begin
+  if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
+  begin
+    FItem.SetProperty('checked', JSMakeBoolean(AChecked));
+    FHost.EmitItemSignal(FItem, 'change');
+  end;
+end;
+
+procedure TFtFTMLSignalBridge.HandleSliderChange(Sender: TObject; AValue: Double);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -265,7 +276,7 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleTextAreaChange(Sender: TFtWidget; const AText: string);
+procedure TFtFTMLSignalBridge.HandleTextAreaChange(Sender: TObject; const AText: string);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -274,22 +285,22 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleRadioChange(Sender: TFtRadioButton; AChecked: Boolean);
+procedure TFtFTMLSignalBridge.HandleRadioChange(Sender: TObject; AChecked: Boolean);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
     FItem.SetProperty('checked', JSMakeBoolean(AChecked));
-    FHost.EmitItemSignal(FItem, 'toggled');
+    FHost.EmitItemSignal(FItem, 'change');
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleMenuItemClick(Sender: TFtMenuItem);
+procedure TFtFTMLSignalBridge.HandleMenuItemClick(Sender: TObject);
 begin
   if FHost <> nil then
     FHost.EmitItemSignal(FItem, 'clicked');
 end;
 
-procedure TFtFTMLSignalBridge.HandleUrlSubmit(Sender: TFtUrlEntry; const Url: string);
+procedure TFtFTMLSignalBridge.HandleUrlSubmit(Sender: TObject; const Url: string);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -300,7 +311,7 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleUrlSecurityClick(Sender: TFtUrlEntry; SecurityState: TFtUrlSecurityState);
+procedure TFtFTMLSignalBridge.HandleUrlSecurityClick(Sender: TObject; SecurityState: TFtUrlSecurityState);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -308,7 +319,7 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleUrlBookmarkClick(Sender: TFtUrlEntry; Bookmarked: Boolean);
+procedure TFtFTMLSignalBridge.HandleUrlBookmarkClick(Sender: TObject; Bookmarked: Boolean);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -317,7 +328,7 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleComboBoxChange(Sender: TFtComboBox; SelectedIndex: Integer; const Text: string);
+procedure TFtFTMLSignalBridge.HandleComboBoxChange(Sender: TObject; SelectedIndex: Integer; const Text: string);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -329,7 +340,7 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleSegmentSelect(Sender: TFtSegmentedControl; SelectedIndex: Integer; const Text: string);
+procedure TFtFTMLSignalBridge.HandleSegmentSelect(Sender: TObject; SelectedIndex: Integer; const Text: string);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -342,7 +353,7 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandlePathNavigate(Sender: TFtPathBar; const Path: string);
+procedure TFtFTMLSignalBridge.HandlePathNavigate(Sender: TObject; const Path: string);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -353,7 +364,7 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandlePathModeChange(Sender: TFtPathBar; Mode: TFtPathBarMode);
+procedure TFtFTMLSignalBridge.HandlePathModeChange(Sender: TObject; Mode: TFtPathBarMode);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -362,7 +373,7 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleWindowButtonClick(Sender: TFtWindowButton);
+procedure TFtFTMLSignalBridge.HandleWindowButtonClick(Sender: TObject);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -371,7 +382,7 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleScrubberChange(Sender: TFtNumberScrubber; NewValue: Double);
+procedure TFtFTMLSignalBridge.HandleScrubberChange(Sender: TObject; NewValue: Double);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -382,7 +393,7 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleRulerCreateGuide(Sender: TFtRuler; WorldPos: Double);
+procedure TFtFTMLSignalBridge.HandleRulerCreateGuide(Sender: TObject; WorldPos: Double);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -391,7 +402,7 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleTreeSelect(Sender: TFtTreeView; Node: TFtTreeNode);
+procedure TFtFTMLSignalBridge.HandleTreeSelect(Sender: TObject; Node: TFtTreeNode);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -404,27 +415,26 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleTableRowSelect(Sender: TFtTable; RowIndex: Integer);
+procedure TFtFTMLSignalBridge.HandleTableSelect(Sender: TObject; RowIndex: Integer);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
     FItem.SetProperty('selectedRow', JSMakeNumber(RowIndex));
-    FHost.EmitItemSignal(FItem, 'rowSelected');
     FHost.EmitItemSignal(FItem, 'select');
     FHost.SyncProperties();
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleTableRowDblClick(Sender: TFtTable; RowIndex: Integer);
+procedure TFtFTMLSignalBridge.HandleTableActivate(Sender: TObject; RowIndex: Integer);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
     FItem.SetProperty('selectedRow', JSMakeNumber(RowIndex));
-    FHost.EmitItemSignal(FItem, 'rowDoubleClicked');
+    FHost.EmitItemSignal(FItem, 'activate');
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleIconSelect(Sender: TFtIconView; ItemIndex: Integer);
+procedure TFtFTMLSignalBridge.HandleIconSelect(Sender: TObject; ItemIndex: Integer);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -433,7 +443,7 @@ begin
   end;
 end;
 
-procedure TFtFTMLSignalBridge.HandleIconActivate(Sender: TFtIconView; ItemIndex: Integer);
+procedure TFtFTMLSignalBridge.HandleIconActivate(Sender: TObject; ItemIndex: Integer);
 begin
   if (FHost <> nil) and (FItem <> nil) and not FHost.FIsSyncing then
   begin
@@ -562,7 +572,7 @@ begin
   FBindings[FBindingCount].Widget := AWidget;
   FBindings[FBindingCount].TypeName := AItem.TypeName;
   FBindings[FBindingCount].LastText := AItem.GetPropertyAsString('text', '');
-  FBindings[FBindingCount].LastRadius := AItem.GetPropertyAsNumber('radius', 0.0);
+  FBindings[FBindingCount].LastRadius := AItem.GetPropertyAsNumber('cornerRadius', 0.0);
   if AWidget <> nil then
   begin
     FBindings[FBindingCount].LastX := AWidget.X;
@@ -597,6 +607,8 @@ begin
   if AWidget is TFtButton then
   begin
     TFtButton(AWidget).OnClick := @bridge.HandleButtonClick;
+    if (AWidget is TFtToggleButton) or TFtButton(AWidget).IsToggle then
+      TFtButton(AWidget).OnToggle := @bridge.HandleButtonToggle;
   end
   else if AWidget is TFtEntry then
   begin
@@ -604,7 +616,7 @@ begin
   end
   else if AWidget is TFtSwitch then
   begin
-    TFtSwitch(AWidget).OnToggle := @bridge.HandleSwitchToggle;
+    TFtSwitch(AWidget).OnChange := @bridge.HandleSwitchChange;
   end
   else if AWidget is TFtCheckBox then
   begin
@@ -659,8 +671,8 @@ begin
   end
   else if AWidget is TFtTable then
   begin
-    TFtTable(AWidget).OnSelectRow := @bridge.HandleTableRowSelect;
-    TFtTable(AWidget).OnRowDoubleClick := @bridge.HandleTableRowDblClick;
+    TFtTable(AWidget).OnSelect := @bridge.HandleTableSelect;
+    TFtTable(AWidget).OnActivate := @bridge.HandleTableActivate;
   end
   else if AWidget is TFtIconView then
   begin
@@ -718,7 +730,7 @@ begin
     childItem := AItem.GetChild(k);
     if (childItem.TypeName = 'TreeNode') or (childItem.TypeName = 'Node') or (childItem.TypeName = 'Item') then
     begin
-      nodeText := childItem.GetPropertyAsString('text', childItem.GetPropertyAsString('caption', 'Node'));
+      nodeText := childItem.GetPropertyAsString('text', 'Node');
       if AParentNode = nil then
         node := ATree.AddRoot(nodeText)
       else
@@ -773,9 +785,9 @@ var
   arr: TFloriaJSArray;
   btnKind: TFtWindowButtonKind;
   btnStyle: TFtWindowButtonStyle;
-  rulerOri: TFtRulerOrientation;
+  rulerOri: TFtOrientation;
   anchorMode: TFtAnchorMode;
-  textAlign: TFtTextAlign;
+  textAlign: TFtTextAlignment;
   rowIdx: Integer;
   zoomStr: string;
 begin
@@ -797,7 +809,7 @@ begin
   if (AItem = FRootItem) and ((AItem.TypeName = 'Rectangle') or (AItem.TypeName = 'Container') or (AItem.TypeName = 'Item') or (AItem.TypeName = 'Window')) then
   begin
     W := Self;
-    rad := AItem.GetPropertyAsNumber('radius', 0.0);
+    rad := AItem.GetPropertyAsNumber('cornerRadius', 0.0);
     if rad > 0.0 then
       Self.CornerRadius := rad;
 
@@ -818,10 +830,9 @@ begin
       if titleStr <> '' then
         win.Title := titleStr;
 
-      if AItem.HasProperty('extendedClientArea') or AItem.HasProperty('extended_client_area') then
+      if AItem.HasProperty('extendedClientArea') then
       begin
-        win.ExtendedClientArea := AItem.GetPropertyAsBoolean('extendedClientArea', False) or
-                                  AItem.GetPropertyAsBoolean('extended_client_area', False);
+        win.ExtendedClientArea := AItem.GetPropertyAsBoolean('extendedClientArea', False);
         AItem.SetProperty('controlsInsetLeft', JSMakeNumber(win.WindowControlsInset.Left));
         AItem.SetProperty('controlsInsetRight', JSMakeNumber(win.WindowControlsInset.Right));
         AItem.SetProperty('controlsInsetTop', JSMakeNumber(win.WindowControlsInset.Top));
@@ -836,7 +847,7 @@ begin
     Self.DrawFrame := True;
     padVal := AItem.GetPropertyAsNumber('padding', 8.0);
     Self.SetPadding(padVal, padVal);
-    rad := AItem.GetPropertyAsNumber('radius', 6.0);
+    rad := AItem.GetPropertyAsNumber('cornerRadius', 6.0);
     if rad > 0.0 then
       Self.CornerRadius := rad;
 
@@ -857,10 +868,9 @@ begin
       if titleStr <> '' then
         win.Title := titleStr;
 
-      if AItem.HasProperty('extendedClientArea') or AItem.HasProperty('extended_client_area') then
+      if AItem.HasProperty('extendedClientArea') then
       begin
-        win.ExtendedClientArea := AItem.GetPropertyAsBoolean('extendedClientArea', False) or
-                                  AItem.GetPropertyAsBoolean('extended_client_area', False);
+        win.ExtendedClientArea := AItem.GetPropertyAsBoolean('extendedClientArea', False);
         AItem.SetProperty('controlsInsetLeft', JSMakeNumber(win.WindowControlsInset.Left));
         AItem.SetProperty('controlsInsetRight', JSMakeNumber(win.WindowControlsInset.Right));
         AItem.SetProperty('controlsInsetTop', JSMakeNumber(win.WindowControlsInset.Top));
@@ -892,7 +902,7 @@ begin
       TFtContainer(W).ScrollBarMode := ftsbmNone;
     padVal := AItem.GetPropertyAsNumber('padding', 0.0);
     TFtContainer(W).SetPadding(padVal, padVal);
-    rad := AItem.GetPropertyAsNumber('radius', 0.0);
+    rad := AItem.GetPropertyAsNumber('cornerRadius', 0.0);
     if rad > 0.0 then
       TFtContainer(W).CornerRadius := rad;
 
@@ -937,7 +947,7 @@ begin
       TFtPanel(W).ScrollBarMode := ftsbmNone;
     padVal := AItem.GetPropertyAsNumber('padding', 8.0);
     TFtPanel(W).SetPadding(padVal, padVal);
-    rad := AItem.GetPropertyAsNumber('radius', 6.0);
+    rad := AItem.GetPropertyAsNumber('cornerRadius', 6.0);
     if rad > 0.0 then
       TFtPanel(W).CornerRadius := rad;
 
@@ -962,7 +972,7 @@ begin
     TFtContainer(W).ScrollBarMode := ftsbmNone;
     padVal := AItem.GetPropertyAsNumber('padding', 0.0);
     TFtContainer(W).SetPadding(padVal, padVal);
-    rad := AItem.GetPropertyAsNumber('radius', 0.0);
+    rad := AItem.GetPropertyAsNumber('cornerRadius', 0.0);
     if rad > 0.0 then
       TFtContainer(W).CornerRadius := rad;
 
@@ -984,14 +994,17 @@ begin
     if AItem.HasProperty('drawFrame') then
       TFtContainer(W).DrawFrame := AItem.GetPropertyAsBoolean('drawFrame', False);
   end
-  else if AItem.TypeName = 'Button' then
+  else if (AItem.TypeName = 'Button') or (AItem.TypeName = 'ToggleButton') then
   begin
     if iw <= 0 then iw := 120;
     if ih <= 0 then ih := 36;
     cap := AItem.GetPropertyAsString('text', '');
     if not AItem.HasProperty('text') and not AItem.HasProperty('icon') then
       cap := 'Button';
-    W := TFtButton.Create(AParentWidget, ix, iy, iw, ih, cap);
+    if AItem.TypeName = 'ToggleButton' then
+      W := TFtToggleButton.Create(AParentWidget, ix, iy, iw, ih, cap)
+    else
+      W := TFtButton.Create(AParentWidget, ix, iy, iw, ih, cap);
     if AItem.HasProperty('iconWidth') or AItem.HasProperty('iconHeight') or AItem.HasProperty('iconSize') then
     begin
       iconW := Round(AItem.GetPropertyAsNumber('iconWidth', AItem.GetPropertyAsNumber('iconSize', 0.0)));
@@ -1007,8 +1020,8 @@ begin
         TFtButton(W).SetIconSVG(FtApp().GetIconSvg(kindStr, FtApp().DarkMode));
         if not AItem.HasProperty('text') then
         begin
-          TFtButton(W).IconPosition := ftipOnly;
-          TFtButton(W).Caption := '';
+          TFtButton(W).IconPosition := ftbipOnly;
+          TFtButton(W).Text := '';
         end;
       end;
     end;
@@ -1022,7 +1035,7 @@ begin
       TFtButton(W).Flat := True;
     AttachSignals(AItem, W);
   end
-  else if (AItem.TypeName = 'Text') or (AItem.TypeName = 'Label') then
+  else if AItem.TypeName = 'Label' then
   begin
     txt := AItem.GetPropertyAsString('text', '');
     if iw <= 0 then
@@ -1039,14 +1052,12 @@ begin
     if AItem.HasProperty('selectable') then
       TFtLabel(W).Selectable := AItem.GetPropertyAsBoolean('selectable', True);
     alignStr := LowerCase(AItem.GetPropertyAsString('alignment', ''));
-    if alignStr = '' then
-      alignStr := LowerCase(AItem.GetPropertyAsString('align', ''));
-    if (alignStr = 'right') or (alignStr = 'ftaright') or (alignStr = 'end') then
-      TFtLabel(W).Alignment := ftaRight
-    else if (alignStr = 'center') or (alignStr = 'ftacenter') then
-      TFtLabel(W).Alignment := ftaCenter
-    else if (alignStr = 'left') or (alignStr = 'ftaleft') or (alignStr = 'start') then
-      TFtLabel(W).Alignment := ftaLeft;
+    if (alignStr = 'right') or (alignStr = 'fttaright') or (alignStr = 'end') then
+      TFtLabel(W).Alignment := fttaRight
+    else if (alignStr = 'center') or (alignStr = 'fttacenter') then
+      TFtLabel(W).Alignment := fttaCenter
+    else if (alignStr = 'left') or (alignStr = 'fttaleft') or (alignStr = 'start') then
+      TFtLabel(W).Alignment := fttaLeft;
     colorStr := AItem.GetPropertyAsString('color', '');
     if colorStr <> '' then
     begin
@@ -1088,7 +1099,7 @@ begin
 
     txt := AItem.GetPropertyAsString('url', AItem.GetPropertyAsString('text', ''));
     W := TFtUrlEntry.Create(AParentWidget, ix, iy, iw, ih, txt);
-    rad := AItem.GetPropertyAsNumber('radius', AItem.GetPropertyAsNumber('cornerRadius', 0.0));
+    rad := AItem.GetPropertyAsNumber('cornerRadius', 0.0);
     if rad > 0.0 then
       TFtUrlEntry(W).CornerRadius := rad;
     TFtUrlEntry(W).ShowSecurityChip := AItem.GetPropertyAsBoolean('showSecurityChip', True);
@@ -1132,8 +1143,10 @@ begin
   begin
     if iw <= 0 then iw := 200;
     if ih <= 0 then ih := 20;
-    frac := AItem.GetPropertyAsNumber('fraction', 0.0);
     W := TFtProgressBar.Create(AParentWidget, ix, iy, iw, ih);
+    if AItem.HasProperty('min') or AItem.HasProperty('max') then
+      TFtProgressBar(W).SetRange(AItem.GetPropertyAsNumber('min', 0.0), AItem.GetPropertyAsNumber('max', 1.0));
+    frac := AItem.GetPropertyAsNumber('value', 0.0);
     TFtProgressBar(W).Value := frac;
   end
   else if AItem.TypeName = 'Column' then
@@ -1143,9 +1156,7 @@ begin
     if (ih <= 0) and (AParentWidget <> nil) and (AParentWidget.Height > iy) then
       ih := AParentWidget.Height - iy;
     W := TFtVBox.Create(AParentWidget, ix, iy, iw, ih);
-    sp := AItem.GetPropertyAsNumber('gap', -1.0);
-    if sp < 0.0 then
-      sp := AItem.GetPropertyAsNumber('spacing', 0.0);
+    sp := AItem.GetPropertyAsNumber('gap', 0.0);
     if sp > 0.0 then
       TFtVBox(W).Gap := sp;
   end
@@ -1156,9 +1167,7 @@ begin
     if ih <= 0 then
       ih := 44;
     W := TFtHBox.Create(AParentWidget, ix, iy, iw, ih);
-    sp := AItem.GetPropertyAsNumber('gap', -1.0);
-    if sp < 0.0 then
-      sp := AItem.GetPropertyAsNumber('spacing', 0.0);
+    sp := AItem.GetPropertyAsNumber('gap', 0.0);
     if sp > 0.0 then
       TFtHBox(W).Gap := sp;
 
@@ -1222,9 +1231,7 @@ begin
     else
       TFtFlexBox(W).AlignItems := ftaiStretch;
 
-    sp := AItem.GetPropertyAsNumber('gap', -1.0);
-    if sp < 0.0 then
-      sp := AItem.GetPropertyAsNumber('spacing', 0.0);
+    sp := AItem.GetPropertyAsNumber('gap', 0.0);
     if sp > 0.0 then
       TFtFlexBox(W).Gap := sp;
 
@@ -1257,9 +1264,7 @@ begin
 
     colGap := AItem.GetPropertyAsNumber('columnGap', -1.0);
     rowGap := AItem.GetPropertyAsNumber('rowGap', -1.0);
-    sp := AItem.GetPropertyAsNumber('gap', -1.0);
-    if sp < 0.0 then
-      sp := AItem.GetPropertyAsNumber('spacing', 0.0);
+    sp := AItem.GetPropertyAsNumber('gap', 0.0);
     if colGap < 0.0 then colGap := sp;
     if rowGap < 0.0 then rowGap := sp;
     if (colGap > 0.0) or (rowGap > 0.0) then
@@ -1305,24 +1310,26 @@ begin
       if FtApp().HasIcon(kindStr) then
         TFtImage(W).LoadSVGString(FtApp().GetIconSvg(kindStr, FtApp().DarkMode));
     end;
+    if AItem.HasProperty('autoPlay') then
+      TFtImage(W).AutoPlay := AItem.GetPropertyAsBoolean('autoPlay', True);
   end
   else if AItem.TypeName = 'ScrollBar' then
   begin
     if iw <= 0 then iw := 12;
     if ih <= 0 then ih := 160;
     if LowerCase(AItem.GetPropertyAsString('orientation', 'vertical')) = 'horizontal' then
-      W := TFtScrollBar.Create(AParentWidget, ix, iy, iw, ih, ftsboHorizontal)
+      W := TFtScrollBar.Create(AParentWidget, ix, iy, iw, ih, ftoHorizontal)
     else
-      W := TFtScrollBar.Create(AParentWidget, ix, iy, iw, ih, ftsboVertical);
+      W := TFtScrollBar.Create(AParentWidget, ix, iy, iw, ih, ftoVertical);
   end
   else if AItem.TypeName = 'Splitter' then
   begin
     if iw <= 0 then iw := 6;
     if ih <= 0 then ih := 160;
     if LowerCase(AItem.GetPropertyAsString('orientation', 'vertical')) = 'horizontal' then
-      W := TFtSplitter.Create(AParentWidget, ix, iy, iw, ih, ftspoHorizontal)
+      W := TFtSplitter.Create(AParentWidget, ix, iy, iw, ih, ftoHorizontal)
     else
-      W := TFtSplitter.Create(AParentWidget, ix, iy, iw, ih, ftspoVertical);
+      W := TFtSplitter.Create(AParentWidget, ix, iy, iw, ih, ftoVertical);
   end
   else if AItem.TypeName = 'Spacer' then
   begin
@@ -1361,7 +1368,7 @@ begin
           titleStr := tabItem.GetPropertyAsString('text', 'Tab');
         page := TFtNotebook(W).AddTab(titleStr,
           tabItem.GetPropertyAsBoolean('closeable', True));
-        pageWidget := TFtWidget.Wrap(page.Handle, W, False);
+        pageWidget := page;
         RegisterBinding(tabItem, pageWidget);
         DoWidgetCreated(tabItem, pageWidget);
         for j := 0 to tabItem.ChildCount() - 1 do
@@ -1371,7 +1378,7 @@ begin
         BuildWidgetTree(tabItem, W);
     end;
   end
-  else if (AItem.TypeName = 'MenuBar') or (AItem.TypeName = 'MainMenu') then
+  else if AItem.TypeName = 'MainMenu' then
   begin
     win := FindAncestorWindow(AParentWidget);
     if win = nil then
@@ -1420,7 +1427,7 @@ begin
       TFtComboBox(W).Placeholder := ph;
     if AItem.GetPropertyAsBoolean('editable', False) then
       TFtComboBox(W).Editable := True;
-    rad := AItem.GetPropertyAsNumber('radius', AItem.GetPropertyAsNumber('cornerRadius', 0.0));
+    rad := AItem.GetPropertyAsNumber('cornerRadius', 0.0);
     if rad > 0.0 then
       TFtComboBox(W).CornerRadius := rad;
 
@@ -1477,7 +1484,7 @@ begin
     if iw <= 0 then iw := 200;
     if ih <= 0 then ih := 34;
     W := TFtSegmentedControl.Create(AParentWidget, ix, iy, iw, ih);
-    rad := AItem.GetPropertyAsNumber('radius', AItem.GetPropertyAsNumber('cornerRadius', 0.0));
+    rad := AItem.GetPropertyAsNumber('cornerRadius', 0.0);
     if rad > 0.0 then
       TFtSegmentedControl(W).CornerRadius := rad;
 
@@ -1528,7 +1535,7 @@ begin
     if ih <= 0 then ih := 32;
     txt := AItem.GetPropertyAsString('path', AItem.GetPropertyAsString('text', ''));
     W := TFtPathBar.Create(AParentWidget, ix, iy, iw, ih, txt);
-    rad := AItem.GetPropertyAsNumber('radius', AItem.GetPropertyAsNumber('cornerRadius', 0.0));
+    rad := AItem.GetPropertyAsNumber('cornerRadius', 0.0);
     if rad > 0.0 then
       TFtPathBar(W).CornerRadius := rad;
     if AItem.HasProperty('showEditButton') then
@@ -1575,8 +1582,8 @@ begin
     if ih <= 0 then ih := 28;
     txt := AItem.GetPropertyAsString('label', AItem.GetPropertyAsString('text', ''));
     W := TFtNumberScrubber.Create(AParentWidget, ix, iy, iw, ih, txt);
-    minVal := AItem.GetPropertyAsNumber('min', AItem.GetPropertyAsNumber('minValue', 0.0));
-    maxVal := AItem.GetPropertyAsNumber('max', AItem.GetPropertyAsNumber('maxValue', 100.0));
+    minVal := AItem.GetPropertyAsNumber('min', 0.0);
+    maxVal := AItem.GetPropertyAsNumber('max', 100.0);
     TFtNumberScrubber(W).SetRange(minVal, maxVal);
     if AItem.HasProperty('decimals') then
       TFtNumberScrubber(W).Decimals := Round(AItem.GetPropertyAsNumber('decimals', 0.0));
@@ -1595,13 +1602,13 @@ begin
     dirStr := LowerCase(AItem.GetPropertyAsString('orientation', 'horizontal'));
     if dirStr = 'vertical' then
     begin
-      rulerOri := ftroVertical;
+      rulerOri := ftoVertical;
       if iw <= 0 then iw := 24;
       if ih <= 0 then ih := 200;
     end
     else
     begin
-      rulerOri := ftroHorizontal;
+      rulerOri := ftoHorizontal;
       if iw <= 0 then iw := 200;
       if ih <= 0 then ih := 24;
     end;
@@ -1744,6 +1751,8 @@ begin
       TFtTable(W).MultiSelect := AItem.GetPropertyAsBoolean('multiSelect', False);
     if AItem.HasProperty('drawFrame') then
       TFtTable(W).DrawFrame := AItem.GetPropertyAsBoolean('drawFrame', False);
+    if AItem.HasProperty('allowColumnResize') then
+      TFtTable(W).AllowColumnResize := AItem.GetPropertyAsBoolean('allowColumnResize', False);
 
     childrenHandled := True;
     for i := 0 to AItem.ChildCount() - 1 do
@@ -1753,10 +1762,10 @@ begin
       begin
         titleStr := subItem.GetPropertyAsString('title', subItem.GetPropertyAsString('text', 'Column'));
         padVal := subItem.GetPropertyAsNumber('width', 100.0);
-        alignStr := LowerCase(subItem.GetPropertyAsString('align', 'left'));
-        textAlign := ftaLeft;
-        if alignStr = 'center' then textAlign := ftaCenter
-        else if (alignStr = 'right') or (alignStr = 'end') then textAlign := ftaRight;
+        alignStr := LowerCase(subItem.GetPropertyAsString('alignment', 'left'));
+        textAlign := fttaLeft;
+        if alignStr = 'center' then textAlign := fttaCenter
+        else if (alignStr = 'right') or (alignStr = 'end') then textAlign := fttaRight;
         rowIdx := TFtTable(W).AddColumn(titleStr, padVal, textAlign);
         if subItem.HasProperty('sortOrder') then
         begin
@@ -1847,7 +1856,7 @@ begin
       subItem := AItem.GetChild(i);
       if (subItem.TypeName = 'IconItem') or (subItem.TypeName = 'Item') then
       begin
-        titleStr := subItem.GetPropertyAsString('caption', subItem.GetPropertyAsString('text', ''));
+        titleStr := subItem.GetPropertyAsString('text', '');
         rowIdx := TFtIconView(W).AddItem(titleStr);
         if subItem.HasProperty('subtext') then
           TFtIconView(W).Subtexts[rowIdx] := subItem.GetPropertyAsString('subtext');
@@ -1863,7 +1872,7 @@ begin
   else if (AItem.TypeName = 'PopupMenu') or (AItem.TypeName = 'ContextMenu') then
   begin
     W := TFtPopupMenu.Create(AParentWidget);
-    rad := AItem.GetPropertyAsNumber('radius', AItem.GetPropertyAsNumber('cornerRadius', 0.0));
+    rad := AItem.GetPropertyAsNumber('cornerRadius', 0.0);
     if rad > 0.0 then
       TFtPopupMenu(W).CornerRadius := rad;
     if (AParentWidget <> nil) and (AParentWidget <> Self) and (AParentWidget.ContextMenuHandle = nil) then
@@ -1940,8 +1949,6 @@ begin
     if AItem.HasProperty('enabled') then
       W.Enabled := AItem.GetPropertyAsBoolean('enabled', True);
     hintStr := AItem.GetPropertyAsString('hint', '');
-    if hintStr = '' then
-      hintStr := AItem.GetPropertyAsString('tooltip', '');
     if hintStr <> '' then
       W.Hint := hintStr;
     clsStr := AItem.GetPropertyAsString('styleClass', '');
@@ -2059,10 +2066,9 @@ begin
   win := FindAncestorWindow(Self);
   if win <> nil then
   begin
-    if FRootItem.HasProperty('extendedClientArea') or FRootItem.HasProperty('extended_client_area') then
+    if FRootItem.HasProperty('extendedClientArea') then
     begin
-      if FRootItem.GetPropertyAsBoolean('extendedClientArea', False) or
-         FRootItem.GetPropertyAsBoolean('extended_client_area', False) then
+      if FRootItem.GetPropertyAsBoolean('extendedClientArea', False) then
         win.ExtendedClientArea := True;
     end
     else
@@ -2119,10 +2125,9 @@ begin
   win := FindAncestorWindow(Self);
   if win <> nil then
   begin
-    if FRootItem.HasProperty('extendedClientArea') or FRootItem.HasProperty('extended_client_area') then
+    if FRootItem.HasProperty('extendedClientArea') then
     begin
-      if FRootItem.GetPropertyAsBoolean('extendedClientArea', False) or
-         FRootItem.GetPropertyAsBoolean('extended_client_area', False) then
+      if FRootItem.GetPropertyAsBoolean('extendedClientArea', False) then
         win.ExtendedClientArea := True;
     end
     else
@@ -2232,8 +2237,8 @@ begin
         begin
           if W is TFtButton then
           begin
-            if TFtButton(W).Caption <> curText then
-              TFtButton(W).Caption := curText;
+            if TFtButton(W).Text <> curText then
+              TFtButton(W).Text := curText;
           end
           else if W is TFtLabel then
           begin
@@ -2275,29 +2280,27 @@ begin
         end;
 
         alignStr := LowerCase(item.GetPropertyAsString('alignment', ''));
-        if alignStr = '' then
-          alignStr := LowerCase(item.GetPropertyAsString('align', ''));
-        if (alignStr = 'right') or (alignStr = 'ftaright') or (alignStr = 'end') then
+        if (alignStr = 'right') or (alignStr = 'fttaright') or (alignStr = 'end') then
         begin
-          if TFtLabel(W).Alignment <> ftaRight then
-            TFtLabel(W).Alignment := ftaRight;
+          if TFtLabel(W).Alignment <> fttaRight then
+            TFtLabel(W).Alignment := fttaRight;
         end
-        else if (alignStr = 'center') or (alignStr = 'ftacenter') then
+        else if (alignStr = 'center') or (alignStr = 'fttacenter') then
         begin
-          if TFtLabel(W).Alignment <> ftaCenter then
-            TFtLabel(W).Alignment := ftaCenter;
+          if TFtLabel(W).Alignment <> fttaCenter then
+            TFtLabel(W).Alignment := fttaCenter;
         end
-        else if (alignStr = 'left') or (alignStr = 'ftaleft') or (alignStr = 'start') then
+        else if (alignStr = 'left') or (alignStr = 'fttaleft') or (alignStr = 'start') then
         begin
-          if TFtLabel(W).Alignment <> ftaLeft then
-            TFtLabel(W).Alignment := ftaLeft;
+          if TFtLabel(W).Alignment <> fttaLeft then
+            TFtLabel(W).Alignment := fttaLeft;
         end;
       end;
 
       // Corner radius sync
       if (W is TFtContainer) and not (W is TFtUrlEntry) then
       begin
-        curRad := item.GetPropertyAsNumber('radius', item.GetPropertyAsNumber('cornerRadius', 0.0));
+        curRad := item.GetPropertyAsNumber('cornerRadius', 0.0);
         if curRad <> FBindings[i].LastRadius then
         begin
           TFtContainer(W).CornerRadius := curRad;
@@ -2331,7 +2334,7 @@ begin
       end
       else if W is TFtProgressBar then
       begin
-        curVal := item.GetPropertyAsNumber('fraction', 0.0);
+        curVal := item.GetPropertyAsNumber('value', 0.0);
         if curVal <> FBindings[i].LastValue then
         begin
           TFtProgressBar(W).Value := curVal;
@@ -2346,7 +2349,7 @@ begin
           TFtUrlEntry(W).Url := curText;
           FBindings[i].LastText := curText;
         end;
-        curRad := item.GetPropertyAsNumber('cornerRadius', item.GetPropertyAsNumber('radius', -1.0));
+        curRad := item.GetPropertyAsNumber('cornerRadius', -1.0);
         if (curRad >= 0.0) and (curRad <> FBindings[i].LastRadius) then
         begin
           TFtUrlEntry(W).CornerRadius := curRad;

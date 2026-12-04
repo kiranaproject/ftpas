@@ -68,8 +68,8 @@ type
     procedure SetVerificationText(const AValue: string);
   public
     constructor Create(const ATitle, AInstruction, AMessage: string;
-                       ADialogType: TFtMsgDialogSeverity = ftmdInfo;
-                       AButtonsType: TFtMsgDialogButtons = ftmbOk);
+                       ADialogType: TFtMessageDialogSeverity = ftmdInfo;
+                       AButtonsType: TFtMessageDialogButtons = ftmbOk);
     destructor Destroy; override;
 
     procedure SetCustomIconSVG(const ASVG: string);
@@ -219,8 +219,8 @@ end;
 { TFtMessageDialog }
 
 constructor TFtMessageDialog.Create(const ATitle, AInstruction, AMessage: string;
-                                    ADialogType: TFtMsgDialogSeverity = ftmdInfo;
-                                    AButtonsType: TFtMsgDialogButtons = ftmbOk);
+                                    ADialogType: TFtMessageDialogSeverity = ftmdInfo;
+                                    AButtonsType: TFtMessageDialogButtons = ftmbOk);
 begin
   inherited Create;
   if Assigned(ft_message_dialog_create) then

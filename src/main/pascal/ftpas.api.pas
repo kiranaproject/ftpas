@@ -98,9 +98,9 @@ const
   { UrlEntry Action IDs }
   FT_URL_ACTION_BOOKMARK = 1;
 
-  { ScrollBar Orientations }
-  FT_SCROLLBAR_HORIZONTAL = 0;
-  FT_SCROLLBAR_VERTICAL   = 1;
+  { Orientations }
+  FT_ORIENTATION_HORIZONTAL = 0;
+  FT_ORIENTATION_VERTICAL   = 1;
 
   { ScrollBar Modes }
   FT_SCROLLBAR_MODE_NONE            = 0;
@@ -145,23 +145,11 @@ const
   FT_GRID_FIXED = 1;
   FT_GRID_FLEX  = 2;
 
-  { Slider Orientations }
-  FT_SLIDER_HORIZONTAL = 0;
-  FT_SLIDER_VERTICAL   = 1;
-
-  { ProgressBar Orientations }
-  FT_PROGRESS_HORIZONTAL = 0;
-  FT_PROGRESS_VERTICAL   = 1;
-
   { Image Scale Modes }
   FT_IMAGE_SCALE_FIT     = 0;
   FT_IMAGE_SCALE_STRETCH = 1;
   FT_IMAGE_SCALE_CENTER  = 2;
   FT_IMAGE_SCALE_NONE    = 3;
-
-  { Splitter Orientations }
-  FT_SPLITTER_HORIZONTAL = 0;
-  FT_SPLITTER_VERTICAL   = 1;
 
   { File Dialog Types }
   FT_FILE_DIALOG_OPEN          = 0;
@@ -200,10 +188,6 @@ const
   FT_MSG_BUTTONS_YES_NO_CANCEL = 3;
   FT_MSG_BUTTONS_RETRY_CANCEL  = 4;
   FT_MSG_BUTTONS_CUSTOM        = 5;
-
-  { Ruler Orientations }
-  FT_RULER_HORIZONTAL = 0;
-  FT_RULER_VERTICAL   = 1;
 
   { Ruler Units }
   FT_RULER_UNIT_PIXELS      = 0;
@@ -295,9 +279,10 @@ type
   TFtTabChangeCallback           = procedure(notebook: TFtNotebook; new_index, old_index: cint32; user_data: Pointer); cdecl;
   TFtSplitterPositionCallback    = procedure(splitter: TFtSplitter; position: Double; user_data: Pointer); cdecl;
   TFtTreeNodeSelectCallback      = procedure(treeview: TFtTreeView; node: TFtTreeNode; user_data: Pointer); cdecl;
-  TFtTableRowSelectCallback      = procedure(table: TFtTable; row_index: cint32; user_data: Pointer); cdecl;
-  TFtTableRowDoubleClickCallback = procedure(table: TFtTable; row_index: cint32; user_data: Pointer); cdecl;
+  TFtTableSelectCallback      = procedure(table: TFtTable; row_index: cint32; user_data: Pointer); cdecl;
+  TFtTableActivateCallback = procedure(table: TFtTable; row_index: cint32; user_data: Pointer); cdecl;
   TFtTableColumnClickCallback    = procedure(table: TFtTable; column_index: cint32; user_data: Pointer); cdecl;
+  TFtTableColumnResizeCallback   = procedure(table: TFtTable; column_index: cint32; new_width: Double; user_data: Pointer); cdecl;
   TFtTableDrawHeaderCallback     = function(table: TFtTable; canvas: Pointer; col_idx: cint32; x, y, w, h: Double; sort_order: cint32; user_data: Pointer): cint32; cdecl;
   TFtTableDrawCellCallback       = function(table: TFtTable; canvas: Pointer; row_idx, col_idx: cint32; x, y, w, h: Double; is_selected, is_hovered: cint32; user_data: Pointer): cint32; cdecl;
   TFtIconSelectCallback          = procedure(sender: Pointer; item_index: cint32; user_data: Pointer); cdecl;
@@ -363,6 +348,8 @@ var
   ft_window_on_popup_dismiss: procedure(window: TFtWidget; callback: Pointer; user_data: Pointer); cdecl;
   ft_window_get_native_handle: function(window: TFtWidget): Pointer; cdecl;
   ft_window_set_layout: procedure(window, layout: TFtWidget); cdecl;
+  ft_window_set_window_class: procedure(window: TFtWidget; class_name: PChar); cdecl;
+  ft_window_button_draw: procedure(canvas: Pointer; bx, by, bw, bh: Double; kind, style, state, dark_mode: cint32; glyph_arm, hover_progress: Double); cdecl;
 
   { Hardware Acceleration & EGL }
   ft_egl_is_available: function(): cint32; cdecl;
@@ -449,8 +436,8 @@ var
   ft_button_get_shadow: function(button: TFtWidget): cint32; cdecl;
   ft_button_set_flat: procedure(button: TFtWidget; flat: cint32); cdecl;
   ft_button_get_flat: function(button: TFtWidget): cint32; cdecl;
-  ft_button_set_caption: procedure(button: TFtWidget; caption: PChar); cdecl;
-  ft_button_get_caption: function(button: TFtWidget): PChar; cdecl;
+  ft_button_set_text: procedure(button: TFtWidget; caption: PChar); cdecl;
+  ft_button_get_text: function(button: TFtWidget): PChar; cdecl;
   ft_button_set_icon_file: procedure(button: TFtWidget; filepath: PChar); cdecl;
   ft_button_set_icon_svg: procedure(button: TFtWidget; svg_content: PChar); cdecl;
   ft_button_set_icon_bitmap: procedure(button: TFtWidget; bmp: TFtBitmap; owns_bitmap: cint32); cdecl;
@@ -464,8 +451,8 @@ var
   ft_button_get_icon_gap: function(button: TFtWidget): cint32; cdecl;
   ft_button_on_paint_icon: procedure(button: TFtWidget; callback: TFtButtonPaintCallback; user_data: Pointer); cdecl;
   ft_button_on_paint: procedure(button: TFtWidget; callback: TFtButtonPaintCallback; user_data: Pointer); cdecl;
-  ft_button_set_align: procedure(button: TFtWidget; alignment: cint32); cdecl;
-  ft_button_get_align: function(button: TFtWidget): cint32; cdecl;
+  ft_button_set_alignment: procedure(button: TFtWidget; alignment: cint32); cdecl;
+  ft_button_get_alignment: function(button: TFtWidget): cint32; cdecl;
   ft_button_set_padding_x: procedure(button: TFtWidget; padding_x: Double); cdecl;
   ft_button_get_padding_x: function(button: TFtWidget): Double; cdecl;
 
@@ -492,36 +479,35 @@ var
   ft_switch_set_toggled: procedure(switch_widget: TFtWidget; toggled: cint32); cdecl;
   ft_switch_get_toggled: function(switch_widget: TFtWidget): cint32; cdecl;
   ft_switch_get_state: function(switch_widget: TFtWidget): cint32; cdecl;
-  ft_switch_on_toggle: procedure(switch_widget: TFtWidget; callback: TFtToggleCallback; user_data: Pointer); cdecl;
   ft_switch_on_change: procedure(switch_widget: TFtWidget; callback: TFtToggleCallback; user_data: Pointer); cdecl;
   ft_switch_on_hover: procedure(switch_widget: TFtWidget; callback: TFtHoverCallback; user_data: Pointer); cdecl;
   ft_switch_set_corner_radius: procedure(switch_widget: TFtWidget; radius: Double); cdecl;
   ft_switch_get_corner_radius: function(switch_widget: TFtWidget): Double; cdecl;
   ft_switch_set_shadow: procedure(switch_widget: TFtWidget; enabled: cint32); cdecl;
   ft_switch_get_shadow: function(switch_widget: TFtWidget): cint32; cdecl;
-  ft_switch_set_caption: procedure(switch_widget: TFtWidget; caption: PChar); cdecl;
-  ft_switch_get_caption: function(switch_widget: TFtWidget): PChar; cdecl;
+  ft_switch_set_text: procedure(switch_widget: TFtWidget; caption: PChar); cdecl;
+  ft_switch_get_text: function(switch_widget: TFtWidget): PChar; cdecl;
   ft_switch_set_transition_duration: procedure(switch_widget: TFtWidget; duration_ms: cint32); cdecl;
   ft_switch_get_transition_duration: function(switch_widget: TFtWidget): cint32; cdecl;
 
   { Text / Label }
-  ft_text_create: function(parent: TFtWidget; x, y, w, h: cint32; text: PChar): TFtWidget; cdecl;
-  ft_text_set_text: procedure(text_widget: TFtWidget; text: PChar); cdecl;
-  ft_text_get_text: function(text_widget: TFtWidget): PChar; cdecl;
-  ft_text_set_selectable: procedure(text_widget: TFtWidget; selectable: cint32); cdecl;
-  ft_text_get_selectable: function(text_widget: TFtWidget): cint32; cdecl;
-  ft_text_get_selected_text: function(text_widget: TFtWidget): PChar; cdecl;
-  ft_text_select_all: procedure(text_widget: TFtWidget); cdecl;
-  ft_text_clear_selection: procedure(text_widget: TFtWidget); cdecl;
-  ft_text_copy: procedure(text_widget: TFtWidget); cdecl;
-  ft_text_set_alignment: procedure(text_widget: TFtWidget; alignment: cint32); cdecl;
-  ft_text_get_alignment: function(text_widget: TFtWidget): cint32; cdecl;
-  ft_text_set_color: procedure(text_widget: TFtWidget; r, g, b: Double); cdecl;
-  ft_text_reset_color: procedure(text_widget: TFtWidget); cdecl;
-  ft_text_set_word_wrap: procedure(text_widget: TFtWidget; word_wrap: cint32); cdecl;
-  ft_text_get_word_wrap: function(text_widget: TFtWidget): cint32; cdecl;
-  ft_text_set_wrap: procedure(text_widget: TFtWidget; wrap: cint32); cdecl;
-  ft_text_get_wrap: function(text_widget: TFtWidget): cint32; cdecl;
+  ft_label_create: function(parent: TFtWidget; x, y, w, h: cint32; text: PChar): TFtWidget; cdecl;
+  ft_label_set_text: procedure(text_widget: TFtWidget; text: PChar); cdecl;
+  ft_label_get_text: function(text_widget: TFtWidget): PChar; cdecl;
+  ft_label_set_selectable: procedure(text_widget: TFtWidget; selectable: cint32); cdecl;
+  ft_label_get_selectable: function(text_widget: TFtWidget): cint32; cdecl;
+  ft_label_get_selected_text: function(text_widget: TFtWidget): PChar; cdecl;
+  ft_label_select_all: procedure(text_widget: TFtWidget); cdecl;
+  ft_label_clear_selection: procedure(text_widget: TFtWidget); cdecl;
+  ft_label_copy: procedure(text_widget: TFtWidget); cdecl;
+  ft_label_set_alignment: procedure(text_widget: TFtWidget; alignment: cint32); cdecl;
+  ft_label_get_alignment: function(text_widget: TFtWidget): cint32; cdecl;
+  ft_label_set_color: procedure(text_widget: TFtWidget; r, g, b: Double); cdecl;
+  ft_label_reset_color: procedure(text_widget: TFtWidget); cdecl;
+  ft_label_set_word_wrap: procedure(text_widget: TFtWidget; word_wrap: cint32); cdecl;
+  ft_label_get_word_wrap: function(text_widget: TFtWidget): cint32; cdecl;
+  ft_label_set_wrap: procedure(text_widget: TFtWidget; wrap: cint32); cdecl;
+  ft_label_get_wrap: function(text_widget: TFtWidget): cint32; cdecl;
 
   { Clipboard }
   ft_clipboard_set_text: procedure(text: PChar); cdecl;
@@ -589,35 +575,35 @@ var
   ft_url_entry_get_entry: function(url_entry: TFtWidget): TFtWidget; cdecl;
 
   { TextArea }
-  ft_textarea_create: function(parent: TFtWidget; x, y, w, h: cint32; text: PChar): TFtWidget; cdecl;
-  ft_textarea_set_text: procedure(textarea: TFtWidget; text: PChar); cdecl;
-  ft_textarea_get_text: function(textarea: TFtWidget): PChar; cdecl;
-  ft_textarea_set_placeholder: procedure(textarea: TFtWidget; placeholder: PChar); cdecl;
-  ft_textarea_get_placeholder: function(textarea: TFtWidget): PChar; cdecl;
-  ft_textarea_set_readonly: procedure(textarea: TFtWidget; readonly_mode: cint32); cdecl;
-  ft_textarea_get_readonly: function(textarea: TFtWidget): cint32; cdecl;
-  ft_textarea_on_change: procedure(textarea: TFtWidget; callback: TFtTextAreaChangeCallback; user_data: Pointer); cdecl;
-  ft_textarea_set_corner_radius: procedure(textarea: TFtWidget; radius: Double); cdecl;
-  ft_textarea_get_corner_radius: function(textarea: TFtWidget): Double; cdecl;
-  ft_textarea_set_scrollbar_mode: procedure(textarea: TFtWidget; mode: cint32); cdecl;
-  ft_textarea_get_scrollbar_mode: function(textarea: TFtWidget): cint32; cdecl;
-  ft_textarea_get_vscrollbar: function(textarea: TFtWidget): TFtWidget; cdecl;
-  ft_textarea_get_hscrollbar: function(textarea: TFtWidget): TFtWidget; cdecl;
+  ft_text_area_create: function(parent: TFtWidget; x, y, w, h: cint32; text: PChar): TFtWidget; cdecl;
+  ft_text_area_set_text: procedure(textarea: TFtWidget; text: PChar); cdecl;
+  ft_text_area_get_text: function(textarea: TFtWidget): PChar; cdecl;
+  ft_text_area_set_placeholder: procedure(textarea: TFtWidget; placeholder: PChar); cdecl;
+  ft_text_area_get_placeholder: function(textarea: TFtWidget): PChar; cdecl;
+  ft_text_area_set_readonly: procedure(textarea: TFtWidget; readonly_mode: cint32); cdecl;
+  ft_text_area_get_readonly: function(textarea: TFtWidget): cint32; cdecl;
+  ft_text_area_on_change: procedure(textarea: TFtWidget; callback: TFtTextAreaChangeCallback; user_data: Pointer); cdecl;
+  ft_text_area_set_corner_radius: procedure(textarea: TFtWidget; radius: Double); cdecl;
+  ft_text_area_get_corner_radius: function(textarea: TFtWidget): Double; cdecl;
+  ft_text_area_set_scrollbar_mode: procedure(textarea: TFtWidget; mode: cint32); cdecl;
+  ft_text_area_get_scrollbar_mode: function(textarea: TFtWidget): cint32; cdecl;
+  ft_text_area_get_vscrollbar: function(textarea: TFtWidget): TFtWidget; cdecl;
+  ft_text_area_get_hscrollbar: function(textarea: TFtWidget): TFtWidget; cdecl;
 
   { ScrollBar }
-  ft_scrollbar_create: function(parent: TFtWidget; x, y, w, h, orientation: cint32): TFtWidget; cdecl;
-  ft_scrollbar_set_orientation: procedure(scrollbar: TFtWidget; orientation: cint32); cdecl;
-  ft_scrollbar_get_orientation: function(scrollbar: TFtWidget): cint32; cdecl;
-  ft_scrollbar_set_range: procedure(scrollbar: TFtWidget; min, max, page_size: Double); cdecl;
-  ft_scrollbar_set_value: procedure(scrollbar: TFtWidget; value: Double); cdecl;
-  ft_scrollbar_get_value: function(scrollbar: TFtWidget): Double; cdecl;
-  ft_scrollbar_get_min: function(scrollbar: TFtWidget): Double; cdecl;
-  ft_scrollbar_get_max: function(scrollbar: TFtWidget): Double; cdecl;
-  ft_scrollbar_get_page_size: function(scrollbar: TFtWidget): Double; cdecl;
-  ft_scrollbar_set_step: procedure(scrollbar: TFtWidget; step: Double); cdecl;
-  ft_scrollbar_get_step: function(scrollbar: TFtWidget): Double; cdecl;
-  ft_scrollbar_on_scroll: procedure(scrollbar: TFtWidget; callback: TFtScrollCallback; user_data: Pointer); cdecl;
-  ft_scrollbar_set_corner_radius: procedure(scrollbar: TFtWidget; radius: Double); cdecl;
+  ft_scroll_bar_create: function(parent: TFtWidget; x, y, w, h, orientation: cint32): TFtWidget; cdecl;
+  ft_scroll_bar_set_orientation: procedure(scrollbar: TFtWidget; orientation: cint32); cdecl;
+  ft_scroll_bar_get_orientation: function(scrollbar: TFtWidget): cint32; cdecl;
+  ft_scroll_bar_set_range: procedure(scrollbar: TFtWidget; min, max, page_size: Double); cdecl;
+  ft_scroll_bar_set_value: procedure(scrollbar: TFtWidget; value: Double); cdecl;
+  ft_scroll_bar_get_value: function(scrollbar: TFtWidget): Double; cdecl;
+  ft_scroll_bar_get_min: function(scrollbar: TFtWidget): Double; cdecl;
+  ft_scroll_bar_get_max: function(scrollbar: TFtWidget): Double; cdecl;
+  ft_scroll_bar_get_page_size: function(scrollbar: TFtWidget): Double; cdecl;
+  ft_scroll_bar_set_step: procedure(scrollbar: TFtWidget; step: Double); cdecl;
+  ft_scroll_bar_get_step: function(scrollbar: TFtWidget): Double; cdecl;
+  ft_scroll_bar_on_scroll: procedure(scrollbar: TFtWidget; callback: TFtScrollCallback; user_data: Pointer); cdecl;
+  ft_scroll_bar_set_corner_radius: procedure(scrollbar: TFtWidget; radius: Double); cdecl;
 
   { Container & Panel }
   ft_container_create: function(parent: TFtWidget; x, y, w, h: cint32): TFtWidget; cdecl;
@@ -650,7 +636,7 @@ var
   ft_container_update_scrollbars: procedure(container: TFtWidget); cdecl;
 
   { Flexbox & Layouts }
-  ft_flexbox_create: function(parent: TFtWidget; x, y, w, h, direction: cint32): TFtWidget; cdecl;
+  ft_flex_box_create: function(parent: TFtWidget; x, y, w, h, direction: cint32): TFtWidget; cdecl;
   ft_hbox_create: function(parent: TFtWidget; x, y, w, h: cint32): TFtWidget; cdecl;
   ft_vbox_create: function(parent: TFtWidget; x, y, w, h: cint32): TFtWidget; cdecl;
   ft_spacer_create: function(parent: TFtWidget): TFtWidget; cdecl;
@@ -662,18 +648,18 @@ var
   ft_floating_bar_set_auto_anchor: procedure(bar: TFtWidget; auto_anchor: cint32); cdecl;
   ft_floating_bar_get_auto_anchor: function(bar: TFtWidget): cint32; cdecl;
   ft_floating_bar_update_anchor: procedure(bar: TFtWidget); cdecl;
-  ft_flexbox_set_direction: procedure(flexbox: TFtWidget; direction: cint32); cdecl;
-  ft_flexbox_get_direction: function(flexbox: TFtWidget): cint32; cdecl;
-  ft_flexbox_set_wrap: procedure(flexbox: TFtWidget; wrap: cint32); cdecl;
-  ft_flexbox_get_wrap: function(flexbox: TFtWidget): cint32; cdecl;
-  ft_flexbox_set_justify_content: procedure(flexbox: TFtWidget; justify: cint32); cdecl;
-  ft_flexbox_get_justify_content: function(flexbox: TFtWidget): cint32; cdecl;
-  ft_flexbox_set_align_items: procedure(flexbox: TFtWidget; align: cint32); cdecl;
-  ft_flexbox_get_align_items: function(flexbox: TFtWidget): cint32; cdecl;
-  ft_flexbox_set_gap: procedure(flexbox: TFtWidget; gap: Double); cdecl;
-  ft_flexbox_get_gap: function(flexbox: TFtWidget): Double; cdecl;
-  ft_flexbox_update_layout: procedure(flexbox: TFtWidget); cdecl;
-  ft_flexbox_add_splitter: function(flexbox: TFtWidget): TFtWidget; cdecl;
+  ft_flex_box_set_direction: procedure(flexbox: TFtWidget; direction: cint32); cdecl;
+  ft_flex_box_get_direction: function(flexbox: TFtWidget): cint32; cdecl;
+  ft_flex_box_set_wrap: procedure(flexbox: TFtWidget; wrap: cint32); cdecl;
+  ft_flex_box_get_wrap: function(flexbox: TFtWidget): cint32; cdecl;
+  ft_flex_box_set_justify_content: procedure(flexbox: TFtWidget; justify: cint32); cdecl;
+  ft_flex_box_get_justify_content: function(flexbox: TFtWidget): cint32; cdecl;
+  ft_flex_box_set_align_items: procedure(flexbox: TFtWidget; align: cint32); cdecl;
+  ft_flex_box_get_align_items: function(flexbox: TFtWidget): cint32; cdecl;
+  ft_flex_box_set_gap: procedure(flexbox: TFtWidget; gap: Double); cdecl;
+  ft_flex_box_get_gap: function(flexbox: TFtWidget): Double; cdecl;
+  ft_flex_box_update_layout: procedure(flexbox: TFtWidget); cdecl;
+  ft_flex_box_add_splitter: function(flexbox: TFtWidget): TFtWidget; cdecl;
   ft_flex_splitter_create: function(flexbox: TFtWidget; splitter_size: Double): TFtWidget; cdecl;
 
   { 2D Grid & Form Grid }
@@ -707,45 +693,45 @@ var
   ft_size_group_synchronize: procedure(group: TFtSizeGroup); cdecl;
 
   { CheckBox }
-  ft_checkbox_create: function(parent: TFtWidget; x, y, w, h: cint32; caption: PChar): TFtWidget; cdecl;
-  ft_checkbox_set_checked: procedure(checkbox: TFtWidget; checked: cint32); cdecl;
-  ft_checkbox_get_checked: function(checkbox: TFtWidget): cint32; cdecl;
-  ft_checkbox_toggle: procedure(checkbox: TFtWidget); cdecl;
-  ft_checkbox_set_caption: procedure(checkbox: TFtWidget; caption: PChar); cdecl;
-  ft_checkbox_get_caption: function(checkbox: TFtWidget): PChar; cdecl;
-  ft_checkbox_set_corner_radius: procedure(checkbox: TFtWidget; radius: Double); cdecl;
-  ft_checkbox_get_corner_radius: function(checkbox: TFtWidget): Double; cdecl;
-  ft_checkbox_on_toggle: procedure(checkbox: TFtWidget; callback: TFtCheckCallback; user_data: Pointer); cdecl;
+  ft_check_box_create: function(parent: TFtWidget; x, y, w, h: cint32; caption: PChar): TFtWidget; cdecl;
+  ft_check_box_set_checked: procedure(checkbox: TFtWidget; checked: cint32); cdecl;
+  ft_check_box_get_checked: function(checkbox: TFtWidget): cint32; cdecl;
+  ft_check_box_toggle: procedure(checkbox: TFtWidget); cdecl;
+  ft_check_box_set_text: procedure(checkbox: TFtWidget; caption: PChar); cdecl;
+  ft_check_box_get_text: function(checkbox: TFtWidget): PChar; cdecl;
+  ft_check_box_set_corner_radius: procedure(checkbox: TFtWidget; radius: Double); cdecl;
+  ft_check_box_get_corner_radius: function(checkbox: TFtWidget): Double; cdecl;
+  ft_check_box_on_change: procedure(checkbox: TFtWidget; callback: TFtCheckCallback; user_data: Pointer); cdecl;
 
   { RadioButton }
-  ft_radio_create: function(parent: TFtWidget; x, y, w, h: cint32; caption: PChar): TFtWidget; cdecl;
-  ft_radio_set_checked: procedure(radio: TFtWidget; checked: cint32); cdecl;
-  ft_radio_get_checked: function(radio: TFtWidget): cint32; cdecl;
-  ft_radio_set_group: procedure(radio: TFtWidget; group_id: cint32); cdecl;
-  ft_radio_get_group: function(radio: TFtWidget): cint32; cdecl;
-  ft_radio_set_caption: procedure(radio: TFtWidget; caption: PChar); cdecl;
-  ft_radio_get_caption: function(radio: TFtWidget): PChar; cdecl;
-  ft_radio_on_toggle: procedure(radio: TFtWidget; callback: TFtRadioCallback; user_data: Pointer); cdecl;
+  ft_radio_button_create: function(parent: TFtWidget; x, y, w, h: cint32; caption: PChar): TFtWidget; cdecl;
+  ft_radio_button_set_checked: procedure(radio: TFtWidget; checked: cint32); cdecl;
+  ft_radio_button_get_checked: function(radio: TFtWidget): cint32; cdecl;
+  ft_radio_button_set_group: procedure(radio: TFtWidget; group_id: cint32); cdecl;
+  ft_radio_button_get_group: function(radio: TFtWidget): cint32; cdecl;
+  ft_radio_button_set_text: procedure(radio: TFtWidget; caption: PChar); cdecl;
+  ft_radio_button_get_text: function(radio: TFtWidget): PChar; cdecl;
+  ft_radio_button_on_change: procedure(radio: TFtWidget; callback: TFtRadioCallback; user_data: Pointer); cdecl;
 
   { ComboBox }
-  ft_combobox_create: function(parent: TFtWidget; x, y, w, h: cint32): TFtWidget; cdecl;
-  ft_combobox_add_item: function(combobox: TFtWidget; item: PChar): cint32; cdecl;
-  ft_combobox_clear: procedure(combobox: TFtWidget); cdecl;
-  ft_combobox_get_item_count: function(combobox: TFtWidget): cint32; cdecl;
-  ft_combobox_get_item: function(combobox: TFtWidget; index: cint32): PChar; cdecl;
-  ft_combobox_set_selected: procedure(combobox: TFtWidget; index: cint32); cdecl;
-  ft_combobox_get_selected: function(combobox: TFtWidget): cint32; cdecl;
-  ft_combobox_get_selected_text: function(combobox: TFtWidget): PChar; cdecl;
-  ft_combobox_set_text: procedure(combobox: TFtWidget; text: PChar); cdecl;
-  ft_combobox_get_text: function(combobox: TFtWidget): PChar; cdecl;
-  ft_combobox_set_placeholder: procedure(combobox: TFtWidget; placeholder: PChar); cdecl;
-  ft_combobox_get_placeholder: function(combobox: TFtWidget): PChar; cdecl;
-  ft_combobox_set_editable: procedure(combobox: TFtWidget; editable: cint32); cdecl;
-  ft_combobox_get_editable: function(combobox: TFtWidget): cint32; cdecl;
-  ft_combobox_set_corner_radius: procedure(combobox: TFtWidget; radius: Double); cdecl;
-  ft_combobox_get_corner_radius: function(combobox: TFtWidget): Double; cdecl;
-  ft_combobox_popup: procedure(combobox: TFtWidget); cdecl;
-  ft_combobox_on_change: procedure(combobox: TFtWidget; callback: TFtComboChangeCallback; user_data: Pointer); cdecl;
+  ft_combo_box_create: function(parent: TFtWidget; x, y, w, h: cint32): TFtWidget; cdecl;
+  ft_combo_box_add_item: function(combobox: TFtWidget; item: PChar): cint32; cdecl;
+  ft_combo_box_clear: procedure(combobox: TFtWidget); cdecl;
+  ft_combo_box_get_item_count: function(combobox: TFtWidget): cint32; cdecl;
+  ft_combo_box_get_item: function(combobox: TFtWidget; index: cint32): PChar; cdecl;
+  ft_combo_box_set_selected: procedure(combobox: TFtWidget; index: cint32); cdecl;
+  ft_combo_box_get_selected: function(combobox: TFtWidget): cint32; cdecl;
+  ft_combo_box_get_selected_text: function(combobox: TFtWidget): PChar; cdecl;
+  ft_combo_box_set_text: procedure(combobox: TFtWidget; text: PChar); cdecl;
+  ft_combo_box_get_text: function(combobox: TFtWidget): PChar; cdecl;
+  ft_combo_box_set_placeholder: procedure(combobox: TFtWidget; placeholder: PChar); cdecl;
+  ft_combo_box_get_placeholder: function(combobox: TFtWidget): PChar; cdecl;
+  ft_combo_box_set_editable: procedure(combobox: TFtWidget; editable: cint32); cdecl;
+  ft_combo_box_get_editable: function(combobox: TFtWidget): cint32; cdecl;
+  ft_combo_box_set_corner_radius: procedure(combobox: TFtWidget; radius: Double); cdecl;
+  ft_combo_box_get_corner_radius: function(combobox: TFtWidget): Double; cdecl;
+  ft_combo_box_popup: procedure(combobox: TFtWidget); cdecl;
+  ft_combo_box_on_change: procedure(combobox: TFtWidget; callback: TFtComboChangeCallback; user_data: Pointer); cdecl;
 
   { SegmentedControl }
   ft_segmented_control_create: function(parent: TFtWidget; x, y, w, h: cint32): TFtWidget; cdecl;
@@ -779,22 +765,22 @@ var
   ft_slider_on_change: procedure(slider: TFtWidget; callback: TFtSliderChangeCallback; user_data: Pointer); cdecl;
 
   { ProgressBar }
-  ft_progressbar_create: function(parent: TFtWidget; x, y, w, h, orientation: cint32): TFtWidget; cdecl;
-  ft_progressbar_set_orientation: procedure(progressbar: TFtWidget; orientation: cint32); cdecl;
-  ft_progressbar_get_orientation: function(progressbar: TFtWidget): cint32; cdecl;
-  ft_progressbar_set_range: procedure(progressbar: TFtWidget; min, max: Double); cdecl;
-  ft_progressbar_get_min: function(progressbar: TFtWidget): Double; cdecl;
-  ft_progressbar_get_max: function(progressbar: TFtWidget): Double; cdecl;
-  ft_progressbar_set_value: procedure(progressbar: TFtWidget; value: Double); cdecl;
-  ft_progressbar_get_value: function(progressbar: TFtWidget): Double; cdecl;
-  ft_progressbar_set_indeterminate: procedure(progressbar: TFtWidget; indeterminate: cint32); cdecl;
-  ft_progressbar_get_indeterminate: function(progressbar: TFtWidget): cint32; cdecl;
-  ft_progressbar_set_show_text: procedure(progressbar: TFtWidget; show_text: cint32); cdecl;
-  ft_progressbar_get_show_text: function(progressbar: TFtWidget): cint32; cdecl;
-  ft_progressbar_set_text_format: procedure(progressbar: TFtWidget; format: PChar); cdecl;
-  ft_progressbar_get_text_format: function(progressbar: TFtWidget): PChar; cdecl;
-  ft_progressbar_set_corner_radius: procedure(progressbar: TFtWidget; radius: Double); cdecl;
-  ft_progressbar_get_corner_radius: function(progressbar: TFtWidget): Double; cdecl;
+  ft_progress_bar_create: function(parent: TFtWidget; x, y, w, h, orientation: cint32): TFtWidget; cdecl;
+  ft_progress_bar_set_orientation: procedure(progressbar: TFtWidget; orientation: cint32); cdecl;
+  ft_progress_bar_get_orientation: function(progressbar: TFtWidget): cint32; cdecl;
+  ft_progress_bar_set_range: procedure(progressbar: TFtWidget; min, max: Double); cdecl;
+  ft_progress_bar_get_min: function(progressbar: TFtWidget): Double; cdecl;
+  ft_progress_bar_get_max: function(progressbar: TFtWidget): Double; cdecl;
+  ft_progress_bar_set_value: procedure(progressbar: TFtWidget; value: Double); cdecl;
+  ft_progress_bar_get_value: function(progressbar: TFtWidget): Double; cdecl;
+  ft_progress_bar_set_indeterminate: procedure(progressbar: TFtWidget; indeterminate: cint32); cdecl;
+  ft_progress_bar_get_indeterminate: function(progressbar: TFtWidget): cint32; cdecl;
+  ft_progress_bar_set_show_text: procedure(progressbar: TFtWidget; show_text: cint32); cdecl;
+  ft_progress_bar_get_show_text: function(progressbar: TFtWidget): cint32; cdecl;
+  ft_progress_bar_set_text_format: procedure(progressbar: TFtWidget; format: PChar); cdecl;
+  ft_progress_bar_get_text_format: function(progressbar: TFtWidget): PChar; cdecl;
+  ft_progress_bar_set_corner_radius: procedure(progressbar: TFtWidget; radius: Double); cdecl;
+  ft_progress_bar_get_corner_radius: function(progressbar: TFtWidget): Double; cdecl;
 
   { Menus }
   ft_main_menu_create: function(window: TFtWidget): TFtWidget; cdecl;
@@ -816,8 +802,8 @@ var
   ft_popup_menu_clear: procedure(popup_menu: TFtWidget); cdecl;
   ft_popup_menu_set_corner_radius: procedure(popup_menu: TFtWidget; radius: Double); cdecl;
 
-  ft_menu_item_set_caption: procedure(item: TFtMenuItem; caption: PChar); cdecl;
-  ft_menu_item_get_caption: function(item: TFtMenuItem): PChar; cdecl;
+  ft_menu_item_set_text: procedure(item: TFtMenuItem; caption: PChar); cdecl;
+  ft_menu_item_get_text: function(item: TFtMenuItem): PChar; cdecl;
   ft_menu_item_set_shortcut: procedure(item: TFtMenuItem; shortcut: PChar); cdecl;
   ft_menu_item_get_shortcut: function(item: TFtMenuItem): PChar; cdecl;
   ft_menu_item_set_enabled: procedure(item: TFtMenuItem; enabled: cint32); cdecl;
@@ -838,6 +824,10 @@ var
   ft_window_get_context_menu: function(window: TFtWidget): TFtWidget; cdecl;
   ft_window_set_main_menu: procedure(window, main_menu: TFtWidget); cdecl;
   ft_window_get_main_menu: function(window: TFtWidget): TFtWidget; cdecl;
+  ft_menu_plate_draw: procedure(canvas: Pointer; x, y, w, h, radius: Double; dark_mode: cint32); cdecl;
+  ft_menu_header_draw: procedure(canvas: Pointer; x, y, w, h: Double; title: PChar; dark_mode: cint32); cdecl;
+  ft_menu_item_draw: procedure(canvas: Pointer; x, y, w, h: Double; caption, shortcut, icon: PChar; hovered, enabled, checked, dark_mode: cint32); cdecl;
+  ft_menu_separator_draw: procedure(canvas: Pointer; x, y, w: Double; dark_mode: cint32); cdecl;
 
   { System & Theme }
   ft_system_font_get: function(): PChar; cdecl;
@@ -915,6 +905,16 @@ var
   ft_image_get_scale_mode: function(image: TFtWidget): cint32; cdecl;
   ft_image_set_opacity: procedure(image: TFtWidget; opacity: Double); cdecl;
   ft_image_get_opacity: function(image: TFtWidget): Double; cdecl;
+  ft_image_play: procedure(image: TFtWidget); cdecl;
+  ft_image_pause: procedure(image: TFtWidget); cdecl;
+  ft_image_stop: procedure(image: TFtWidget); cdecl;
+  ft_image_is_playing: function(image: TFtWidget): cint32; cdecl;
+  ft_image_get_frame_count: function(image: TFtWidget): cint32; cdecl;
+  ft_image_get_current_frame: function(image: TFtWidget): cint32; cdecl;
+  ft_image_set_current_frame: procedure(image: TFtWidget; frame: cint32); cdecl;
+  ft_image_set_autoplay: procedure(image: TFtWidget; autoplay: cint32); cdecl;
+  ft_image_get_autoplay: function(image: TFtWidget): cint32; cdecl;
+  ft_image_is_svg_animated: function(image: TFtWidget): cint32; cdecl;
   ft_bitmap_create_from_svg: function(svg_content: PChar; width, height: cint32): TFtBitmap; cdecl;
   ft_bitmap_create_from_svg_file: function(filepath: PChar; width, height: cint32): TFtBitmap; cdecl;
 
@@ -947,7 +947,7 @@ var
   ft_notebook_create: function(parent: TFtWidget; x, y, w, h: cint32): TFtNotebook; cdecl;
   ft_notebook_add_tab: function(notebook: TFtNotebook; title: PChar; closeable: cint32): TFtTabPage; cdecl;
   ft_notebook_remove_tab: procedure(notebook: TFtNotebook; index: cint32); cdecl;
-  ft_notebook_clear_tabs: procedure(notebook: TFtNotebook); cdecl;
+  ft_notebook_clear: procedure(notebook: TFtNotebook); cdecl;
   ft_notebook_get_page_count: function(notebook: TFtNotebook): cint32; cdecl;
   ft_notebook_get_page: function(notebook: TFtNotebook; index: cint32): TFtTabPage; cdecl;
   ft_notebook_set_active_index: procedure(notebook: TFtNotebook; index: cint32); cdecl;
@@ -987,36 +987,36 @@ var
   ft_splitter_on_position_change: procedure(splitter: TFtSplitter; callback: TFtSplitterPositionCallback; user_data: Pointer); cdecl;
 
   { TreeView }
-  ft_treeview_create: function(parent: TFtWidget; x, y, w, h: cint32): TFtTreeView; cdecl;
-  ft_treeview_add_node: function(treeview: TFtTreeView; text: PChar; parent_node: TFtTreeNode): TFtTreeNode; cdecl;
-  ft_treeview_clear: procedure(treeview: TFtTreeView); cdecl;
-  ft_treeview_get_root: function(treeview: TFtTreeView): TFtTreeNode; cdecl;
-  ft_treeview_get_selected_node: function(treeview: TFtTreeView): TFtTreeNode; cdecl;
-  ft_treeview_set_selected_node: procedure(treeview: TFtTreeView; node: TFtTreeNode); cdecl;
-  ft_treeview_set_item_height: procedure(treeview: TFtTreeView; height: Double); cdecl;
-  ft_treeview_get_item_height: function(treeview: TFtTreeView): Double; cdecl;
-  ft_treeview_set_indent_width: procedure(treeview: TFtTreeView; width: Double); cdecl;
-  ft_treeview_get_indent_width: function(treeview: TFtTreeView): Double; cdecl;
-  ft_treeview_on_select: procedure(treeview: TFtTreeView; callback: TFtTreeNodeSelectCallback; user_data: Pointer); cdecl;
-  ft_treenode_add_child: function(node: TFtTreeNode; text: PChar): TFtTreeNode; cdecl;
-  ft_treenode_delete_child: procedure(node: TFtTreeNode; index: cint32); cdecl;
-  ft_treenode_get_child_count: function(node: TFtTreeNode): cint32; cdecl;
-  ft_treenode_get_child: function(node: TFtTreeNode; index: cint32): TFtTreeNode; cdecl;
-  ft_treenode_get_parent: function(node: TFtTreeNode): TFtTreeNode; cdecl;
-  ft_treenode_set_text: procedure(node: TFtTreeNode; text: PChar); cdecl;
-  ft_treenode_get_text: function(node: TFtTreeNode): PChar; cdecl;
-  ft_treenode_set_expanded: procedure(node: TFtTreeNode; expanded: cint32); cdecl;
-  ft_treenode_get_expanded: function(node: TFtTreeNode): cint32; cdecl;
-  ft_treenode_set_icon: procedure(node: TFtTreeNode; icon: TFtBitmap); cdecl;
-  ft_treenode_get_icon: function(node: TFtTreeNode): TFtBitmap; cdecl;
-  ft_treenode_set_icon_selected: procedure(node: TFtTreeNode; icon: TFtBitmap); cdecl;
-  ft_treenode_get_icon_selected: function(node: TFtTreeNode): TFtBitmap; cdecl;
-  ft_treenode_set_is_header: procedure(node: TFtTreeNode; is_header: cint32); cdecl;
-  ft_treenode_get_is_header: function(node: TFtTreeNode): cint32; cdecl;
-  ft_treenode_set_data: procedure(node: TFtTreeNode; data: Pointer); cdecl;
-  ft_treenode_get_data: function(node: TFtTreeNode): Pointer; cdecl;
-  ft_treenode_set_tag: procedure(node: TFtTreeNode; tag: cint32); cdecl;
-  ft_treenode_get_tag: function(node: TFtTreeNode): cint32; cdecl;
+  ft_tree_view_create: function(parent: TFtWidget; x, y, w, h: cint32): TFtTreeView; cdecl;
+  ft_tree_view_add_node: function(treeview: TFtTreeView; text: PChar; parent_node: TFtTreeNode): TFtTreeNode; cdecl;
+  ft_tree_view_clear: procedure(treeview: TFtTreeView); cdecl;
+  ft_tree_view_get_root: function(treeview: TFtTreeView): TFtTreeNode; cdecl;
+  ft_tree_view_get_selected_node: function(treeview: TFtTreeView): TFtTreeNode; cdecl;
+  ft_tree_view_set_selected_node: procedure(treeview: TFtTreeView; node: TFtTreeNode); cdecl;
+  ft_tree_view_set_item_height: procedure(treeview: TFtTreeView; height: Double); cdecl;
+  ft_tree_view_get_item_height: function(treeview: TFtTreeView): Double; cdecl;
+  ft_tree_view_set_indent_width: procedure(treeview: TFtTreeView; width: Double); cdecl;
+  ft_tree_view_get_indent_width: function(treeview: TFtTreeView): Double; cdecl;
+  ft_tree_view_on_select: procedure(treeview: TFtTreeView; callback: TFtTreeNodeSelectCallback; user_data: Pointer); cdecl;
+  ft_tree_node_add_child: function(node: TFtTreeNode; text: PChar): TFtTreeNode; cdecl;
+  ft_tree_node_delete_child: procedure(node: TFtTreeNode; index: cint32); cdecl;
+  ft_tree_node_get_child_count: function(node: TFtTreeNode): cint32; cdecl;
+  ft_tree_node_get_child: function(node: TFtTreeNode; index: cint32): TFtTreeNode; cdecl;
+  ft_tree_node_get_parent: function(node: TFtTreeNode): TFtTreeNode; cdecl;
+  ft_tree_node_set_text: procedure(node: TFtTreeNode; text: PChar); cdecl;
+  ft_tree_node_get_text: function(node: TFtTreeNode): PChar; cdecl;
+  ft_tree_node_set_expanded: procedure(node: TFtTreeNode; expanded: cint32); cdecl;
+  ft_tree_node_get_expanded: function(node: TFtTreeNode): cint32; cdecl;
+  ft_tree_node_set_icon: procedure(node: TFtTreeNode; icon: TFtBitmap); cdecl;
+  ft_tree_node_get_icon: function(node: TFtTreeNode): TFtBitmap; cdecl;
+  ft_tree_node_set_icon_selected: procedure(node: TFtTreeNode; icon: TFtBitmap); cdecl;
+  ft_tree_node_get_icon_selected: function(node: TFtTreeNode): TFtBitmap; cdecl;
+  ft_tree_node_set_is_header: procedure(node: TFtTreeNode; is_header: cint32); cdecl;
+  ft_tree_node_get_is_header: function(node: TFtTreeNode): cint32; cdecl;
+  ft_tree_node_set_data: procedure(node: TFtTreeNode; data: Pointer); cdecl;
+  ft_tree_node_get_data: function(node: TFtTreeNode): Pointer; cdecl;
+  ft_tree_node_set_tag: procedure(node: TFtTreeNode; tag: cint32); cdecl;
+  ft_tree_node_get_tag: function(node: TFtTreeNode): cint32; cdecl;
 
   { Table / DataGrid }
   ft_table_create: function(parent: TFtWidget; x, y, w, h: cint32): TFtTable; cdecl;
@@ -1026,15 +1026,15 @@ var
   ft_table_get_column_title: function(table: TFtTable; col_idx: cint32): PChar; cdecl;
   ft_table_set_column_width: procedure(table: TFtTable; col_idx: cint32; width: Double); cdecl;
   ft_table_get_column_width: function(table: TFtTable; col_idx: cint32): Double; cdecl;
-  ft_table_set_column_align: procedure(table: TFtTable; col_idx, alignment: cint32); cdecl;
-  ft_table_get_column_align: function(table: TFtTable; col_idx: cint32): cint32; cdecl;
+  ft_table_set_column_alignment: procedure(table: TFtTable; col_idx, alignment: cint32); cdecl;
+  ft_table_get_column_alignment: function(table: TFtTable; col_idx: cint32): cint32; cdecl;
   ft_table_set_column_sort_order: procedure(table: TFtTable; col_idx, order: cint32); cdecl;
   ft_table_get_column_sort_order: function(table: TFtTable; col_idx: cint32): cint32; cdecl;
   ft_table_set_column_icon: procedure(table: TFtTable; col_idx: cint32; icon: TFtBitmap); cdecl;
   ft_table_get_column_icon: function(table: TFtTable; col_idx: cint32): TFtBitmap; cdecl;
   ft_table_add_row: function(table: TFtTable): cint32; cdecl;
   ft_table_delete_row: procedure(table: TFtTable; row_idx: cint32); cdecl;
-  ft_table_clear_rows: procedure(table: TFtTable); cdecl;
+  ft_table_clear: procedure(table: TFtTable); cdecl;
   ft_table_clear_all: procedure(table: TFtTable); cdecl;
   ft_table_get_row_count: function(table: TFtTable): cint32; cdecl;
   ft_table_set_cell: procedure(table: TFtTable; row, col: cint32; value: PChar); cdecl;
@@ -1059,11 +1059,22 @@ var
   ft_table_get_show_gridlines: function(table: TFtTable): cint32; cdecl;
   ft_table_set_zebra_striping: procedure(table: TFtTable; enabled: cint32); cdecl;
   ft_table_get_zebra_striping: function(table: TFtTable): cint32; cdecl;
-  ft_table_on_select_row: procedure(table: TFtTable; callback: TFtTableRowSelectCallback; user_data: Pointer); cdecl;
-  ft_table_on_row_double_click: procedure(table: TFtTable; callback: TFtTableRowDoubleClickCallback; user_data: Pointer); cdecl;
+  ft_table_on_select: procedure(table: TFtTable; callback: TFtTableSelectCallback; user_data: Pointer); cdecl;
+  ft_table_on_activate: procedure(table: TFtTable; callback: TFtTableActivateCallback; user_data: Pointer); cdecl;
   ft_table_on_column_click: procedure(table: TFtTable; callback: TFtTableColumnClickCallback; user_data: Pointer); cdecl;
   ft_table_on_draw_header: procedure(table: TFtTable; callback: TFtTableDrawHeaderCallback; user_data: Pointer); cdecl;
   ft_table_on_draw_cell: procedure(table: TFtTable; callback: TFtTableDrawCellCallback; user_data: Pointer); cdecl;
+  ft_table_set_allow_column_resize: procedure(table: TFtTable; allow: cint32); cdecl;
+  ft_table_get_allow_column_resize: function(table: TFtTable): cint32; cdecl;
+  ft_table_set_column_resizable: procedure(table: TFtTable; col_idx, resizable: cint32); cdecl;
+  ft_table_get_column_resizable: function(table: TFtTable; col_idx: cint32): cint32; cdecl;
+  ft_table_set_column_min_width: procedure(table: TFtTable; col_idx: cint32; min_width: Double); cdecl;
+  ft_table_get_column_min_width: function(table: TFtTable; col_idx: cint32): Double; cdecl;
+  ft_table_set_column_max_width: procedure(table: TFtTable; col_idx: cint32; max_width: Double); cdecl;
+  ft_table_get_column_max_width: function(table: TFtTable; col_idx: cint32): Double; cdecl;
+  ft_table_auto_fit_column: procedure(table: TFtTable; col_idx: cint32); cdecl;
+  ft_table_auto_fit_columns: procedure(table: TFtTable); cdecl;
+  ft_table_on_column_resize: procedure(table: TFtTable; callback: TFtTableColumnResizeCallback; user_data: Pointer); cdecl;
 
   { Icon View }
   ft_icon_view_create: function(parent: TFtWidget; x, y, w, h: cint32): TFtIconView; cdecl;
@@ -1073,8 +1084,8 @@ var
   ft_icon_view_delete_item: procedure(icon_view: TFtIconView; index: cint32); cdecl;
   ft_icon_view_clear: procedure(icon_view: TFtIconView); cdecl;
   ft_icon_view_get_item_count: function(icon_view: TFtIconView): cint32; cdecl;
-  ft_icon_view_get_item_caption: function(icon_view: TFtIconView; index: cint32): PChar; cdecl;
-  ft_icon_view_set_item_caption: procedure(icon_view: TFtIconView; index: cint32; caption: PChar); cdecl;
+  ft_icon_view_get_item_text: function(icon_view: TFtIconView; index: cint32): PChar; cdecl;
+  ft_icon_view_set_item_text: procedure(icon_view: TFtIconView; index: cint32; caption: PChar); cdecl;
   ft_icon_view_get_item_subtext: function(icon_view: TFtIconView; index: cint32): PChar; cdecl;
   ft_icon_view_set_item_subtext: procedure(icon_view: TFtIconView; index: cint32; subtext: PChar); cdecl;
   ft_icon_view_get_item_icon: function(icon_view: TFtIconView; index: cint32): TFtBitmap; cdecl;
@@ -1110,8 +1121,8 @@ var
   ft_icon_view_get_spacing_y: function(icon_view: TFtIconView): Double; cdecl;
   ft_icon_view_set_spacing_y: procedure(icon_view: TFtIconView; spacing: Double); cdecl;
   ft_icon_view_scroll_into_view: procedure(icon_view: TFtIconView; index: cint32); cdecl;
-  ft_icon_view_on_select_item: procedure(icon_view: TFtIconView; callback: TFtIconSelectCallback; user_data: Pointer); cdecl;
-  ft_icon_view_on_item_activate: procedure(icon_view: TFtIconView; callback: TFtIconActivateCallback; user_data: Pointer); cdecl;
+  ft_icon_view_on_select: procedure(icon_view: TFtIconView; callback: TFtIconSelectCallback; user_data: Pointer); cdecl;
+  ft_icon_view_on_activate: procedure(icon_view: TFtIconView; callback: TFtIconActivateCallback; user_data: Pointer); cdecl;
   ft_icon_view_on_context_menu: procedure(icon_view: TFtIconView; callback: TFtIconContextMenuCallback; user_data: Pointer); cdecl;
 
   { File Dialogs }
@@ -1147,20 +1158,20 @@ var
   ft_confirm_with_verification: function(title, instruction, message, verification_text: PChar; out_verified: pcint32): cint32; cdecl;
 
   { Drawing Area }
-  ft_drawingarea_create: function(parent: TFtWidget; x, y, w, h: cint32): TFtWidget; cdecl;
-  ft_drawingarea_set_cursor: procedure(area: TFtWidget; cursor_type: cint32); cdecl;
-  ft_drawingarea_get_cursor: function(area: TFtWidget): cint32; cdecl;
-  ft_drawingarea_set_clip_to_bounds: procedure(area: TFtWidget; clip: cint32); cdecl;
-  ft_drawingarea_on_paint: procedure(area: TFtWidget; callback: TFtDrawingPaintCallback; user_data: Pointer); cdecl;
-  ft_drawingarea_on_mouse_down: procedure(area: TFtWidget; callback: TFtDrawingMouseEvent; user_data: Pointer); cdecl;
-  ft_drawingarea_on_mouse_up: procedure(area: TFtWidget; callback: TFtDrawingMouseEvent; user_data: Pointer); cdecl;
-  ft_drawingarea_on_mouse_move: procedure(area: TFtWidget; callback: TFtDrawingMouseMoveEvent; user_data: Pointer); cdecl;
-  ft_drawingarea_on_mouse_wheel: procedure(area: TFtWidget; callback: TFtDrawingWheelEvent; user_data: Pointer); cdecl;
-  ft_drawingarea_on_mouse_enter: procedure(area: TFtWidget; callback: TFtDrawingMouseMoveEvent; user_data: Pointer); cdecl;
-  ft_drawingarea_on_mouse_leave: procedure(area: TFtWidget; callback: TFtDrawingMouseMoveEvent; user_data: Pointer); cdecl;
-  ft_drawingarea_on_key_down: procedure(area: TFtWidget; callback: TFtDrawingKeyEvent; user_data: Pointer); cdecl;
-  ft_drawingarea_on_key_up: procedure(area: TFtWidget; callback: TFtDrawingKeyEvent; user_data: Pointer); cdecl;
-  ft_drawingarea_on_resize: procedure(area: TFtWidget; callback: TFtDrawingResizeEvent; user_data: Pointer); cdecl;
+  ft_drawing_area_create: function(parent: TFtWidget; x, y, w, h: cint32): TFtWidget; cdecl;
+  ft_drawing_area_set_cursor: procedure(area: TFtWidget; cursor_type: cint32); cdecl;
+  ft_drawing_area_get_cursor: function(area: TFtWidget): cint32; cdecl;
+  ft_drawing_area_set_clip_to_bounds: procedure(area: TFtWidget; clip: cint32); cdecl;
+  ft_drawing_area_on_paint: procedure(area: TFtWidget; callback: TFtDrawingPaintCallback; user_data: Pointer); cdecl;
+  ft_drawing_area_on_mouse_down: procedure(area: TFtWidget; callback: TFtDrawingMouseEvent; user_data: Pointer); cdecl;
+  ft_drawing_area_on_mouse_up: procedure(area: TFtWidget; callback: TFtDrawingMouseEvent; user_data: Pointer); cdecl;
+  ft_drawing_area_on_mouse_move: procedure(area: TFtWidget; callback: TFtDrawingMouseMoveEvent; user_data: Pointer); cdecl;
+  ft_drawing_area_on_mouse_wheel: procedure(area: TFtWidget; callback: TFtDrawingWheelEvent; user_data: Pointer); cdecl;
+  ft_drawing_area_on_mouse_enter: procedure(area: TFtWidget; callback: TFtDrawingMouseMoveEvent; user_data: Pointer); cdecl;
+  ft_drawing_area_on_mouse_leave: procedure(area: TFtWidget; callback: TFtDrawingMouseMoveEvent; user_data: Pointer); cdecl;
+  ft_drawing_area_on_key_down: procedure(area: TFtWidget; callback: TFtDrawingKeyEvent; user_data: Pointer); cdecl;
+  ft_drawing_area_on_key_up: procedure(area: TFtWidget; callback: TFtDrawingKeyEvent; user_data: Pointer); cdecl;
+  ft_drawing_area_on_resize: procedure(area: TFtWidget; callback: TFtDrawingResizeEvent; user_data: Pointer); cdecl;
 
   { Ruler }
   ft_ruler_create: function(parent: TFtWidget; orientation, x, y, w, h: cint32): TFtWidget; cdecl;
@@ -1173,15 +1184,17 @@ var
   ft_ruler_on_create_guide: procedure(ruler: TFtWidget; callback: TFtRulerGuideEvent; user_data: Pointer); cdecl;
 
   { Number Scrubber }
-  ft_numberscrubber_create: function(parent: TFtWidget; x, y, w, h: cint32; label_text: PChar): TFtWidget; cdecl;
-  ft_numberscrubber_set_value: procedure(scrubber: TFtWidget; value: Double); cdecl;
-  ft_numberscrubber_get_value: function(scrubber: TFtWidget): Double; cdecl;
-  ft_numberscrubber_set_range: procedure(scrubber: TFtWidget; min_val, max_val: Double); cdecl;
-  ft_numberscrubber_set_step: procedure(scrubber: TFtWidget; step: Double); cdecl;
-  ft_numberscrubber_set_decimals: procedure(scrubber: TFtWidget; decimals: cint32); cdecl;
-  ft_numberscrubber_set_suffix: procedure(scrubber: TFtWidget; suffix: PChar); cdecl;
-  ft_numberscrubber_set_prefix: procedure(scrubber: TFtWidget; prefix: PChar); cdecl;
-  ft_numberscrubber_on_change: procedure(scrubber: TFtWidget; callback: TFtScrubberChangeEvent; user_data: Pointer); cdecl;
+  ft_number_scrubber_create: function(parent: TFtWidget; x, y, w, h: cint32; label_text: PChar): TFtWidget; cdecl;
+  ft_number_scrubber_set_value: procedure(scrubber: TFtWidget; value: Double); cdecl;
+  ft_number_scrubber_get_value: function(scrubber: TFtWidget): Double; cdecl;
+  ft_number_scrubber_set_range: procedure(scrubber: TFtWidget; min_val, max_val: Double); cdecl;
+  ft_number_scrubber_get_min: function(scrubber: TFtWidget): Double; cdecl;
+  ft_number_scrubber_get_max: function(scrubber: TFtWidget): Double; cdecl;
+  ft_number_scrubber_set_step: procedure(scrubber: TFtWidget; step: Double); cdecl;
+  ft_number_scrubber_set_decimals: procedure(scrubber: TFtWidget; decimals: cint32); cdecl;
+  ft_number_scrubber_set_suffix: procedure(scrubber: TFtWidget; suffix: PChar); cdecl;
+  ft_number_scrubber_set_prefix: procedure(scrubber: TFtWidget; prefix: PChar); cdecl;
+  ft_number_scrubber_on_change: procedure(scrubber: TFtWidget; callback: TFtScrubberChangeEvent; user_data: Pointer); cdecl;
 
   { 2D Camera }
   ft_camera2d_create: function(min_zoom, max_zoom: Double): TFtCamera2D; cdecl;
@@ -1364,6 +1377,8 @@ begin
   Pointer(ft_window_on_popup_dismiss) := BindFunc('ft_window_on_popup_dismiss');
   Pointer(ft_window_get_native_handle) := BindFunc('ft_window_get_native_handle');
   Pointer(ft_window_set_layout) := BindFunc('ft_window_set_layout');
+  Pointer(ft_window_set_window_class) := BindFunc('ft_window_set_window_class');
+  Pointer(ft_window_button_draw) := BindFunc('ft_window_button_draw');
 
   { Bind Hardware Acceleration & EGL }
   Pointer(ft_egl_is_available) := BindFunc('ft_egl_is_available');
@@ -1450,8 +1465,8 @@ begin
   Pointer(ft_button_get_shadow) := BindFunc('ft_button_get_shadow');
   Pointer(ft_button_set_flat) := BindFunc('ft_button_set_flat');
   Pointer(ft_button_get_flat) := BindFunc('ft_button_get_flat');
-  Pointer(ft_button_set_caption) := BindFunc('ft_button_set_caption');
-  Pointer(ft_button_get_caption) := BindFunc('ft_button_get_caption');
+  Pointer(ft_button_set_text) := BindFunc('ft_button_set_text');
+  Pointer(ft_button_get_text) := BindFunc('ft_button_get_text');
   Pointer(ft_button_set_icon_file) := BindFunc('ft_button_set_icon_file');
   Pointer(ft_button_set_icon_svg) := BindFunc('ft_button_set_icon_svg');
   Pointer(ft_button_set_icon_bitmap) := BindFunc('ft_button_set_icon_bitmap');
@@ -1465,8 +1480,8 @@ begin
   Pointer(ft_button_get_icon_gap) := BindFunc('ft_button_get_icon_gap');
   Pointer(ft_button_on_paint_icon) := BindFunc('ft_button_on_paint_icon');
   Pointer(ft_button_on_paint) := BindFunc('ft_button_on_paint');
-  Pointer(ft_button_set_align) := BindFunc('ft_button_set_align');
-  Pointer(ft_button_get_align) := BindFunc('ft_button_get_align');
+  Pointer(ft_button_set_alignment) := BindFunc('ft_button_set_alignment');
+  Pointer(ft_button_get_alignment) := BindFunc('ft_button_get_alignment');
   Pointer(ft_button_set_padding_x) := BindFunc('ft_button_set_padding_x');
   Pointer(ft_button_get_padding_x) := BindFunc('ft_button_get_padding_x');
 
@@ -1493,36 +1508,35 @@ begin
   Pointer(ft_switch_set_toggled) := BindFunc('ft_switch_set_toggled');
   Pointer(ft_switch_get_toggled) := BindFunc('ft_switch_get_toggled');
   Pointer(ft_switch_get_state) := BindFunc('ft_switch_get_state');
-  Pointer(ft_switch_on_toggle) := BindFunc('ft_switch_on_toggle');
   Pointer(ft_switch_on_change) := BindFunc('ft_switch_on_change');
   Pointer(ft_switch_on_hover) := BindFunc('ft_switch_on_hover');
   Pointer(ft_switch_set_corner_radius) := BindFunc('ft_switch_set_corner_radius');
   Pointer(ft_switch_get_corner_radius) := BindFunc('ft_switch_get_corner_radius');
   Pointer(ft_switch_set_shadow) := BindFunc('ft_switch_set_shadow');
   Pointer(ft_switch_get_shadow) := BindFunc('ft_switch_get_shadow');
-  Pointer(ft_switch_set_caption) := BindFunc('ft_switch_set_caption');
-  Pointer(ft_switch_get_caption) := BindFunc('ft_switch_get_caption');
+  Pointer(ft_switch_set_text) := BindFunc('ft_switch_set_text');
+  Pointer(ft_switch_get_text) := BindFunc('ft_switch_get_text');
   Pointer(ft_switch_set_transition_duration) := BindFunc('ft_switch_set_transition_duration');
   Pointer(ft_switch_get_transition_duration) := BindFunc('ft_switch_get_transition_duration');
 
   { Bind Text / Label }
-  Pointer(ft_text_create) := BindFunc('ft_text_create');
-  Pointer(ft_text_set_text) := BindFunc('ft_text_set_text');
-  Pointer(ft_text_get_text) := BindFunc('ft_text_get_text');
-  Pointer(ft_text_set_selectable) := BindFunc('ft_text_set_selectable');
-  Pointer(ft_text_get_selectable) := BindFunc('ft_text_get_selectable');
-  Pointer(ft_text_get_selected_text) := BindFunc('ft_text_get_selected_text');
-  Pointer(ft_text_select_all) := BindFunc('ft_text_select_all');
-  Pointer(ft_text_clear_selection) := BindFunc('ft_text_clear_selection');
-  Pointer(ft_text_copy) := BindFunc('ft_text_copy');
-  Pointer(ft_text_set_alignment) := BindFunc('ft_text_set_alignment');
-  Pointer(ft_text_get_alignment) := BindFunc('ft_text_get_alignment');
-  Pointer(ft_text_set_color) := BindFunc('ft_text_set_color');
-  Pointer(ft_text_reset_color) := BindFunc('ft_text_reset_color');
-  Pointer(ft_text_set_word_wrap) := BindFunc('ft_text_set_word_wrap');
-  Pointer(ft_text_get_word_wrap) := BindFunc('ft_text_get_word_wrap');
-  Pointer(ft_text_set_wrap) := BindFunc('ft_text_set_wrap');
-  Pointer(ft_text_get_wrap) := BindFunc('ft_text_get_wrap');
+  Pointer(ft_label_create) := BindFunc('ft_label_create');
+  Pointer(ft_label_set_text) := BindFunc('ft_label_set_text');
+  Pointer(ft_label_get_text) := BindFunc('ft_label_get_text');
+  Pointer(ft_label_set_selectable) := BindFunc('ft_label_set_selectable');
+  Pointer(ft_label_get_selectable) := BindFunc('ft_label_get_selectable');
+  Pointer(ft_label_get_selected_text) := BindFunc('ft_label_get_selected_text');
+  Pointer(ft_label_select_all) := BindFunc('ft_label_select_all');
+  Pointer(ft_label_clear_selection) := BindFunc('ft_label_clear_selection');
+  Pointer(ft_label_copy) := BindFunc('ft_label_copy');
+  Pointer(ft_label_set_alignment) := BindFunc('ft_label_set_alignment');
+  Pointer(ft_label_get_alignment) := BindFunc('ft_label_get_alignment');
+  Pointer(ft_label_set_color) := BindFunc('ft_label_set_color');
+  Pointer(ft_label_reset_color) := BindFunc('ft_label_reset_color');
+  Pointer(ft_label_set_word_wrap) := BindFunc('ft_label_set_word_wrap');
+  Pointer(ft_label_get_word_wrap) := BindFunc('ft_label_get_word_wrap');
+  Pointer(ft_label_set_wrap) := BindFunc('ft_label_set_wrap');
+  Pointer(ft_label_get_wrap) := BindFunc('ft_label_get_wrap');
 
   { Bind Clipboard }
   Pointer(ft_clipboard_set_text) := BindFunc('ft_clipboard_set_text');
@@ -1590,35 +1604,35 @@ begin
   Pointer(ft_url_entry_get_entry) := BindFunc('ft_url_entry_get_entry');
 
   { Bind TextArea }
-  Pointer(ft_textarea_create) := BindFunc('ft_textarea_create');
-  Pointer(ft_textarea_set_text) := BindFunc('ft_textarea_set_text');
-  Pointer(ft_textarea_get_text) := BindFunc('ft_textarea_get_text');
-  Pointer(ft_textarea_set_placeholder) := BindFunc('ft_textarea_set_placeholder');
-  Pointer(ft_textarea_get_placeholder) := BindFunc('ft_textarea_get_placeholder');
-  Pointer(ft_textarea_set_readonly) := BindFunc('ft_textarea_set_readonly');
-  Pointer(ft_textarea_get_readonly) := BindFunc('ft_textarea_get_readonly');
-  Pointer(ft_textarea_on_change) := BindFunc('ft_textarea_on_change');
-  Pointer(ft_textarea_set_corner_radius) := BindFunc('ft_textarea_set_corner_radius');
-  Pointer(ft_textarea_get_corner_radius) := BindFunc('ft_textarea_get_corner_radius');
-  Pointer(ft_textarea_set_scrollbar_mode) := BindFunc('ft_textarea_set_scrollbar_mode');
-  Pointer(ft_textarea_get_scrollbar_mode) := BindFunc('ft_textarea_get_scrollbar_mode');
-  Pointer(ft_textarea_get_vscrollbar) := BindFunc('ft_textarea_get_vscrollbar');
-  Pointer(ft_textarea_get_hscrollbar) := BindFunc('ft_textarea_get_hscrollbar');
+  Pointer(ft_text_area_create) := BindFunc('ft_text_area_create');
+  Pointer(ft_text_area_set_text) := BindFunc('ft_text_area_set_text');
+  Pointer(ft_text_area_get_text) := BindFunc('ft_text_area_get_text');
+  Pointer(ft_text_area_set_placeholder) := BindFunc('ft_text_area_set_placeholder');
+  Pointer(ft_text_area_get_placeholder) := BindFunc('ft_text_area_get_placeholder');
+  Pointer(ft_text_area_set_readonly) := BindFunc('ft_text_area_set_readonly');
+  Pointer(ft_text_area_get_readonly) := BindFunc('ft_text_area_get_readonly');
+  Pointer(ft_text_area_on_change) := BindFunc('ft_text_area_on_change');
+  Pointer(ft_text_area_set_corner_radius) := BindFunc('ft_text_area_set_corner_radius');
+  Pointer(ft_text_area_get_corner_radius) := BindFunc('ft_text_area_get_corner_radius');
+  Pointer(ft_text_area_set_scrollbar_mode) := BindFunc('ft_text_area_set_scrollbar_mode');
+  Pointer(ft_text_area_get_scrollbar_mode) := BindFunc('ft_text_area_get_scrollbar_mode');
+  Pointer(ft_text_area_get_vscrollbar) := BindFunc('ft_text_area_get_vscrollbar');
+  Pointer(ft_text_area_get_hscrollbar) := BindFunc('ft_text_area_get_hscrollbar');
 
   { Bind ScrollBar }
-  Pointer(ft_scrollbar_create) := BindFunc('ft_scrollbar_create');
-  Pointer(ft_scrollbar_set_orientation) := BindFunc('ft_scrollbar_set_orientation');
-  Pointer(ft_scrollbar_get_orientation) := BindFunc('ft_scrollbar_get_orientation');
-  Pointer(ft_scrollbar_set_range) := BindFunc('ft_scrollbar_set_range');
-  Pointer(ft_scrollbar_set_value) := BindFunc('ft_scrollbar_set_value');
-  Pointer(ft_scrollbar_get_value) := BindFunc('ft_scrollbar_get_value');
-  Pointer(ft_scrollbar_get_min) := BindFunc('ft_scrollbar_get_min');
-  Pointer(ft_scrollbar_get_max) := BindFunc('ft_scrollbar_get_max');
-  Pointer(ft_scrollbar_get_page_size) := BindFunc('ft_scrollbar_get_page_size');
-  Pointer(ft_scrollbar_set_step) := BindFunc('ft_scrollbar_set_step');
-  Pointer(ft_scrollbar_get_step) := BindFunc('ft_scrollbar_get_step');
-  Pointer(ft_scrollbar_on_scroll) := BindFunc('ft_scrollbar_on_scroll');
-  Pointer(ft_scrollbar_set_corner_radius) := BindFunc('ft_scrollbar_set_corner_radius');
+  Pointer(ft_scroll_bar_create) := BindFunc('ft_scroll_bar_create');
+  Pointer(ft_scroll_bar_set_orientation) := BindFunc('ft_scroll_bar_set_orientation');
+  Pointer(ft_scroll_bar_get_orientation) := BindFunc('ft_scroll_bar_get_orientation');
+  Pointer(ft_scroll_bar_set_range) := BindFunc('ft_scroll_bar_set_range');
+  Pointer(ft_scroll_bar_set_value) := BindFunc('ft_scroll_bar_set_value');
+  Pointer(ft_scroll_bar_get_value) := BindFunc('ft_scroll_bar_get_value');
+  Pointer(ft_scroll_bar_get_min) := BindFunc('ft_scroll_bar_get_min');
+  Pointer(ft_scroll_bar_get_max) := BindFunc('ft_scroll_bar_get_max');
+  Pointer(ft_scroll_bar_get_page_size) := BindFunc('ft_scroll_bar_get_page_size');
+  Pointer(ft_scroll_bar_set_step) := BindFunc('ft_scroll_bar_set_step');
+  Pointer(ft_scroll_bar_get_step) := BindFunc('ft_scroll_bar_get_step');
+  Pointer(ft_scroll_bar_on_scroll) := BindFunc('ft_scroll_bar_on_scroll');
+  Pointer(ft_scroll_bar_set_corner_radius) := BindFunc('ft_scroll_bar_set_corner_radius');
 
   { Bind Container & Panel }
   Pointer(ft_container_create) := BindFunc('ft_container_create');
@@ -1651,7 +1665,7 @@ begin
   Pointer(ft_container_update_scrollbars) := BindFunc('ft_container_update_scrollbars');
 
   { Bind Flexbox & Layouts }
-  Pointer(ft_flexbox_create) := BindFunc('ft_flexbox_create');
+  Pointer(ft_flex_box_create) := BindFunc('ft_flex_box_create');
   Pointer(ft_hbox_create) := BindFunc('ft_hbox_create');
   Pointer(ft_vbox_create) := BindFunc('ft_vbox_create');
   Pointer(ft_spacer_create) := BindFunc('ft_spacer_create');
@@ -1663,18 +1677,18 @@ begin
   Pointer(ft_floating_bar_set_auto_anchor) := BindFunc('ft_floating_bar_set_auto_anchor');
   Pointer(ft_floating_bar_get_auto_anchor) := BindFunc('ft_floating_bar_get_auto_anchor');
   Pointer(ft_floating_bar_update_anchor) := BindFunc('ft_floating_bar_update_anchor');
-  Pointer(ft_flexbox_set_direction) := BindFunc('ft_flexbox_set_direction');
-  Pointer(ft_flexbox_get_direction) := BindFunc('ft_flexbox_get_direction');
-  Pointer(ft_flexbox_set_wrap) := BindFunc('ft_flexbox_set_wrap');
-  Pointer(ft_flexbox_get_wrap) := BindFunc('ft_flexbox_get_wrap');
-  Pointer(ft_flexbox_set_justify_content) := BindFunc('ft_flexbox_set_justify_content');
-  Pointer(ft_flexbox_get_justify_content) := BindFunc('ft_flexbox_get_justify_content');
-  Pointer(ft_flexbox_set_align_items) := BindFunc('ft_flexbox_set_align_items');
-  Pointer(ft_flexbox_get_align_items) := BindFunc('ft_flexbox_get_align_items');
-  Pointer(ft_flexbox_set_gap) := BindFunc('ft_flexbox_set_gap');
-  Pointer(ft_flexbox_get_gap) := BindFunc('ft_flexbox_get_gap');
-  Pointer(ft_flexbox_update_layout) := BindFunc('ft_flexbox_update_layout');
-  Pointer(ft_flexbox_add_splitter) := BindFunc('ft_flexbox_add_splitter');
+  Pointer(ft_flex_box_set_direction) := BindFunc('ft_flex_box_set_direction');
+  Pointer(ft_flex_box_get_direction) := BindFunc('ft_flex_box_get_direction');
+  Pointer(ft_flex_box_set_wrap) := BindFunc('ft_flex_box_set_wrap');
+  Pointer(ft_flex_box_get_wrap) := BindFunc('ft_flex_box_get_wrap');
+  Pointer(ft_flex_box_set_justify_content) := BindFunc('ft_flex_box_set_justify_content');
+  Pointer(ft_flex_box_get_justify_content) := BindFunc('ft_flex_box_get_justify_content');
+  Pointer(ft_flex_box_set_align_items) := BindFunc('ft_flex_box_set_align_items');
+  Pointer(ft_flex_box_get_align_items) := BindFunc('ft_flex_box_get_align_items');
+  Pointer(ft_flex_box_set_gap) := BindFunc('ft_flex_box_set_gap');
+  Pointer(ft_flex_box_get_gap) := BindFunc('ft_flex_box_get_gap');
+  Pointer(ft_flex_box_update_layout) := BindFunc('ft_flex_box_update_layout');
+  Pointer(ft_flex_box_add_splitter) := BindFunc('ft_flex_box_add_splitter');
   Pointer(ft_flex_splitter_create) := BindFunc('ft_flex_splitter_create');
 
   { Bind Grid & Form Grid }
@@ -1708,45 +1722,45 @@ begin
   Pointer(ft_size_group_synchronize) := BindFunc('ft_size_group_synchronize');
 
   { Bind CheckBox }
-  Pointer(ft_checkbox_create) := BindFunc('ft_checkbox_create');
-  Pointer(ft_checkbox_set_checked) := BindFunc('ft_checkbox_set_checked');
-  Pointer(ft_checkbox_get_checked) := BindFunc('ft_checkbox_get_checked');
-  Pointer(ft_checkbox_toggle) := BindFunc('ft_checkbox_toggle');
-  Pointer(ft_checkbox_set_caption) := BindFunc('ft_checkbox_set_caption');
-  Pointer(ft_checkbox_get_caption) := BindFunc('ft_checkbox_get_caption');
-  Pointer(ft_checkbox_set_corner_radius) := BindFunc('ft_checkbox_set_corner_radius');
-  Pointer(ft_checkbox_get_corner_radius) := BindFunc('ft_checkbox_get_corner_radius');
-  Pointer(ft_checkbox_on_toggle) := BindFunc('ft_checkbox_on_toggle');
+  Pointer(ft_check_box_create) := BindFunc('ft_check_box_create');
+  Pointer(ft_check_box_set_checked) := BindFunc('ft_check_box_set_checked');
+  Pointer(ft_check_box_get_checked) := BindFunc('ft_check_box_get_checked');
+  Pointer(ft_check_box_toggle) := BindFunc('ft_check_box_toggle');
+  Pointer(ft_check_box_set_text) := BindFunc('ft_check_box_set_text');
+  Pointer(ft_check_box_get_text) := BindFunc('ft_check_box_get_text');
+  Pointer(ft_check_box_set_corner_radius) := BindFunc('ft_check_box_set_corner_radius');
+  Pointer(ft_check_box_get_corner_radius) := BindFunc('ft_check_box_get_corner_radius');
+  Pointer(ft_check_box_on_change) := BindFunc('ft_check_box_on_change');
 
   { Bind RadioButton }
-  Pointer(ft_radio_create) := BindFunc('ft_radio_create');
-  Pointer(ft_radio_set_checked) := BindFunc('ft_radio_set_checked');
-  Pointer(ft_radio_get_checked) := BindFunc('ft_radio_get_checked');
-  Pointer(ft_radio_set_group) := BindFunc('ft_radio_set_group');
-  Pointer(ft_radio_get_group) := BindFunc('ft_radio_get_group');
-  Pointer(ft_radio_set_caption) := BindFunc('ft_radio_set_caption');
-  Pointer(ft_radio_get_caption) := BindFunc('ft_radio_get_caption');
-  Pointer(ft_radio_on_toggle) := BindFunc('ft_radio_on_toggle');
+  Pointer(ft_radio_button_create) := BindFunc('ft_radio_button_create');
+  Pointer(ft_radio_button_set_checked) := BindFunc('ft_radio_button_set_checked');
+  Pointer(ft_radio_button_get_checked) := BindFunc('ft_radio_button_get_checked');
+  Pointer(ft_radio_button_set_group) := BindFunc('ft_radio_button_set_group');
+  Pointer(ft_radio_button_get_group) := BindFunc('ft_radio_button_get_group');
+  Pointer(ft_radio_button_set_text) := BindFunc('ft_radio_button_set_text');
+  Pointer(ft_radio_button_get_text) := BindFunc('ft_radio_button_get_text');
+  Pointer(ft_radio_button_on_change) := BindFunc('ft_radio_button_on_change');
 
   { Bind ComboBox }
-  Pointer(ft_combobox_create) := BindFunc('ft_combobox_create');
-  Pointer(ft_combobox_add_item) := BindFunc('ft_combobox_add_item');
-  Pointer(ft_combobox_clear) := BindFunc('ft_combobox_clear');
-  Pointer(ft_combobox_get_item_count) := BindFunc('ft_combobox_get_item_count');
-  Pointer(ft_combobox_get_item) := BindFunc('ft_combobox_get_item');
-  Pointer(ft_combobox_set_selected) := BindFunc('ft_combobox_set_selected');
-  Pointer(ft_combobox_get_selected) := BindFunc('ft_combobox_get_selected');
-  Pointer(ft_combobox_get_selected_text) := BindFunc('ft_combobox_get_selected_text');
-  Pointer(ft_combobox_set_text) := BindFunc('ft_combobox_set_text');
-  Pointer(ft_combobox_get_text) := BindFunc('ft_combobox_get_text');
-  Pointer(ft_combobox_set_placeholder) := BindFunc('ft_combobox_set_placeholder');
-  Pointer(ft_combobox_get_placeholder) := BindFunc('ft_combobox_get_placeholder');
-  Pointer(ft_combobox_set_editable) := BindFunc('ft_combobox_set_editable');
-  Pointer(ft_combobox_get_editable) := BindFunc('ft_combobox_get_editable');
-  Pointer(ft_combobox_set_corner_radius) := BindFunc('ft_combobox_set_corner_radius');
-  Pointer(ft_combobox_get_corner_radius) := BindFunc('ft_combobox_get_corner_radius');
-  Pointer(ft_combobox_popup) := BindFunc('ft_combobox_popup');
-  Pointer(ft_combobox_on_change) := BindFunc('ft_combobox_on_change');
+  Pointer(ft_combo_box_create) := BindFunc('ft_combo_box_create');
+  Pointer(ft_combo_box_add_item) := BindFunc('ft_combo_box_add_item');
+  Pointer(ft_combo_box_clear) := BindFunc('ft_combo_box_clear');
+  Pointer(ft_combo_box_get_item_count) := BindFunc('ft_combo_box_get_item_count');
+  Pointer(ft_combo_box_get_item) := BindFunc('ft_combo_box_get_item');
+  Pointer(ft_combo_box_set_selected) := BindFunc('ft_combo_box_set_selected');
+  Pointer(ft_combo_box_get_selected) := BindFunc('ft_combo_box_get_selected');
+  Pointer(ft_combo_box_get_selected_text) := BindFunc('ft_combo_box_get_selected_text');
+  Pointer(ft_combo_box_set_text) := BindFunc('ft_combo_box_set_text');
+  Pointer(ft_combo_box_get_text) := BindFunc('ft_combo_box_get_text');
+  Pointer(ft_combo_box_set_placeholder) := BindFunc('ft_combo_box_set_placeholder');
+  Pointer(ft_combo_box_get_placeholder) := BindFunc('ft_combo_box_get_placeholder');
+  Pointer(ft_combo_box_set_editable) := BindFunc('ft_combo_box_set_editable');
+  Pointer(ft_combo_box_get_editable) := BindFunc('ft_combo_box_get_editable');
+  Pointer(ft_combo_box_set_corner_radius) := BindFunc('ft_combo_box_set_corner_radius');
+  Pointer(ft_combo_box_get_corner_radius) := BindFunc('ft_combo_box_get_corner_radius');
+  Pointer(ft_combo_box_popup) := BindFunc('ft_combo_box_popup');
+  Pointer(ft_combo_box_on_change) := BindFunc('ft_combo_box_on_change');
 
   { Bind SegmentedControl }
   Pointer(ft_segmented_control_create) := BindFunc('ft_segmented_control_create');
@@ -1780,22 +1794,22 @@ begin
   Pointer(ft_slider_on_change) := BindFunc('ft_slider_on_change');
 
   { Bind ProgressBar }
-  Pointer(ft_progressbar_create) := BindFunc('ft_progressbar_create');
-  Pointer(ft_progressbar_set_orientation) := BindFunc('ft_progressbar_set_orientation');
-  Pointer(ft_progressbar_get_orientation) := BindFunc('ft_progressbar_get_orientation');
-  Pointer(ft_progressbar_set_range) := BindFunc('ft_progressbar_set_range');
-  Pointer(ft_progressbar_get_min) := BindFunc('ft_progressbar_get_min');
-  Pointer(ft_progressbar_get_max) := BindFunc('ft_progressbar_get_max');
-  Pointer(ft_progressbar_set_value) := BindFunc('ft_progressbar_set_value');
-  Pointer(ft_progressbar_get_value) := BindFunc('ft_progressbar_get_value');
-  Pointer(ft_progressbar_set_indeterminate) := BindFunc('ft_progressbar_set_indeterminate');
-  Pointer(ft_progressbar_get_indeterminate) := BindFunc('ft_progressbar_get_indeterminate');
-  Pointer(ft_progressbar_set_show_text) := BindFunc('ft_progressbar_set_show_text');
-  Pointer(ft_progressbar_get_show_text) := BindFunc('ft_progressbar_get_show_text');
-  Pointer(ft_progressbar_set_text_format) := BindFunc('ft_progressbar_set_text_format');
-  Pointer(ft_progressbar_get_text_format) := BindFunc('ft_progressbar_get_text_format');
-  Pointer(ft_progressbar_set_corner_radius) := BindFunc('ft_progressbar_set_corner_radius');
-  Pointer(ft_progressbar_get_corner_radius) := BindFunc('ft_progressbar_get_corner_radius');
+  Pointer(ft_progress_bar_create) := BindFunc('ft_progress_bar_create');
+  Pointer(ft_progress_bar_set_orientation) := BindFunc('ft_progress_bar_set_orientation');
+  Pointer(ft_progress_bar_get_orientation) := BindFunc('ft_progress_bar_get_orientation');
+  Pointer(ft_progress_bar_set_range) := BindFunc('ft_progress_bar_set_range');
+  Pointer(ft_progress_bar_get_min) := BindFunc('ft_progress_bar_get_min');
+  Pointer(ft_progress_bar_get_max) := BindFunc('ft_progress_bar_get_max');
+  Pointer(ft_progress_bar_set_value) := BindFunc('ft_progress_bar_set_value');
+  Pointer(ft_progress_bar_get_value) := BindFunc('ft_progress_bar_get_value');
+  Pointer(ft_progress_bar_set_indeterminate) := BindFunc('ft_progress_bar_set_indeterminate');
+  Pointer(ft_progress_bar_get_indeterminate) := BindFunc('ft_progress_bar_get_indeterminate');
+  Pointer(ft_progress_bar_set_show_text) := BindFunc('ft_progress_bar_set_show_text');
+  Pointer(ft_progress_bar_get_show_text) := BindFunc('ft_progress_bar_get_show_text');
+  Pointer(ft_progress_bar_set_text_format) := BindFunc('ft_progress_bar_set_text_format');
+  Pointer(ft_progress_bar_get_text_format) := BindFunc('ft_progress_bar_get_text_format');
+  Pointer(ft_progress_bar_set_corner_radius) := BindFunc('ft_progress_bar_set_corner_radius');
+  Pointer(ft_progress_bar_get_corner_radius) := BindFunc('ft_progress_bar_get_corner_radius');
 
   { Bind Menus }
   Pointer(ft_main_menu_create) := BindFunc('ft_main_menu_create');
@@ -1815,8 +1829,8 @@ begin
   Pointer(ft_popup_menu_close) := BindFunc('ft_popup_menu_close');
   Pointer(ft_popup_menu_clear) := BindFunc('ft_popup_menu_clear');
   Pointer(ft_popup_menu_set_corner_radius) := BindFunc('ft_popup_menu_set_corner_radius');
-  Pointer(ft_menu_item_set_caption) := BindFunc('ft_menu_item_set_caption');
-  Pointer(ft_menu_item_get_caption) := BindFunc('ft_menu_item_get_caption');
+  Pointer(ft_menu_item_set_text) := BindFunc('ft_menu_item_set_text');
+  Pointer(ft_menu_item_get_text) := BindFunc('ft_menu_item_get_text');
   Pointer(ft_menu_item_set_shortcut) := BindFunc('ft_menu_item_set_shortcut');
   Pointer(ft_menu_item_get_shortcut) := BindFunc('ft_menu_item_get_shortcut');
   Pointer(ft_menu_item_set_enabled) := BindFunc('ft_menu_item_set_enabled');
@@ -1836,6 +1850,10 @@ begin
   Pointer(ft_window_get_context_menu) := BindFunc('ft_window_get_context_menu');
   Pointer(ft_window_set_main_menu) := BindFunc('ft_window_set_main_menu');
   Pointer(ft_window_get_main_menu) := BindFunc('ft_window_get_main_menu');
+  Pointer(ft_menu_plate_draw) := BindFunc('ft_menu_plate_draw');
+  Pointer(ft_menu_header_draw) := BindFunc('ft_menu_header_draw');
+  Pointer(ft_menu_item_draw) := BindFunc('ft_menu_item_draw');
+  Pointer(ft_menu_separator_draw) := BindFunc('ft_menu_separator_draw');
 
   { Bind System & Theme }
   Pointer(ft_system_font_get) := BindFunc('ft_system_font_get');
@@ -1910,6 +1928,16 @@ begin
   Pointer(ft_image_get_scale_mode) := BindFunc('ft_image_get_scale_mode');
   Pointer(ft_image_set_opacity) := BindFunc('ft_image_set_opacity');
   Pointer(ft_image_get_opacity) := BindFunc('ft_image_get_opacity');
+  Pointer(ft_image_play) := BindFunc('ft_image_play');
+  Pointer(ft_image_pause) := BindFunc('ft_image_pause');
+  Pointer(ft_image_stop) := BindFunc('ft_image_stop');
+  Pointer(ft_image_is_playing) := BindFunc('ft_image_is_playing');
+  Pointer(ft_image_get_frame_count) := BindFunc('ft_image_get_frame_count');
+  Pointer(ft_image_get_current_frame) := BindFunc('ft_image_get_current_frame');
+  Pointer(ft_image_set_current_frame) := BindFunc('ft_image_set_current_frame');
+  Pointer(ft_image_set_autoplay) := BindFunc('ft_image_set_autoplay');
+  Pointer(ft_image_get_autoplay) := BindFunc('ft_image_get_autoplay');
+  Pointer(ft_image_is_svg_animated) := BindFunc('ft_image_is_svg_animated');
   Pointer(ft_bitmap_create_from_svg) := BindFunc('ft_bitmap_create_from_svg');
   Pointer(ft_bitmap_create_from_svg_file) := BindFunc('ft_bitmap_create_from_svg_file');
 
@@ -1942,7 +1970,7 @@ begin
   Pointer(ft_notebook_create) := BindFunc('ft_notebook_create');
   Pointer(ft_notebook_add_tab) := BindFunc('ft_notebook_add_tab');
   Pointer(ft_notebook_remove_tab) := BindFunc('ft_notebook_remove_tab');
-  Pointer(ft_notebook_clear_tabs) := BindFunc('ft_notebook_clear_tabs');
+  Pointer(ft_notebook_clear) := BindFunc('ft_notebook_clear');
   Pointer(ft_notebook_get_page_count) := BindFunc('ft_notebook_get_page_count');
   Pointer(ft_notebook_get_page) := BindFunc('ft_notebook_get_page');
   Pointer(ft_notebook_set_active_index) := BindFunc('ft_notebook_set_active_index');
@@ -1982,36 +2010,36 @@ begin
   Pointer(ft_splitter_on_position_change) := BindFunc('ft_splitter_on_position_change');
 
   { Bind TreeView }
-  Pointer(ft_treeview_create) := BindFunc('ft_treeview_create');
-  Pointer(ft_treeview_add_node) := BindFunc('ft_treeview_add_node');
-  Pointer(ft_treeview_clear) := BindFunc('ft_treeview_clear');
-  Pointer(ft_treeview_get_root) := BindFunc('ft_treeview_get_root');
-  Pointer(ft_treeview_get_selected_node) := BindFunc('ft_treeview_get_selected_node');
-  Pointer(ft_treeview_set_selected_node) := BindFunc('ft_treeview_set_selected_node');
-  Pointer(ft_treeview_set_item_height) := BindFunc('ft_treeview_set_item_height');
-  Pointer(ft_treeview_get_item_height) := BindFunc('ft_treeview_get_item_height');
-  Pointer(ft_treeview_set_indent_width) := BindFunc('ft_treeview_set_indent_width');
-  Pointer(ft_treeview_get_indent_width) := BindFunc('ft_treeview_get_indent_width');
-  Pointer(ft_treeview_on_select) := BindFunc('ft_treeview_on_select');
-  Pointer(ft_treenode_add_child) := BindFunc('ft_treenode_add_child');
-  Pointer(ft_treenode_delete_child) := BindFunc('ft_treenode_delete_child');
-  Pointer(ft_treenode_get_child_count) := BindFunc('ft_treenode_get_child_count');
-  Pointer(ft_treenode_get_child) := BindFunc('ft_treenode_get_child');
-  Pointer(ft_treenode_get_parent) := BindFunc('ft_treenode_get_parent');
-  Pointer(ft_treenode_set_text) := BindFunc('ft_treenode_set_text');
-  Pointer(ft_treenode_get_text) := BindFunc('ft_treenode_get_text');
-  Pointer(ft_treenode_set_expanded) := BindFunc('ft_treenode_set_expanded');
-  Pointer(ft_treenode_get_expanded) := BindFunc('ft_treenode_get_expanded');
-  Pointer(ft_treenode_set_icon) := BindFunc('ft_treenode_set_icon');
-  Pointer(ft_treenode_get_icon) := BindFunc('ft_treenode_get_icon');
-  Pointer(ft_treenode_set_icon_selected) := BindFunc('ft_treenode_set_icon_selected');
-  Pointer(ft_treenode_get_icon_selected) := BindFunc('ft_treenode_get_icon_selected');
-  Pointer(ft_treenode_set_is_header) := BindFunc('ft_treenode_set_is_header');
-  Pointer(ft_treenode_get_is_header) := BindFunc('ft_treenode_get_is_header');
-  Pointer(ft_treenode_set_data) := BindFunc('ft_treenode_set_data');
-  Pointer(ft_treenode_get_data) := BindFunc('ft_treenode_get_data');
-  Pointer(ft_treenode_set_tag) := BindFunc('ft_treenode_set_tag');
-  Pointer(ft_treenode_get_tag) := BindFunc('ft_treenode_get_tag');
+  Pointer(ft_tree_view_create) := BindFunc('ft_tree_view_create');
+  Pointer(ft_tree_view_add_node) := BindFunc('ft_tree_view_add_node');
+  Pointer(ft_tree_view_clear) := BindFunc('ft_tree_view_clear');
+  Pointer(ft_tree_view_get_root) := BindFunc('ft_tree_view_get_root');
+  Pointer(ft_tree_view_get_selected_node) := BindFunc('ft_tree_view_get_selected_node');
+  Pointer(ft_tree_view_set_selected_node) := BindFunc('ft_tree_view_set_selected_node');
+  Pointer(ft_tree_view_set_item_height) := BindFunc('ft_tree_view_set_item_height');
+  Pointer(ft_tree_view_get_item_height) := BindFunc('ft_tree_view_get_item_height');
+  Pointer(ft_tree_view_set_indent_width) := BindFunc('ft_tree_view_set_indent_width');
+  Pointer(ft_tree_view_get_indent_width) := BindFunc('ft_tree_view_get_indent_width');
+  Pointer(ft_tree_view_on_select) := BindFunc('ft_tree_view_on_select');
+  Pointer(ft_tree_node_add_child) := BindFunc('ft_tree_node_add_child');
+  Pointer(ft_tree_node_delete_child) := BindFunc('ft_tree_node_delete_child');
+  Pointer(ft_tree_node_get_child_count) := BindFunc('ft_tree_node_get_child_count');
+  Pointer(ft_tree_node_get_child) := BindFunc('ft_tree_node_get_child');
+  Pointer(ft_tree_node_get_parent) := BindFunc('ft_tree_node_get_parent');
+  Pointer(ft_tree_node_set_text) := BindFunc('ft_tree_node_set_text');
+  Pointer(ft_tree_node_get_text) := BindFunc('ft_tree_node_get_text');
+  Pointer(ft_tree_node_set_expanded) := BindFunc('ft_tree_node_set_expanded');
+  Pointer(ft_tree_node_get_expanded) := BindFunc('ft_tree_node_get_expanded');
+  Pointer(ft_tree_node_set_icon) := BindFunc('ft_tree_node_set_icon');
+  Pointer(ft_tree_node_get_icon) := BindFunc('ft_tree_node_get_icon');
+  Pointer(ft_tree_node_set_icon_selected) := BindFunc('ft_tree_node_set_icon_selected');
+  Pointer(ft_tree_node_get_icon_selected) := BindFunc('ft_tree_node_get_icon_selected');
+  Pointer(ft_tree_node_set_is_header) := BindFunc('ft_tree_node_set_is_header');
+  Pointer(ft_tree_node_get_is_header) := BindFunc('ft_tree_node_get_is_header');
+  Pointer(ft_tree_node_set_data) := BindFunc('ft_tree_node_set_data');
+  Pointer(ft_tree_node_get_data) := BindFunc('ft_tree_node_get_data');
+  Pointer(ft_tree_node_set_tag) := BindFunc('ft_tree_node_set_tag');
+  Pointer(ft_tree_node_get_tag) := BindFunc('ft_tree_node_get_tag');
 
   { Bind Table }
   Pointer(ft_table_create) := BindFunc('ft_table_create');
@@ -2021,15 +2049,15 @@ begin
   Pointer(ft_table_get_column_title) := BindFunc('ft_table_get_column_title');
   Pointer(ft_table_set_column_width) := BindFunc('ft_table_set_column_width');
   Pointer(ft_table_get_column_width) := BindFunc('ft_table_get_column_width');
-  Pointer(ft_table_set_column_align) := BindFunc('ft_table_set_column_align');
-  Pointer(ft_table_get_column_align) := BindFunc('ft_table_get_column_align');
+  Pointer(ft_table_set_column_alignment) := BindFunc('ft_table_set_column_alignment');
+  Pointer(ft_table_get_column_alignment) := BindFunc('ft_table_get_column_alignment');
   Pointer(ft_table_set_column_sort_order) := BindFunc('ft_table_set_column_sort_order');
   Pointer(ft_table_get_column_sort_order) := BindFunc('ft_table_get_column_sort_order');
   Pointer(ft_table_set_column_icon) := BindFunc('ft_table_set_column_icon');
   Pointer(ft_table_get_column_icon) := BindFunc('ft_table_get_column_icon');
   Pointer(ft_table_add_row) := BindFunc('ft_table_add_row');
   Pointer(ft_table_delete_row) := BindFunc('ft_table_delete_row');
-  Pointer(ft_table_clear_rows) := BindFunc('ft_table_clear_rows');
+  Pointer(ft_table_clear) := BindFunc('ft_table_clear');
   Pointer(ft_table_clear_all) := BindFunc('ft_table_clear_all');
   Pointer(ft_table_get_row_count) := BindFunc('ft_table_get_row_count');
   Pointer(ft_table_set_cell) := BindFunc('ft_table_set_cell');
@@ -2054,11 +2082,22 @@ begin
   Pointer(ft_table_get_show_gridlines) := BindFunc('ft_table_get_show_gridlines');
   Pointer(ft_table_set_zebra_striping) := BindFunc('ft_table_set_zebra_striping');
   Pointer(ft_table_get_zebra_striping) := BindFunc('ft_table_get_zebra_striping');
-  Pointer(ft_table_on_select_row) := BindFunc('ft_table_on_select_row');
-  Pointer(ft_table_on_row_double_click) := BindFunc('ft_table_on_row_double_click');
+  Pointer(ft_table_on_select) := BindFunc('ft_table_on_select');
+  Pointer(ft_table_on_activate) := BindFunc('ft_table_on_activate');
   Pointer(ft_table_on_column_click) := BindFunc('ft_table_on_column_click');
   Pointer(ft_table_on_draw_header) := BindFunc('ft_table_on_draw_header');
   Pointer(ft_table_on_draw_cell) := BindFunc('ft_table_on_draw_cell');
+  Pointer(ft_table_set_allow_column_resize) := BindFunc('ft_table_set_allow_column_resize');
+  Pointer(ft_table_get_allow_column_resize) := BindFunc('ft_table_get_allow_column_resize');
+  Pointer(ft_table_set_column_resizable) := BindFunc('ft_table_set_column_resizable');
+  Pointer(ft_table_get_column_resizable) := BindFunc('ft_table_get_column_resizable');
+  Pointer(ft_table_set_column_min_width) := BindFunc('ft_table_set_column_min_width');
+  Pointer(ft_table_get_column_min_width) := BindFunc('ft_table_get_column_min_width');
+  Pointer(ft_table_set_column_max_width) := BindFunc('ft_table_set_column_max_width');
+  Pointer(ft_table_get_column_max_width) := BindFunc('ft_table_get_column_max_width');
+  Pointer(ft_table_auto_fit_column) := BindFunc('ft_table_auto_fit_column');
+  Pointer(ft_table_auto_fit_columns) := BindFunc('ft_table_auto_fit_columns');
+  Pointer(ft_table_on_column_resize) := BindFunc('ft_table_on_column_resize');
 
   { Bind Icon View }
   Pointer(ft_icon_view_create) := BindFunc('ft_icon_view_create');
@@ -2068,8 +2107,8 @@ begin
   Pointer(ft_icon_view_delete_item) := BindFunc('ft_icon_view_delete_item');
   Pointer(ft_icon_view_clear) := BindFunc('ft_icon_view_clear');
   Pointer(ft_icon_view_get_item_count) := BindFunc('ft_icon_view_get_item_count');
-  Pointer(ft_icon_view_get_item_caption) := BindFunc('ft_icon_view_get_item_caption');
-  Pointer(ft_icon_view_set_item_caption) := BindFunc('ft_icon_view_set_item_caption');
+  Pointer(ft_icon_view_get_item_text) := BindFunc('ft_icon_view_get_item_text');
+  Pointer(ft_icon_view_set_item_text) := BindFunc('ft_icon_view_set_item_text');
   Pointer(ft_icon_view_get_item_subtext) := BindFunc('ft_icon_view_get_item_subtext');
   Pointer(ft_icon_view_set_item_subtext) := BindFunc('ft_icon_view_set_item_subtext');
   Pointer(ft_icon_view_get_item_icon) := BindFunc('ft_icon_view_get_item_icon');
@@ -2105,8 +2144,8 @@ begin
   Pointer(ft_icon_view_get_spacing_y) := BindFunc('ft_icon_view_get_spacing_y');
   Pointer(ft_icon_view_set_spacing_y) := BindFunc('ft_icon_view_set_spacing_y');
   Pointer(ft_icon_view_scroll_into_view) := BindFunc('ft_icon_view_scroll_into_view');
-  Pointer(ft_icon_view_on_select_item) := BindFunc('ft_icon_view_on_select_item');
-  Pointer(ft_icon_view_on_item_activate) := BindFunc('ft_icon_view_on_item_activate');
+  Pointer(ft_icon_view_on_select) := BindFunc('ft_icon_view_on_select');
+  Pointer(ft_icon_view_on_activate) := BindFunc('ft_icon_view_on_activate');
   Pointer(ft_icon_view_on_context_menu) := BindFunc('ft_icon_view_on_context_menu');
 
   { Bind File Dialogs }
@@ -2142,20 +2181,20 @@ begin
   Pointer(ft_confirm_with_verification) := BindFunc('ft_confirm_with_verification');
 
   { Bind Drawing Area }
-  Pointer(ft_drawingarea_create) := BindFunc('ft_drawingarea_create');
-  Pointer(ft_drawingarea_set_cursor) := BindFunc('ft_drawingarea_set_cursor');
-  Pointer(ft_drawingarea_get_cursor) := BindFunc('ft_drawingarea_get_cursor');
-  Pointer(ft_drawingarea_set_clip_to_bounds) := BindFunc('ft_drawingarea_set_clip_to_bounds');
-  Pointer(ft_drawingarea_on_paint) := BindFunc('ft_drawingarea_on_paint');
-  Pointer(ft_drawingarea_on_mouse_down) := BindFunc('ft_drawingarea_on_mouse_down');
-  Pointer(ft_drawingarea_on_mouse_up) := BindFunc('ft_drawingarea_on_mouse_up');
-  Pointer(ft_drawingarea_on_mouse_move) := BindFunc('ft_drawingarea_on_mouse_move');
-  Pointer(ft_drawingarea_on_mouse_wheel) := BindFunc('ft_drawingarea_on_mouse_wheel');
-  Pointer(ft_drawingarea_on_mouse_enter) := BindFunc('ft_drawingarea_on_mouse_enter');
-  Pointer(ft_drawingarea_on_mouse_leave) := BindFunc('ft_drawingarea_on_mouse_leave');
-  Pointer(ft_drawingarea_on_key_down) := BindFunc('ft_drawingarea_on_key_down');
-  Pointer(ft_drawingarea_on_key_up) := BindFunc('ft_drawingarea_on_key_up');
-  Pointer(ft_drawingarea_on_resize) := BindFunc('ft_drawingarea_on_resize');
+  Pointer(ft_drawing_area_create) := BindFunc('ft_drawing_area_create');
+  Pointer(ft_drawing_area_set_cursor) := BindFunc('ft_drawing_area_set_cursor');
+  Pointer(ft_drawing_area_get_cursor) := BindFunc('ft_drawing_area_get_cursor');
+  Pointer(ft_drawing_area_set_clip_to_bounds) := BindFunc('ft_drawing_area_set_clip_to_bounds');
+  Pointer(ft_drawing_area_on_paint) := BindFunc('ft_drawing_area_on_paint');
+  Pointer(ft_drawing_area_on_mouse_down) := BindFunc('ft_drawing_area_on_mouse_down');
+  Pointer(ft_drawing_area_on_mouse_up) := BindFunc('ft_drawing_area_on_mouse_up');
+  Pointer(ft_drawing_area_on_mouse_move) := BindFunc('ft_drawing_area_on_mouse_move');
+  Pointer(ft_drawing_area_on_mouse_wheel) := BindFunc('ft_drawing_area_on_mouse_wheel');
+  Pointer(ft_drawing_area_on_mouse_enter) := BindFunc('ft_drawing_area_on_mouse_enter');
+  Pointer(ft_drawing_area_on_mouse_leave) := BindFunc('ft_drawing_area_on_mouse_leave');
+  Pointer(ft_drawing_area_on_key_down) := BindFunc('ft_drawing_area_on_key_down');
+  Pointer(ft_drawing_area_on_key_up) := BindFunc('ft_drawing_area_on_key_up');
+  Pointer(ft_drawing_area_on_resize) := BindFunc('ft_drawing_area_on_resize');
 
   { Bind Ruler }
   Pointer(ft_ruler_create) := BindFunc('ft_ruler_create');
@@ -2168,15 +2207,17 @@ begin
   Pointer(ft_ruler_on_create_guide) := BindFunc('ft_ruler_on_create_guide');
 
   { Bind Number Scrubber }
-  Pointer(ft_numberscrubber_create) := BindFunc('ft_numberscrubber_create');
-  Pointer(ft_numberscrubber_set_value) := BindFunc('ft_numberscrubber_set_value');
-  Pointer(ft_numberscrubber_get_value) := BindFunc('ft_numberscrubber_get_value');
-  Pointer(ft_numberscrubber_set_range) := BindFunc('ft_numberscrubber_set_range');
-  Pointer(ft_numberscrubber_set_step) := BindFunc('ft_numberscrubber_set_step');
-  Pointer(ft_numberscrubber_set_decimals) := BindFunc('ft_numberscrubber_set_decimals');
-  Pointer(ft_numberscrubber_set_suffix) := BindFunc('ft_numberscrubber_set_suffix');
-  Pointer(ft_numberscrubber_set_prefix) := BindFunc('ft_numberscrubber_set_prefix');
-  Pointer(ft_numberscrubber_on_change) := BindFunc('ft_numberscrubber_on_change');
+  Pointer(ft_number_scrubber_create) := BindFunc('ft_number_scrubber_create');
+  Pointer(ft_number_scrubber_set_value) := BindFunc('ft_number_scrubber_set_value');
+  Pointer(ft_number_scrubber_get_value) := BindFunc('ft_number_scrubber_get_value');
+  Pointer(ft_number_scrubber_set_range) := BindFunc('ft_number_scrubber_set_range');
+  Pointer(ft_number_scrubber_get_min) := BindFunc('ft_number_scrubber_get_min');
+  Pointer(ft_number_scrubber_get_max) := BindFunc('ft_number_scrubber_get_max');
+  Pointer(ft_number_scrubber_set_step) := BindFunc('ft_number_scrubber_set_step');
+  Pointer(ft_number_scrubber_set_decimals) := BindFunc('ft_number_scrubber_set_decimals');
+  Pointer(ft_number_scrubber_set_suffix) := BindFunc('ft_number_scrubber_set_suffix');
+  Pointer(ft_number_scrubber_set_prefix) := BindFunc('ft_number_scrubber_set_prefix');
+  Pointer(ft_number_scrubber_on_change) := BindFunc('ft_number_scrubber_on_change');
 
   { Bind 2D Camera }
   Pointer(ft_camera2d_create) := BindFunc('ft_camera2d_create');
