@@ -116,6 +116,7 @@ type
     procedure TestFTMLRemainingWidgetsDeclarative();
     procedure TestFTMLEntryCursorPositionPreservedOnEdit();
     procedure TestFTMLStrictCanonicalAndNewWidgets();
+    procedure TestFTMLMenuItemDisabledAndReactiveSync();
   end;
 
 { TLibraryLoadingTest }
@@ -1881,6 +1882,57 @@ begin
     AssertFalse('Image autoPlay is false', TFtImage(w).AutoPlay);
     w := win.FindWidget('canonTable');
     AssertTrue('Table allowColumnResize is true', TFtTable(w).AllowColumnResize);
+  finally
+    win.Free();
+  end;
+end;
+
+procedure TFTMLIntegrationTest.TestFTMLMenuItemDisabledAndReactiveSync();
+var
+  win: TFtFTMLWindow;
+  miDis, miSubDis, miToggle: TFtMenuItem;
+const
+  SRC =
+    'Window {' + LineEnding +
+    '  MainMenu {' + LineEnding +
+    '    Menu {' + LineEnding +
+    '      title: "Edit";' + LineEnding +
+    '      MenuItem { id: miCut; text: "Cut"; shortcut: "Ctrl+X"; enabled: false; }' + LineEnding +
+    '    }' + LineEnding +
+    '  }' + LineEnding +
+    '  PopupMenu {' + LineEnding +
+    '    id: ctx;' + LineEnding +
+    '    MenuItem { id: miOpen; text: "Open"; enabled: true; }' + LineEnding +
+    '    MenuItem { id: miCheck; text: "Lock"; checkable: true; checked: true; enabled: false; }' + LineEnding +
+    '    SubMenu {' + LineEnding +
+    '      title: "More";' + LineEnding +
+    '      MenuItem { id: miSubDis; text: "Restore"; enabled: false; }' + LineEnding +
+    '    }' + LineEnding +
+    '  }' + LineEnding +
+    '}' + LineEnding;
+begin
+  win := TFtFTMLWindow.Create(400, 300, 'Menu Enabled FTML');
+  try
+    AssertNotNull('Menu FTML loads', win.LoadString(SRC));
+    miDis := win.Host.FindMenuItem('miCut');
+    AssertNotNull('miCut found', miDis);
+    AssertFalse('miCut initialized disabled', miDis.Enabled);
+
+    miToggle := win.Host.FindMenuItem('miCheck');
+    AssertNotNull('miCheck found', miToggle);
+    AssertTrue('miCheck checked', miToggle.Checked);
+    AssertFalse('miCheck initialized disabled', miToggle.Enabled);
+
+    miSubDis := win.Host.FindMenuItem('miSubDis');
+    AssertNotNull('miSubDis found', miSubDis);
+    AssertFalse('miSubDis initialized disabled', miSubDis.Enabled);
+
+    win.Host.Evaluate('miCut.enabled = true; miCut.text = "Cut Item"; miCut.shortcut = "Ctrl+K"; miOpen.enabled = false; miCheck.checked = false;');
+    AssertTrue('miCut enabled after JS update', miDis.Enabled);
+    AssertEquals('miCut text updated after JS update', 'Cut Item', miDis.Text);
+    AssertEquals('miCut shortcut updated after JS update', 'Ctrl+K', miDis.Shortcut);
+    AssertFalse('miOpen disabled after JS update', win.Host.FindMenuItem('miOpen').Enabled);
+    AssertFalse('miCheck unchecked after JS update', miToggle.Checked);
   finally
     win.Free();
   end;

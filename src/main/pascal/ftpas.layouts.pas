@@ -38,6 +38,7 @@ type
   TFtContainerScrollEvent    = procedure(Sender: TObject; Value: Double) of object;
   TFtSplitterPositionEvent   = procedure(Sender: TObject; Position: Double) of object;
   TFtNotebookTabChangeEvent  = procedure(Sender: TObject; NewIndex, OldIndex: Integer) of object;
+  TFtNotebookTabCloseEvent   = procedure(Sender: TObject; TabIndex: Integer; var CanClose: Boolean) of object;
 
   { TFtContainer — Scrollable viewport / frame }
   TFtContainer = class(TFtWidget)
@@ -249,6 +250,7 @@ type
   TFtNotebook = class(TFtWidget)
   private
     FOnTabChange: TFtNotebookTabChangeEvent;
+    FOnTabClose: TFtNotebookTabCloseEvent;
 
     function  ResolveTabPage(AHandle: Pointer): TFtTabPage;
     function  GetPageCount: Integer;
@@ -264,8 +266,10 @@ type
     procedure SetScrollOffset(AValue: Double);
 
     procedure SetOnTabChange(AValue: TFtNotebookTabChangeEvent);
+    procedure SetOnTabClose(AValue: TFtNotebookTabCloseEvent);
   protected
     procedure DoTabChange(ANewIndex, AOldIndex: Integer); virtual;
+    procedure DoTabClose(ATabIndex: Integer; var CanClose: Boolean); virtual;
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer); reintroduce;
 
@@ -274,6 +278,8 @@ type
     procedure Clear();
     function  GetPage(AIndex: Integer): TFtTabPage;
     procedure EnsureTabVisible(AIndex: Integer);
+    function  TabAt(AX, AY: Integer): Integer;
+    procedure SetDropHighlight(AIndex: Integer);
 
     property PageCount: Integer read GetPageCount;
     property ActiveIndex: Integer read GetActiveIndex write SetActiveIndex;
@@ -283,6 +289,7 @@ type
     property ScrollOffset: Double read GetScrollOffset write SetScrollOffset;
 
     property OnTabChange: TFtNotebookTabChangeEvent read FOnTabChange write SetOnTabChange;
+    property OnTabClose: TFtNotebookTabCloseEvent read FOnTabClose write SetOnTabClose;
   end;
 
   { TFtSizeGroup — Size grouping to enforce uniform widget dimensions }
@@ -322,6 +329,19 @@ procedure TabChangeDispatcher(ANotebook: Pointer; ANewIndex, AOldIndex: cint32; 
 begin
   if AUserData <> nil then
     TFtNotebook(AUserData).DoTabChange(ANewIndex, AOldIndex);
+end;
+
+procedure TabCloseDispatcher(ANotebook: Pointer; ATabIndex: cint32; CanClose: pcint32; AUserData: Pointer); cdecl;
+var
+  canCloseBool: Boolean;
+begin
+  if AUserData <> nil then
+  begin
+    canCloseBool := (CanClose = nil) or (CanClose^ <> 0);
+    TFtNotebook(AUserData).DoTabClose(ATabIndex, canCloseBool);
+    if CanClose <> nil then
+      CanClose^ := Ord(canCloseBool);
+  end;
 end;
 
 { TFtContainer }
@@ -1237,6 +1257,32 @@ procedure TFtNotebook.DoTabChange(ANewIndex, AOldIndex: Integer);
 begin
   if Assigned(FOnTabChange) then
     FOnTabChange(Self, ANewIndex, AOldIndex);
+end;
+
+procedure TFtNotebook.SetOnTabClose(AValue: TFtNotebookTabCloseEvent);
+begin
+  FOnTabClose := AValue;
+  if (Handle <> nil) and Assigned(ft_notebook_on_tab_close) then
+    ft_notebook_on_tab_close(Handle, @TabCloseDispatcher, Self);
+end;
+
+procedure TFtNotebook.DoTabClose(ATabIndex: Integer; var CanClose: Boolean);
+begin
+  if Assigned(FOnTabClose) then
+    FOnTabClose(Self, ATabIndex, CanClose);
+end;
+
+function TFtNotebook.TabAt(AX, AY: Integer): Integer;
+begin
+  Result := -1;
+  if (Handle <> nil) and Assigned(ft_notebook_tab_at) then
+    Result := ft_notebook_tab_at(Handle, AX, AY);
+end;
+
+procedure TFtNotebook.SetDropHighlight(AIndex: Integer);
+begin
+  if (Handle <> nil) and Assigned(ft_notebook_set_drop_highlight) then
+    ft_notebook_set_drop_highlight(Handle, AIndex);
 end;
 
 { TFtSizeGroup }

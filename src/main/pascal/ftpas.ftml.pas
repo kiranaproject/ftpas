@@ -41,6 +41,10 @@ type
   TFtFTMLMenuItemBinding = record
     Item: TFloriaFTMLItem;
     MenuItem: TFtMenuItem;
+    LastEnabled: Boolean;
+    LastChecked: Boolean;
+    LastText: string;
+    LastShortcut: string;
   end;
 
   { Mapping item that binds an FTML item with its corresponding native TFtWidget }
@@ -108,6 +112,7 @@ type
     FAncestorWindow: TFtWindow;
 
     procedure AddMenuItemBinding(AItem: TFloriaFTMLItem; AMenuItem: TFtMenuItem);
+    function  CreateMenuItemFromFTML(APopup: TFtPopupMenu; AItem: TFloriaFTMLItem): TFtMenuItem;
     procedure DoWidgetCreated(AItem: TFloriaFTMLItem; AWidget: TFtWidget);
 
     procedure ClearBindings();
@@ -502,7 +507,33 @@ begin
   end;
   FMenuItems[FMenuItemCount].Item := AItem;
   FMenuItems[FMenuItemCount].MenuItem := AMenuItem;
+  FMenuItems[FMenuItemCount].LastEnabled := AMenuItem.Enabled;
+  FMenuItems[FMenuItemCount].LastChecked := AMenuItem.Checked;
+  FMenuItems[FMenuItemCount].LastText := AMenuItem.Text;
+  FMenuItems[FMenuItemCount].LastShortcut := AMenuItem.Shortcut;
   Inc(FMenuItemCount);
+end;
+
+function TFtFTMLHost.CreateMenuItemFromFTML(APopup: TFtPopupMenu; AItem: TFloriaFTMLItem): TFtMenuItem;
+var
+  bridge: TFtFTMLSignalBridge;
+begin
+  if (APopup = nil) or (AItem = nil) then Exit(nil);
+  if AItem.GetPropertyAsBoolean('checkable', False) then
+    Result := APopup.AddCheckItem(
+      AItem.GetPropertyAsString('text', ''),
+      AItem.GetPropertyAsBoolean('checked', False))
+  else
+    Result := APopup.AddItem(
+      AItem.GetPropertyAsString('text', ''));
+  if AItem.HasProperty('shortcut') then
+    Result.Shortcut := AItem.GetPropertyAsString('shortcut', '');
+  if AItem.HasProperty('enabled') then
+    Result.Enabled := AItem.GetPropertyAsBoolean('enabled', True);
+  bridge := TFtFTMLSignalBridge.Create(Self, AItem);
+  FBridges.Add(bridge);
+  Result.OnClick := @bridge.HandleMenuItemClick;
+  AddMenuItemBinding(AItem, Result);
 end;
 
 procedure TFtFTMLHost.DoWidgetCreated(AItem: TFloriaFTMLItem; AWidget: TFtWidget);
@@ -1399,21 +1430,7 @@ begin
         if subItem.TypeName = 'Separator' then
           TFtPopupMenu(popup).AddSeparator()
         else if (subItem.TypeName = 'MenuItem') or (subItem.TypeName = 'Action') then
-        begin
-          if subItem.GetPropertyAsBoolean('checkable', False) then
-            mi := TFtPopupMenu(popup).AddCheckItem(
-              subItem.GetPropertyAsString('text', ''),
-              subItem.GetPropertyAsBoolean('checked', False))
-          else
-            mi := TFtPopupMenu(popup).AddItem(
-              subItem.GetPropertyAsString('text', ''));
-          if subItem.HasProperty('shortcut') then
-            mi.Shortcut := subItem.GetPropertyAsString('shortcut', '');
-          bridge := TFtFTMLSignalBridge.Create(Self, subItem);
-          FBridges.Add(bridge);
-          mi.OnClick := @bridge.HandleMenuItemClick;
-          AddMenuItemBinding(subItem, mi);
-        end;
+          CreateMenuItemFromFTML(TFtPopupMenu(popup), subItem);
       end;
     end;
   end
@@ -1893,40 +1910,12 @@ begin
           if tabItem.TypeName = 'Separator' then
             popup.AddSeparator()
           else if (tabItem.TypeName = 'MenuItem') or (tabItem.TypeName = 'Action') then
-          begin
-            if tabItem.GetPropertyAsBoolean('checkable', False) then
-              mi := popup.AddCheckItem(
-                tabItem.GetPropertyAsString('text', ''),
-                tabItem.GetPropertyAsBoolean('checked', False))
-            else
-              mi := popup.AddItem(
-                tabItem.GetPropertyAsString('text', ''));
-            if tabItem.HasProperty('shortcut') then
-              mi.Shortcut := tabItem.GetPropertyAsString('shortcut', '');
-            bridge := TFtFTMLSignalBridge.Create(Self, tabItem);
-            FBridges.Add(bridge);
-            mi.OnClick := @bridge.HandleMenuItemClick;
-            AddMenuItemBinding(tabItem, mi);
-          end;
+            CreateMenuItemFromFTML(popup, tabItem);
         end;
         TFtPopupMenu(W).AddSubMenu(titleStr, popup);
       end
       else if (subItem.TypeName = 'MenuItem') or (subItem.TypeName = 'Action') then
-      begin
-        if subItem.GetPropertyAsBoolean('checkable', False) then
-          mi := TFtPopupMenu(W).AddCheckItem(
-            subItem.GetPropertyAsString('text', ''),
-            subItem.GetPropertyAsBoolean('checked', False))
-        else
-          mi := TFtPopupMenu(W).AddItem(
-            subItem.GetPropertyAsString('text', ''));
-        if subItem.HasProperty('shortcut') then
-          mi.Shortcut := subItem.GetPropertyAsString('shortcut', '');
-        bridge := TFtFTMLSignalBridge.Create(Self, subItem);
-        FBridges.Add(bridge);
-        mi.OnClick := @bridge.HandleMenuItemClick;
-        AddMenuItemBinding(subItem, mi);
-      end;
+        CreateMenuItemFromFTML(TFtPopupMenu(W), subItem);
     end;
   end
   else
@@ -2210,9 +2199,10 @@ var
   i: Integer;
   item: TFloriaFTMLItem;
   W: TFtWidget;
+  mi: TFtMenuItem;
   curText, curColor, alignStr, kindStr: string;
   curRad, curVal, cr, cg, cb, curFlexG: Double;
-  curCheck, curVis, layoutNeeded: Boolean;
+  curCheck, curEnabled, curVis, layoutNeeded: Boolean;
   newAlign: TFtAlignSelf;
   ix, iy, iw, ih, wx, wy: Integer;
   cx, cy, cw, ch: Double;
@@ -2525,6 +2515,53 @@ begin
         W.Visible := curVis;
         FBindings[i].LastVisible := curVis;
         layoutNeeded := True;
+      end;
+    end;
+
+    for i := 0 to FMenuItemCount - 1 do
+    begin
+      item := FMenuItems[i].Item;
+      mi := FMenuItems[i].MenuItem;
+      if (item = nil) or (mi = nil) then Continue;
+
+      if item.HasProperty('enabled') then
+        curEnabled := item.GetPropertyAsBoolean('enabled', True)
+      else
+        curEnabled := True;
+      if curEnabled <> FMenuItems[i].LastEnabled then
+      begin
+        mi.Enabled := curEnabled;
+        FMenuItems[i].LastEnabled := curEnabled;
+      end;
+
+      if item.GetPropertyAsBoolean('checkable', False) then
+      begin
+        curCheck := item.GetPropertyAsBoolean('checked', False);
+        if curCheck <> FMenuItems[i].LastChecked then
+        begin
+          mi.Checked := curCheck;
+          FMenuItems[i].LastChecked := curCheck;
+        end;
+      end;
+
+      if item.HasProperty('text') then
+      begin
+        curText := item.GetPropertyAsString('text', '');
+        if curText <> FMenuItems[i].LastText then
+        begin
+          mi.Text := curText;
+          FMenuItems[i].LastText := curText;
+        end;
+      end;
+
+      if item.HasProperty('shortcut') then
+      begin
+        curText := item.GetPropertyAsString('shortcut', '');
+        if curText <> FMenuItems[i].LastShortcut then
+        begin
+          mi.Shortcut := curText;
+          FMenuItems[i].LastShortcut := curText;
+        end;
       end;
     end;
 

@@ -56,6 +56,7 @@ type
   TFtUrlSecurityState    = ftpas.types.TFtUrlSecurityState;
   TFtOrientation         = ftpas.types.TFtOrientation;
   TFtScrollBarMode       = ftpas.types.TFtScrollBarMode;
+  TFtDropAction          = ftpas.types.TFtDropAction;
   TFtFlexDirection       = ftpas.types.TFtFlexDirection;
   TFtJustifyContent      = ftpas.types.TFtJustifyContent;
   TFtAlignItems          = ftpas.types.TFtAlignItems;

@@ -602,6 +602,10 @@ type
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const AInitialPath: string = ''); reintroduce;
 
+    function  SegmentAt(AX, AY: Integer): Integer;
+    function  GetSegmentPath(AIndex: Integer): string;
+    procedure SetDropHighlight(AIndex: Integer);
+
     property Path: string read GetPath write SetPath;
     property Mode: TFtPathBarMode read GetMode write SetMode;
     property ShowEditButton: Boolean read GetShowEditButton write SetShowEditButton;
@@ -2660,6 +2664,32 @@ begin
   FOnModeChange := AValue;
   if (Handle <> nil) and Assigned(ft_path_bar_on_mode_change) then
     ft_path_bar_on_mode_change(Handle, @PathBarModeDispatcher, Self);
+end;
+
+function TFtPathBar.SegmentAt(AX, AY: Integer): Integer;
+begin
+  Result := -1;
+  if (Handle <> nil) and Assigned(ft_path_bar_segment_at) then
+    Result := ft_path_bar_segment_at(Handle, AX, AY);
+end;
+
+function TFtPathBar.GetSegmentPath(AIndex: Integer): string;
+var
+  p: PChar;
+begin
+  Result := '';
+  if (Handle <> nil) and Assigned(ft_path_bar_get_segment_path) then
+  begin
+    p := ft_path_bar_get_segment_path(Handle, AIndex);
+    if p <> nil then
+      Result := StrPas(p);
+  end;
+end;
+
+procedure TFtPathBar.SetDropHighlight(AIndex: Integer);
+begin
+  if (Handle <> nil) and Assigned(ft_path_bar_set_drop_highlight) then
+    ft_path_bar_set_drop_highlight(Handle, AIndex);
 end;
 
 procedure TFtPathBar.DoNavigate(const APath: string);

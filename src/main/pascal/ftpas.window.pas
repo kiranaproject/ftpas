@@ -32,6 +32,10 @@ type
   TFtWindowGLDrawEvent    = procedure(Sender: TObject; AWidth, AHeight: Integer) of object;
   TFtWindowCloseEvent     = function(Sender: TObject): Boolean of object;
   TFtWindowPopupDismissEvent = procedure(Sender: TObject) of object;
+  TFtWindowDropEnterEvent = function(Sender: TObject; AX, AY: Integer; const AMimeTypes: string; AActions: Integer): TFtDropAction of object;
+  TFtWindowDropOverEvent  = function(Sender: TObject; AX, AY: Integer; AState: Cardinal; APreferredAction: TFtDropAction): TFtDropAction of object;
+  TFtWindowDropLeaveEvent = procedure(Sender: TObject) of object;
+  TFtWindowDropDataEvent  = function(Sender: TObject; AX, AY: Integer; AAction: TFtDropAction; AState: Cardinal; const AMimeType, AData: string): Boolean of object;
 
   { TFtWindow — High-level Window class }
   TFtWindow = class(TFtWidget)
@@ -45,6 +49,10 @@ type
     FOnGLDraw: TFtWindowGLDrawEvent;
     FOnClose: TFtWindowCloseEvent;
     FOnPopupDismiss: TFtWindowPopupDismissEvent;
+    FOnDropEnter: TFtWindowDropEnterEvent;
+    FOnDropOver: TFtWindowDropOverEvent;
+    FOnDropLeave: TFtWindowDropLeaveEvent;
+    FOnDropData: TFtWindowDropDataEvent;
     FExtendedClientArea: Boolean;
     FWindowControlsInset: TFtWindowControlsInset;
     FOnControlsInsetChanged: TFtWindowControlsInsetChangedEvent;
@@ -80,6 +88,10 @@ type
     procedure SetOnGLDraw(AValue: TFtWindowGLDrawEvent);
     procedure SetOnClose(AValue: TFtWindowCloseEvent);
     procedure SetOnPopupDismiss(AValue: TFtWindowPopupDismissEvent);
+    procedure SetOnDropEnter(AValue: TFtWindowDropEnterEvent);
+    procedure SetOnDropOver(AValue: TFtWindowDropOverEvent);
+    procedure SetOnDropLeave(AValue: TFtWindowDropLeaveEvent);
+    procedure SetOnDropData(AValue: TFtWindowDropDataEvent);
     procedure SetOnControlsInsetChanged(AValue: TFtWindowControlsInsetChangedEvent);
   protected
     procedure DoResize(ANewWidth, ANewHeight: Integer); virtual;
@@ -90,6 +102,10 @@ type
     procedure DoGLDraw(AWidth, AHeight: Integer); virtual;
     function  DoClose(): Boolean; virtual;
     procedure DoPopupDismiss(); virtual;
+    function  DoDropEnter(AX, AY: Integer; const AMimeTypes: string; AActions: Integer): TFtDropAction; virtual;
+    function  DoDropOver(AX, AY: Integer; AState: Cardinal; APreferredAction: TFtDropAction): TFtDropAction; virtual;
+    procedure DoDropLeave(); virtual;
+    function  DoDropData(AX, AY: Integer; AAction: TFtDropAction; AState: Cardinal; const AMimeType, AData: string): Boolean; virtual;
     procedure DoControlsInsetChanged(const AInset: TFtWindowControlsInset); virtual;
   public
     constructor Create(); reintroduce; overload;
@@ -119,6 +135,7 @@ type
 
     procedure BeginWindowMove(const ARootX, ARootY: Integer);
     procedure BeginWindowResize(const ARootX, ARootY: Integer; const ADirection: Integer);
+    function  BeginDragUris(const AUris: string; AAllowedActions: Integer = $07): TFtDropAction;
 
     procedure SetStrutPartial(ALeft, ARight, ATop, ABottom,
                              ALeftStartY, ALeftEndY, ARightStartY, ARightEndY,
@@ -148,6 +165,10 @@ type
     property OnGLDraw: TFtWindowGLDrawEvent read FOnGLDraw write SetOnGLDraw;
     property OnClose: TFtWindowCloseEvent read FOnClose write SetOnClose;
     property OnPopupDismiss: TFtWindowPopupDismissEvent read FOnPopupDismiss write SetOnPopupDismiss;
+    property OnDropEnter: TFtWindowDropEnterEvent read FOnDropEnter write SetOnDropEnter;
+    property OnDropOver: TFtWindowDropOverEvent read FOnDropOver write SetOnDropOver;
+    property OnDropLeave: TFtWindowDropLeaveEvent read FOnDropLeave write SetOnDropLeave;
+    property OnDropData: TFtWindowDropDataEvent read FOnDropData write SetOnDropData;
     property OnControlsInsetChanged: TFtWindowControlsInsetChangedEvent read FOnControlsInsetChanged write SetOnControlsInsetChanged;
   end;
 
@@ -220,6 +241,64 @@ begin
   end;
 end;
 
+function WindowDropEnterDispatcher(AWindow: Pointer; AX, AY: cint32; AMimeTypes: PChar; AActions: cint32; AUserData: Pointer): cint32; cdecl;
+var
+  mimes: string;
+begin
+  Result := FT_DROP_ACTION_NONE;
+  if AUserData <> nil then
+  begin
+    if AMimeTypes <> nil then mimes := StrPas(AMimeTypes) else mimes := '';
+    Result := Ord(TFtWindow(AUserData).DoDropEnter(AX, AY, mimes, AActions));
+  end;
+end;
+
+function WindowDropOverDispatcher(AWindow: Pointer; AX, AY: cint32; AState: cuint32; APreferredAction: cint32; AUserData: Pointer): cint32; cdecl;
+var
+  pref: TFtDropAction;
+begin
+  Result := FT_DROP_ACTION_NONE;
+  if AUserData <> nil then
+  begin
+    if (APreferredAction >= FT_DROP_ACTION_NONE) and (APreferredAction <= FT_DROP_ACTION_PRIVATE) then
+      pref := TFtDropAction(APreferredAction)
+    else
+      pref := ftdaNone;
+    Result := Ord(TFtWindow(AUserData).DoDropOver(AX, AY, AState, pref));
+  end;
+end;
+
+procedure WindowDropLeaveDispatcher(AWindow: Pointer; AUserData: Pointer); cdecl;
+begin
+  if AUserData <> nil then
+    TFtWindow(AUserData).DoDropLeave();
+end;
+
+function WindowDropDataDispatcher(AWindow: Pointer; AX, AY: cint32; AAction: cint32; AState: cuint32;
+                                  AMimeType, AData: PChar; ADataLen: cint32; AUserData: Pointer): cint32; cdecl;
+var
+  act: TFtDropAction;
+  mimeStr, dataStr: string;
+begin
+  Result := 0;
+  if AUserData <> nil then
+  begin
+    if (AAction >= FT_DROP_ACTION_NONE) and (AAction <= FT_DROP_ACTION_PRIVATE) then
+      act := TFtDropAction(AAction)
+    else
+      act := ftdaCopy;
+    if AMimeType <> nil then mimeStr := StrPas(AMimeType) else mimeStr := '';
+    dataStr := '';
+    if (AData <> nil) and (ADataLen > 0) then
+    begin
+      SetLength(dataStr, ADataLen);
+      Move(AData^, dataStr[1], ADataLen);
+    end;
+    if TFtWindow(AUserData).DoDropData(AX, AY, act, AState, mimeStr, dataStr) then
+      Result := 1;
+  end;
+end;
+
 { TFtWindow Implementation }
 
 constructor TFtWindow.Create();
@@ -256,6 +335,14 @@ begin
     ft_window_on_key(wHandle, @WindowKeyDispatcher, Pointer(Self));
   if (wHandle <> nil) and Assigned(ft_window_on_controls_inset_changed) then
     ft_window_on_controls_inset_changed(wHandle, @WindowControlsInsetDispatcher, Pointer(Self));
+  if (wHandle <> nil) and Assigned(ft_window_on_drop_enter) then
+    ft_window_on_drop_enter(wHandle, @WindowDropEnterDispatcher, Pointer(Self));
+  if (wHandle <> nil) and Assigned(ft_window_on_drop_over) then
+    ft_window_on_drop_over(wHandle, @WindowDropOverDispatcher, Pointer(Self));
+  if (wHandle <> nil) and Assigned(ft_window_on_drop_leave) then
+    ft_window_on_drop_leave(wHandle, @WindowDropLeaveDispatcher, Pointer(Self));
+  if (wHandle <> nil) and Assigned(ft_window_on_drop_data) then
+    ft_window_on_drop_data(wHandle, @WindowDropDataDispatcher, Pointer(Self));
 end;
 
 constructor TFtWindow.CreateEGL(AWidth, AHeight: Integer; const ATitle: string = '');
@@ -287,6 +374,14 @@ begin
     ft_window_on_key(wHandle, @WindowKeyDispatcher, Pointer(Self));
   if (wHandle <> nil) and Assigned(ft_window_on_controls_inset_changed) then
     ft_window_on_controls_inset_changed(wHandle, @WindowControlsInsetDispatcher, Pointer(Self));
+  if (wHandle <> nil) and Assigned(ft_window_on_drop_enter) then
+    ft_window_on_drop_enter(wHandle, @WindowDropEnterDispatcher, Pointer(Self));
+  if (wHandle <> nil) and Assigned(ft_window_on_drop_over) then
+    ft_window_on_drop_over(wHandle, @WindowDropOverDispatcher, Pointer(Self));
+  if (wHandle <> nil) and Assigned(ft_window_on_drop_leave) then
+    ft_window_on_drop_leave(wHandle, @WindowDropLeaveDispatcher, Pointer(Self));
+  if (wHandle <> nil) and Assigned(ft_window_on_drop_data) then
+    ft_window_on_drop_data(wHandle, @WindowDropDataDispatcher, Pointer(Self));
 end;
 
 procedure TFtWindow.Close();
@@ -705,6 +800,77 @@ procedure TFtWindow.BeginWindowResize(const ARootX, ARootY: Integer; const ADire
 begin
   if (Handle <> nil) and Assigned(ft_window_begin_resize) then
     ft_window_begin_resize(Handle, ARootX, ARootY, ADirection);
+end;
+
+function TFtWindow.BeginDragUris(const AUris: string; AAllowedActions: Integer): TFtDropAction;
+var
+  res: cint32;
+begin
+  Result := ftdaNone;
+  if (Handle <> nil) and Assigned(ft_window_begin_drag_uris) and (AUris <> '') then
+  begin
+    res := ft_window_begin_drag_uris(Handle, PChar(AUris), AAllowedActions);
+    if (res >= FT_DROP_ACTION_NONE) and (res <= FT_DROP_ACTION_PRIVATE) then
+      Result := TFtDropAction(res);
+  end;
+end;
+
+procedure TFtWindow.SetOnDropEnter(AValue: TFtWindowDropEnterEvent);
+begin
+  FOnDropEnter := AValue;
+  if (Handle <> nil) and Assigned(ft_window_on_drop_enter) then
+    ft_window_on_drop_enter(Handle, @WindowDropEnterDispatcher, Pointer(Self));
+end;
+
+procedure TFtWindow.SetOnDropOver(AValue: TFtWindowDropOverEvent);
+begin
+  FOnDropOver := AValue;
+  if (Handle <> nil) and Assigned(ft_window_on_drop_over) then
+    ft_window_on_drop_over(Handle, @WindowDropOverDispatcher, Pointer(Self));
+end;
+
+procedure TFtWindow.SetOnDropLeave(AValue: TFtWindowDropLeaveEvent);
+begin
+  FOnDropLeave := AValue;
+  if (Handle <> nil) and Assigned(ft_window_on_drop_leave) then
+    ft_window_on_drop_leave(Handle, @WindowDropLeaveDispatcher, Pointer(Self));
+end;
+
+procedure TFtWindow.SetOnDropData(AValue: TFtWindowDropDataEvent);
+begin
+  FOnDropData := AValue;
+  if (Handle <> nil) and Assigned(ft_window_on_drop_data) then
+    ft_window_on_drop_data(Handle, @WindowDropDataDispatcher, Pointer(Self));
+end;
+
+function TFtWindow.DoDropEnter(AX, AY: Integer; const AMimeTypes: string; AActions: Integer): TFtDropAction;
+begin
+  if Assigned(FOnDropEnter) then
+    Result := FOnDropEnter(Self, AX, AY, AMimeTypes, AActions)
+  else
+    Result := ftdaNone;
+end;
+
+function TFtWindow.DoDropOver(AX, AY: Integer; AState: Cardinal; APreferredAction: TFtDropAction): TFtDropAction;
+begin
+  if Assigned(FOnDropOver) then
+    Result := FOnDropOver(Self, AX, AY, AState, APreferredAction)
+  else
+    Result := ftdaNone;
+end;
+
+procedure TFtWindow.DoDropLeave();
+begin
+  if Assigned(FOnDropLeave) then
+    FOnDropLeave(Self);
+end;
+
+function TFtWindow.DoDropData(AX, AY: Integer; AAction: TFtDropAction; AState: Cardinal; const AMimeType, AData: string): Boolean;
+begin
+  if Assigned(FOnDropData) then
+    Result := FOnDropData(Self, AX, AY, AAction, AState, AMimeType, AData)
+  else
+    Result := False;
 end;
 
 end.

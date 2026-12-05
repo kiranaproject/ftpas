@@ -162,6 +162,18 @@ const
   FT_KEY_MOD_CONTROL = 4;
   FT_KEY_MOD_ALT     = 8;
 
+  { XDND Drop Actions & Allowed Masks }
+  FT_DROP_ACTION_NONE    = 0;
+  FT_DROP_ACTION_COPY    = 1;
+  FT_DROP_ACTION_MOVE    = 2;
+  FT_DROP_ACTION_LINK    = 3;
+  FT_DROP_ACTION_ASK     = 4;
+  FT_DROP_ACTION_PRIVATE = 5;
+
+  FT_DND_ALLOW_COPY = 1;
+  FT_DND_ALLOW_MOVE = 2;
+  FT_DND_ALLOW_LINK = 4;
+
   { Modal Results }
   FT_MODAL_NONE    = 0;
   FT_MODAL_OK      = 1;
@@ -277,6 +289,7 @@ type
   TFtSliderChangeCallback        = procedure(widget: TFtWidget; value: Double; user_data: Pointer); cdecl;
   TFtMenuCallback                = procedure(item: TFtMenuItem; user_data: Pointer); cdecl;
   TFtTabChangeCallback           = procedure(notebook: TFtNotebook; new_index, old_index: cint32; user_data: Pointer); cdecl;
+  TFtTabCloseCallback            = procedure(notebook: TFtNotebook; tab_index: cint32; can_close: pcint32; user_data: Pointer); cdecl;
   TFtSplitterPositionCallback    = procedure(splitter: TFtSplitter; position: Double; user_data: Pointer); cdecl;
   TFtTreeNodeSelectCallback      = procedure(treeview: TFtTreeView; node: TFtTreeNode; user_data: Pointer); cdecl;
   TFtTableSelectCallback      = procedure(table: TFtTable; row_index: cint32; user_data: Pointer); cdecl;
@@ -288,6 +301,8 @@ type
   TFtIconSelectCallback          = procedure(sender: Pointer; item_index: cint32; user_data: Pointer); cdecl;
   TFtIconActivateCallback        = procedure(sender: Pointer; item_index: cint32; user_data: Pointer); cdecl;
   TFtIconContextMenuCallback     = procedure(sender: Pointer; item_index, screen_x, screen_y: cint32; user_data: Pointer); cdecl;
+  TFtTableStartDragCallback      = procedure(table: TFtTable; row_index, x, y: cint32; user_data: Pointer); cdecl;
+  TFtIconStartDragCallback       = procedure(sender: Pointer; item_index, x, y: cint32; user_data: Pointer); cdecl;
   TFtDrawingPaintCallback        = procedure(widget: TFtWidget; canvas: TFtCanvas; user_data: Pointer); cdecl;
   TFtDrawingMouseEvent           = procedure(widget: TFtWidget; x, y, button: cint32; user_data: Pointer); cdecl;
   TFtDrawingMouseMoveEvent       = procedure(widget: TFtWidget; x, y: cint32; user_data: Pointer); cdecl;
@@ -301,6 +316,10 @@ type
   TFtWindowKeyCallback           = procedure(window: TFtWidget; key: cuint32; is_down: cint32; user_data: Pointer); cdecl;
   TFtWindowResizeCallback        = procedure(window: TFtWidget; new_width, new_height: cint32; user_data: Pointer); cdecl;
   TFtWindowCloseCallback         = function(window: TFtWidget; user_data: Pointer): cint32; cdecl;
+  TFtWindowDropEnterCallback     = function(window: TFtWidget; x, y: cint32; mime_types: PChar; actions: cint32; user_data: Pointer): cint32; cdecl;
+  TFtWindowDropOverCallback      = function(window: TFtWidget; x, y: cint32; state: cuint32; preferred_action: cint32; user_data: Pointer): cint32; cdecl;
+  TFtWindowDropLeaveCallback     = procedure(window: TFtWidget; user_data: Pointer); cdecl;
+  TFtWindowDropDataCallback      = function(window: TFtWidget; x, y: cint32; action: cint32; state: cuint32; mime_type, data: PChar; data_len: cint32; user_data: Pointer): cint32; cdecl;
   TFtWindowControlsInsetCallback = procedure(window: TFtWidget; left, right, top, bottom: cint32; user_data: Pointer); cdecl;
   TFtDestroyCallback             = procedure(widget: TFtWidget; user_data: Pointer); cdecl;
   TFtEventFilterFunc             = function(event: Pointer): cint32; cdecl;
@@ -547,6 +566,9 @@ var
   ft_path_bar_get_root_display_name: function(pathbar: TFtWidget): PChar; cdecl;
   ft_path_bar_set_corner_radius: procedure(pathbar: TFtWidget; radius: Double); cdecl;
   ft_path_bar_get_corner_radius: function(pathbar: TFtWidget): Double; cdecl;
+  ft_path_bar_segment_at: function(pathbar: TFtWidget; x, y: cint32): cint32; cdecl;
+  ft_path_bar_get_segment_path: function(pathbar: TFtWidget; index: cint32): PChar; cdecl;
+  ft_path_bar_set_drop_highlight: procedure(pathbar: TFtWidget; index: cint32); cdecl;
 
   { UrlEntry }
   ft_url_entry_create: function(parent: TFtWidget; x, y, w, h: cint32; initial_url: PChar): TFtWidget; cdecl;
@@ -962,6 +984,9 @@ var
   ft_notebook_set_scroll_offset: procedure(notebook: TFtNotebook; offset: Double); cdecl;
   ft_notebook_get_scroll_offset: function(notebook: TFtNotebook): Double; cdecl;
   ft_notebook_ensure_tab_visible: procedure(notebook: TFtNotebook; index: cint32); cdecl;
+  ft_notebook_on_tab_close: procedure(notebook: TFtNotebook; callback: TFtTabCloseCallback; user_data: Pointer); cdecl;
+  ft_notebook_tab_at: function(notebook: TFtNotebook; x, y: cint32): cint32; cdecl;
+  ft_notebook_set_drop_highlight: procedure(notebook: TFtNotebook; index: cint32); cdecl;
   ft_tab_page_set_title: procedure(page: TFtTabPage; title: PChar); cdecl;
   ft_tab_page_get_title: function(page: TFtTabPage): PChar; cdecl;
   ft_tab_page_set_closeable: procedure(page: TFtTabPage; closeable: cint32); cdecl;
@@ -998,6 +1023,8 @@ var
   ft_tree_view_set_indent_width: procedure(treeview: TFtTreeView; width: Double); cdecl;
   ft_tree_view_get_indent_width: function(treeview: TFtTreeView): Double; cdecl;
   ft_tree_view_on_select: procedure(treeview: TFtTreeView; callback: TFtTreeNodeSelectCallback; user_data: Pointer); cdecl;
+  ft_tree_view_node_at: function(treeview: TFtTreeView; x, y: cint32): TFtTreeNode; cdecl;
+  ft_tree_view_set_drop_highlight: procedure(treeview: TFtTreeView; node: TFtTreeNode); cdecl;
   ft_tree_node_add_child: function(node: TFtTreeNode; text: PChar): TFtTreeNode; cdecl;
   ft_tree_node_delete_child: procedure(node: TFtTreeNode; index: cint32); cdecl;
   ft_tree_node_get_child_count: function(node: TFtTreeNode): cint32; cdecl;
@@ -1062,6 +1089,9 @@ var
   ft_table_on_select: procedure(table: TFtTable; callback: TFtTableSelectCallback; user_data: Pointer); cdecl;
   ft_table_on_activate: procedure(table: TFtTable; callback: TFtTableActivateCallback; user_data: Pointer); cdecl;
   ft_table_on_column_click: procedure(table: TFtTable; callback: TFtTableColumnClickCallback; user_data: Pointer); cdecl;
+  ft_table_row_at: function(table: TFtTable; x, y: cint32): cint32; cdecl;
+  ft_table_set_drop_highlight: procedure(table: TFtTable; row_index: cint32); cdecl;
+  ft_table_on_start_drag: procedure(table: TFtTable; callback: TFtTableStartDragCallback; user_data: Pointer); cdecl;
   ft_table_on_draw_header: procedure(table: TFtTable; callback: TFtTableDrawHeaderCallback; user_data: Pointer); cdecl;
   ft_table_on_draw_cell: procedure(table: TFtTable; callback: TFtTableDrawCellCallback; user_data: Pointer); cdecl;
   ft_table_set_allow_column_resize: procedure(table: TFtTable; allow: cint32); cdecl;
@@ -1124,6 +1154,9 @@ var
   ft_icon_view_on_select: procedure(icon_view: TFtIconView; callback: TFtIconSelectCallback; user_data: Pointer); cdecl;
   ft_icon_view_on_activate: procedure(icon_view: TFtIconView; callback: TFtIconActivateCallback; user_data: Pointer); cdecl;
   ft_icon_view_on_context_menu: procedure(icon_view: TFtIconView; callback: TFtIconContextMenuCallback; user_data: Pointer); cdecl;
+  ft_icon_view_item_at: function(icon_view: TFtIconView; x, y: cint32): cint32; cdecl;
+  ft_icon_view_set_drop_highlight: procedure(icon_view: TFtIconView; index: cint32); cdecl;
+  ft_icon_view_on_start_drag: procedure(icon_view: TFtIconView; callback: TFtIconStartDragCallback; user_data: Pointer); cdecl;
 
   { File Dialogs }
   ft_file_dialog_create: function(dialog_type: cint32): TFtFileDialog; cdecl;
@@ -1230,6 +1263,11 @@ var
   ft_get_keyboard_modifiers: function(): cuint32; cdecl;
   ft_window_on_resize: procedure(window: TFtWidget; callback: TFtWindowResizeCallback; user_data: Pointer); cdecl;
   ft_window_on_close: procedure(window: TFtWidget; callback: TFtWindowCloseCallback; user_data: Pointer); cdecl;
+  ft_window_on_drop_enter: procedure(window: TFtWidget; callback: TFtWindowDropEnterCallback; user_data: Pointer); cdecl;
+  ft_window_on_drop_over: procedure(window: TFtWidget; callback: TFtWindowDropOverCallback; user_data: Pointer); cdecl;
+  ft_window_on_drop_leave: procedure(window: TFtWidget; callback: TFtWindowDropLeaveCallback; user_data: Pointer); cdecl;
+  ft_window_on_drop_data: procedure(window: TFtWidget; callback: TFtWindowDropDataCallback; user_data: Pointer); cdecl;
+  ft_window_begin_drag_uris: function(window: TFtWidget; uris: PChar; allowed_actions: cint32): cint32; cdecl;
   ft_batch_create: function(): TFtRenderBatch; cdecl;
   ft_batch_destroy: procedure(batch: TFtRenderBatch); cdecl;
   ft_batch_clear: procedure(batch: TFtRenderBatch); cdecl;
@@ -1576,6 +1614,9 @@ begin
   Pointer(ft_path_bar_get_root_display_name) := BindFunc('ft_path_bar_get_root_display_name');
   Pointer(ft_path_bar_set_corner_radius) := BindFunc('ft_path_bar_set_corner_radius');
   Pointer(ft_path_bar_get_corner_radius) := BindFunc('ft_path_bar_get_corner_radius');
+  Pointer(ft_path_bar_segment_at) := BindFunc('ft_path_bar_segment_at');
+  Pointer(ft_path_bar_get_segment_path) := BindFunc('ft_path_bar_get_segment_path');
+  Pointer(ft_path_bar_set_drop_highlight) := BindFunc('ft_path_bar_set_drop_highlight');
 
   { Bind UrlEntry }
   Pointer(ft_url_entry_create) := BindFunc('ft_url_entry_create');
@@ -1985,6 +2026,9 @@ begin
   Pointer(ft_notebook_set_scroll_offset) := BindFunc('ft_notebook_set_scroll_offset');
   Pointer(ft_notebook_get_scroll_offset) := BindFunc('ft_notebook_get_scroll_offset');
   Pointer(ft_notebook_ensure_tab_visible) := BindFunc('ft_notebook_ensure_tab_visible');
+  Pointer(ft_notebook_on_tab_close) := BindFunc('ft_notebook_on_tab_close');
+  Pointer(ft_notebook_tab_at) := BindFunc('ft_notebook_tab_at');
+  Pointer(ft_notebook_set_drop_highlight) := BindFunc('ft_notebook_set_drop_highlight');
   Pointer(ft_tab_page_set_title) := BindFunc('ft_tab_page_set_title');
   Pointer(ft_tab_page_get_title) := BindFunc('ft_tab_page_get_title');
   Pointer(ft_tab_page_set_closeable) := BindFunc('ft_tab_page_set_closeable');
@@ -2021,6 +2065,8 @@ begin
   Pointer(ft_tree_view_set_indent_width) := BindFunc('ft_tree_view_set_indent_width');
   Pointer(ft_tree_view_get_indent_width) := BindFunc('ft_tree_view_get_indent_width');
   Pointer(ft_tree_view_on_select) := BindFunc('ft_tree_view_on_select');
+  Pointer(ft_tree_view_node_at) := BindFunc('ft_tree_view_node_at');
+  Pointer(ft_tree_view_set_drop_highlight) := BindFunc('ft_tree_view_set_drop_highlight');
   Pointer(ft_tree_node_add_child) := BindFunc('ft_tree_node_add_child');
   Pointer(ft_tree_node_delete_child) := BindFunc('ft_tree_node_delete_child');
   Pointer(ft_tree_node_get_child_count) := BindFunc('ft_tree_node_get_child_count');
@@ -2085,6 +2131,9 @@ begin
   Pointer(ft_table_on_select) := BindFunc('ft_table_on_select');
   Pointer(ft_table_on_activate) := BindFunc('ft_table_on_activate');
   Pointer(ft_table_on_column_click) := BindFunc('ft_table_on_column_click');
+  Pointer(ft_table_row_at) := BindFunc('ft_table_row_at');
+  Pointer(ft_table_set_drop_highlight) := BindFunc('ft_table_set_drop_highlight');
+  Pointer(ft_table_on_start_drag) := BindFunc('ft_table_on_start_drag');
   Pointer(ft_table_on_draw_header) := BindFunc('ft_table_on_draw_header');
   Pointer(ft_table_on_draw_cell) := BindFunc('ft_table_on_draw_cell');
   Pointer(ft_table_set_allow_column_resize) := BindFunc('ft_table_set_allow_column_resize');
@@ -2147,6 +2196,9 @@ begin
   Pointer(ft_icon_view_on_select) := BindFunc('ft_icon_view_on_select');
   Pointer(ft_icon_view_on_activate) := BindFunc('ft_icon_view_on_activate');
   Pointer(ft_icon_view_on_context_menu) := BindFunc('ft_icon_view_on_context_menu');
+  Pointer(ft_icon_view_item_at) := BindFunc('ft_icon_view_item_at');
+  Pointer(ft_icon_view_set_drop_highlight) := BindFunc('ft_icon_view_set_drop_highlight');
+  Pointer(ft_icon_view_on_start_drag) := BindFunc('ft_icon_view_on_start_drag');
 
   { Bind File Dialogs }
   Pointer(ft_file_dialog_create) := BindFunc('ft_file_dialog_create');
@@ -2253,6 +2305,11 @@ begin
   Pointer(ft_get_keyboard_modifiers) := BindFunc('ft_get_keyboard_modifiers');
   Pointer(ft_window_on_resize) := BindFunc('ft_window_on_resize');
   Pointer(ft_window_on_close) := BindFunc('ft_window_on_close');
+  Pointer(ft_window_on_drop_enter) := BindFunc('ft_window_on_drop_enter');
+  Pointer(ft_window_on_drop_over) := BindFunc('ft_window_on_drop_over');
+  Pointer(ft_window_on_drop_leave) := BindFunc('ft_window_on_drop_leave');
+  Pointer(ft_window_on_drop_data) := BindFunc('ft_window_on_drop_data');
+  Pointer(ft_window_begin_drag_uris) := BindFunc('ft_window_begin_drag_uris');
   Pointer(ft_batch_create) := BindFunc('ft_batch_create');
   Pointer(ft_batch_destroy) := BindFunc('ft_batch_destroy');
   Pointer(ft_batch_clear) := BindFunc('ft_batch_clear');

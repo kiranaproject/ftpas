@@ -124,6 +124,15 @@ type
     ftsbmAutoBoth        = FT_SCROLLBAR_MODE_AUTO_BOTH
   );
 
+  TFtDropAction = (
+    ftdaNone    = FT_DROP_ACTION_NONE,
+    ftdaCopy    = FT_DROP_ACTION_COPY,
+    ftdaMove    = FT_DROP_ACTION_MOVE,
+    ftdaLink    = FT_DROP_ACTION_LINK,
+    ftdaAsk     = FT_DROP_ACTION_ASK,
+    ftdaPrivate = FT_DROP_ACTION_PRIVATE
+  );
+
   TFtFlexDirection = (
     ftfdRow    = FT_FLEX_ROW,
     ftfdColumn = FT_FLEX_COLUMN

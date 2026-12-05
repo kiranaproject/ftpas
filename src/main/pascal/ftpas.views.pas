@@ -36,6 +36,8 @@ type
   TFtIconSelectEvent = procedure(Sender: TObject; ItemIndex: Integer) of object;
   TFtIconActivateEvent = procedure(Sender: TObject; ItemIndex: Integer) of object;
   TFtIconContextMenuEvent = procedure(Sender: TObject; ItemIndex: Integer; ScreenX, ScreenY: Integer) of object;
+  TFtTableStartDragEvent = procedure(Sender: TObject; RowIndex, AX, AY: Integer) of object;
+  TFtIconStartDragEvent = procedure(Sender: TObject; ItemIndex, AX, AY: Integer) of object;
 
   { TFtTreeNode — Node inside TFtTreeView }
   TFtTreeNode = class
@@ -108,6 +110,8 @@ type
     function  AddRoot(const AText: string): TFtTreeNode;
     function  AddNode(const AText: string; AParentNode: TFtTreeNode = nil): TFtTreeNode;
     procedure Clear();
+    function  NodeAt(AX, AY: Integer): TFtTreeNode;
+    procedure SetDropHighlight(ANode: TFtTreeNode);
 
     property Root: TFtTreeNode read GetRoot;
     property SelectedNode: TFtTreeNode read GetSelectedNode write SetSelectedNode;
@@ -124,6 +128,7 @@ type
     FOnActivate: TFtTableActivateEvent;
     FOnColumnClick: TFtTableColumnClickEvent;
     FOnColumnResize: TFtTableColumnResizeEvent;
+    FOnStartDrag: TFtTableStartDragEvent;
 
     function  GetColumnCount: Integer;
     function  GetColumnTitle(AColIdx: Integer): string;
@@ -156,11 +161,13 @@ type
     procedure SetOnActivate(AValue: TFtTableActivateEvent);
     procedure SetOnColumnClick(AValue: TFtTableColumnClickEvent);
     procedure SetOnColumnResize(AValue: TFtTableColumnResizeEvent);
+    procedure SetOnStartDrag(AValue: TFtTableStartDragEvent);
   protected
     procedure DoSelect(ARowIndex: Integer); virtual;
     procedure DoActivate(ARowIndex: Integer); virtual;
     procedure DoColumnClick(AColIndex: Integer); virtual;
     procedure DoColumnResize(AColIndex: Integer; ANewWidth: Double); virtual;
+    procedure DoStartDrag(ARowIndex, AX, AY: Integer); virtual;
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer); reintroduce;
 
@@ -197,6 +204,8 @@ type
     procedure SelectAll();
     procedure ClearSelection();
     function  GetSelectedRows(var AOutIndices: array of Integer): Integer;
+    function  RowAt(AX, AY: Integer): Integer;
+    procedure SetDropHighlight(ARowIdx: Integer);
 
     { Properties }
     property ColumnCount: Integer read GetColumnCount;
@@ -222,6 +231,7 @@ type
     property OnActivate: TFtTableActivateEvent read FOnActivate write SetOnActivate;
     property OnColumnClick: TFtTableColumnClickEvent read FOnColumnClick write SetOnColumnClick;
     property OnColumnResize: TFtTableColumnResizeEvent read FOnColumnResize write SetOnColumnResize;
+    property OnStartDrag: TFtTableStartDragEvent read FOnStartDrag write SetOnStartDrag;
   end;
 
   { TFtIconView — Flow Grid / Icon View widget }
@@ -230,6 +240,7 @@ type
     FOnSelect: TFtIconSelectEvent;
     FOnActivate: TFtIconActivateEvent;
     FOnContextMenu: TFtIconContextMenuEvent;
+    FOnStartDrag: TFtIconStartDragEvent;
 
     function  GetItemCount: Integer;
     function  GetItemText(AIndex: Integer): string;
@@ -267,10 +278,12 @@ type
     procedure SetOnSelect(AValue: TFtIconSelectEvent);
     procedure SetOnActivate(AValue: TFtIconActivateEvent);
     procedure SetOnContextMenu(AValue: TFtIconContextMenuEvent);
+    procedure SetOnStartDrag(AValue: TFtIconStartDragEvent);
   protected
     procedure DoSelect(AIndex: Integer); virtual;
     procedure DoActivate(AIndex: Integer); virtual;
     procedure DoContextMenu(AIndex, AScreenX, AScreenY: Integer); virtual;
+    procedure DoStartDrag(AIndex, AX, AY: Integer); virtual;
   public
     constructor Create(AParent: TFtWidget; AX, AY, AW, AH: Integer); reintroduce;
 
@@ -289,6 +302,8 @@ type
     procedure ClearSelection();
     function  GetSelectedIndices(var AOutIndices: array of Integer): Integer;
     procedure ScrollIntoView(AIndex: Integer);
+    function  ItemAt(AX, AY: Integer): Integer;
+    procedure SetDropHighlight(AIndex: Integer);
 
     property ItemCount: Integer read GetItemCount;
     property Texts[AIndex: Integer]: string read GetItemText write SetItemText;
@@ -312,6 +327,7 @@ type
     property OnSelect: TFtIconSelectEvent read FOnSelect write SetOnSelect;
     property OnActivate: TFtIconActivateEvent read FOnActivate write SetOnActivate;
     property OnContextMenu: TFtIconContextMenuEvent read FOnContextMenu write SetOnContextMenu;
+    property OnStartDrag: TFtIconStartDragEvent read FOnStartDrag write SetOnStartDrag;
   end;
 
 implementation
@@ -364,6 +380,18 @@ procedure IconViewContextMenuDispatcher(ASender: Pointer; AItemIndex, AScreenX, 
 begin
   if AUserData <> nil then
     TFtIconView(AUserData).DoContextMenu(AItemIndex, AScreenX, AScreenY);
+end;
+
+procedure TableStartDragDispatcher(ATable: Pointer; ARowIndex, AX, AY: cint32; AUserData: Pointer); cdecl;
+begin
+  if AUserData <> nil then
+    TFtTable(AUserData).DoStartDrag(ARowIndex, AX, AY);
+end;
+
+procedure IconViewStartDragDispatcher(ASender: Pointer; AItemIndex, AX, AY: cint32; AUserData: Pointer); cdecl;
+begin
+  if AUserData <> nil then
+    TFtIconView(AUserData).DoStartDrag(AItemIndex, AX, AY);
 end;
 
 { TFtTreeNode }
@@ -764,6 +792,30 @@ begin
     ft_tree_view_on_select(Handle, @TreeNodeSelectDispatcher, Self);
 end;
 
+function TFtTreeView.NodeAt(AX, AY: Integer): TFtTreeNode;
+var
+  nh: Pointer;
+begin
+  Result := nil;
+  if (Handle <> nil) and Assigned(ft_tree_view_node_at) then
+  begin
+    nh := ft_tree_view_node_at(Handle, AX, AY);
+    if nh <> nil then
+      Result := ResolveNode(nh);
+  end;
+end;
+
+procedure TFtTreeView.SetDropHighlight(ANode: TFtTreeNode);
+var
+  nh: Pointer;
+begin
+  if (Handle <> nil) and Assigned(ft_tree_view_set_drop_highlight) then
+  begin
+    if ANode <> nil then nh := ANode.Handle else nh := nil;
+    ft_tree_view_set_drop_highlight(Handle, nh);
+  end;
+end;
+
 procedure TFtTreeView.DoSelect(ANode: TFtTreeNode);
 begin
   if Assigned(FOnSelect) then
@@ -1127,6 +1179,32 @@ procedure TFtTable.DoColumnClick(AColIndex: Integer);
 begin
   if Assigned(FOnColumnClick) then
     FOnColumnClick(Self, AColIndex);
+end;
+
+function TFtTable.RowAt(AX, AY: Integer): Integer;
+begin
+  Result := -1;
+  if (Handle <> nil) and Assigned(ft_table_row_at) then
+    Result := ft_table_row_at(Handle, AX, AY);
+end;
+
+procedure TFtTable.SetDropHighlight(ARowIdx: Integer);
+begin
+  if (Handle <> nil) and Assigned(ft_table_set_drop_highlight) then
+    ft_table_set_drop_highlight(Handle, ARowIdx);
+end;
+
+procedure TFtTable.SetOnStartDrag(AValue: TFtTableStartDragEvent);
+begin
+  FOnStartDrag := AValue;
+  if (Handle <> nil) and Assigned(ft_table_on_start_drag) then
+    ft_table_on_start_drag(Handle, @TableStartDragDispatcher, Self);
+end;
+
+procedure TFtTable.DoStartDrag(ARowIndex, AX, AY: Integer);
+begin
+  if Assigned(FOnStartDrag) then
+    FOnStartDrag(Self, ARowIndex, AX, AY);
 end;
 
 function TFtTable.GetAllowColumnResize: Boolean;
@@ -1600,6 +1678,32 @@ procedure TFtIconView.DoContextMenu(AIndex, AScreenX, AScreenY: Integer);
 begin
   if Assigned(FOnContextMenu) then
     FOnContextMenu(Self, AIndex, AScreenX, AScreenY);
+end;
+
+function TFtIconView.ItemAt(AX, AY: Integer): Integer;
+begin
+  Result := -1;
+  if (Handle <> nil) and Assigned(ft_icon_view_item_at) then
+    Result := ft_icon_view_item_at(Handle, AX, AY);
+end;
+
+procedure TFtIconView.SetDropHighlight(AIndex: Integer);
+begin
+  if (Handle <> nil) and Assigned(ft_icon_view_set_drop_highlight) then
+    ft_icon_view_set_drop_highlight(Handle, AIndex);
+end;
+
+procedure TFtIconView.SetOnStartDrag(AValue: TFtIconStartDragEvent);
+begin
+  FOnStartDrag := AValue;
+  if (Handle <> nil) and Assigned(ft_icon_view_on_start_drag) then
+    ft_icon_view_on_start_drag(Handle, @IconViewStartDragDispatcher, Self);
+end;
+
+procedure TFtIconView.DoStartDrag(AIndex, AX, AY: Integer);
+begin
+  if Assigned(FOnStartDrag) then
+    FOnStartDrag(Self, AIndex, AX, AY);
 end;
 
 end.
