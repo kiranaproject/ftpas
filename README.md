@@ -1,35 +1,53 @@
-# ftpas — Floria Toolkit Object Pascal (FPC) OOP Binding
+# ftpas — Floria Toolkit Object Pascal Bindings
 
-**ftpas** provides an idiomatic, strongly-typed, Object-Oriented (OOP) Free Pascal binding and wrapper around **Floria Toolkit** (`libft.so`), targeting premier native Linux **X11/XCB** desktop experiences.
+`ftpas` provides Object Pascal (`{$mode objfpc}{$H+}`) bindings, OOP widget wrappers, and a declarative FTML UI host on top of the Floria Toolkit C ABI (`libft.so`), `florialib`, and `floriajs`.
 
 ---
 
-## Architecture & Unit Hierarchy
+## Documentation
 
-`ftpas` is organized into a modular unit hierarchy. You can import individual units or simply `uses ftpas;` for single-unit convenience:
+Structured documentation lives in [docs/](docs/README.md):
 
-| Unit | Purpose | Key Classes & Types |
+- [Getting started](docs/getting-started.md) — dependencies, `libft.so` resolution, PasBuild integration, `ftml_embed`, and examples.
+- [Architecture](docs/architecture.md) — layered binding model, widget handle registry, ownership rules, callback dispatch, and event-loop behavior.
+- [Widgets and layouts](docs/widgets-and-layouts.md) — windows (including Extended Client Area and EGL), controls, layout containers, data views, menus, dialogs, creative canvas tools, GPU batching, and X11 XDND drag-and-drop.
+- [FTML and resource embedding](docs/ftml-and-embedder.md) — `TFtFTMLHost`, `TFtFTMLWindow`, `TFtFTMLForm`, supported FTML elements and properties, signal bridging, Pascal/JavaScript interop, and `ftml_embed`.
+- [API reference](docs/api-reference.md) — unit-by-unit summary of types, classes, properties, and methods across all 18 Pascal units.
+
+---
+
+## Unit Hierarchy
+
+`ftpas` is organized into 18 units under `src/main/pascal/`. Applications can import individual units or `uses ftpas;` to re-export the core types and helpers.
+
+| Unit | Purpose | Primary Types |
 | :--- | :--- | :--- |
-| **[`ftpas.api`](src/main/pascal/ftpas.api.pas)** | C ABI function pointers, dynamic library loader (`dynlibs`) | `FtLoadLib`, `FtUnloadLib`, `FtIsLibLoaded` |
-| **[`ftpas.types`](src/main/pascal/ftpas.types.pas)** | Typed enums, geometry records, colors | `TFtRect`, `TFtColor`, `TFtButtonState`, `TFtAnchorMode` |
-| **[`ftpas.app`](src/main/pascal/ftpas.app.pas)** | Application lifecycle, display, theme, clipboard | `TFtApp`, `FtApp` |
-| **[`ftpas.canvas`](src/main/pascal/ftpas.canvas.pas)** | 2D vector graphics & raster images | `TFtCanvas`, `TFtBitmap` |
-| **[`ftpas.widget`](src/main/pascal/ftpas.widget.pas)** | Base widget class & global registry | `TFtWidget`, `TFtWidgetRegistry` |
-| **[`ftpas.window`](src/main/pascal/ftpas.window.pas)** | Top-level windows, EGL hardware mode | `TFtWindow` |
-| **[`ftpas.controls`](src/main/pascal/ftpas.controls.pas)** | Standard desktop interactive controls | `TFtButton`, `TFtSwitch`, `TFtCheckBox`, `TFtEntry`, `TFtSlider` |
-| **[`ftpas.layouts`](src/main/pascal/ftpas.layouts.pas)** | Flexbox, grid, floating bars, notebooks | `TFtHBox`, `TFtVBox`, `TFtFloatingBar`, `TFtGrid`, `TFtNotebook`, `TFtSizeGroup` |
-| **[`ftpas.views`](src/main/pascal/ftpas.views.pas)** | DataGrid table & hierarchical TreeView | `TFtTable`, `TFtTreeView`, `TFtTreeNode` |
-| **[`ftpas.creative`](src/main/pascal/ftpas.creative.pas)** | Creative suite & canvas manipulation | `TFtDrawingArea`, `TFtRuler`, `TFtNumberScrubber`, `TFtCamera2D` |
-| **[`ftpas.dialogs`](src/main/pascal/ftpas.dialogs.pas)** | Native dialogs (File & Message alerts) | `TFtFileDialog`, `TFtMessageDialog` |
-| **[`ftpas.menus`](src/main/pascal/ftpas.menus.pas)** | Main menu bar & context popup menus | `TFtMainMenu`, `TFtPopupMenu`, `TFtMenuItem` |
-| **[`ftpas.gpu`](src/main/pascal/ftpas.gpu.pas)** | GPU render batches & path tessellation | `TFtRenderBatch`, `TFtGPUTessellator`, `TFtTessMesh`, `TFtGPURenderer` |
-| **[`ftpas`](src/main/pascal/ftpas.pas)** | Umbrella unit re-exporting all core symbols | Single-unit inclusion (`uses ftpas;`) |
+| [ftpas.api](src/main/pascal/ftpas.api.pas) | Dynamic `libft.so` loader (`dynlibs`) and C ABI function pointers | `FtLoadLib`, `FtUnloadLib`, `FtIsLibLoaded` |
+| [ftpas.types](src/main/pascal/ftpas.types.pas) | Typed enumerations, geometry/color records, record constructors | `TFtRect`, `TFtColor`, `TFtWindowControlsInset`, `TFtDropAction` |
+| [ftpas.app](src/main/pascal/ftpas.app.pas) | Singleton lifecycle, display metrics, themes, CSS loading, clipboard, icons | `TFtApp`, `FtApp` |
+| [ftpas.font](src/main/pascal/ftpas.font.pas) | Cached Floria font wrapper and glyph metrics | `TFtFontRef` |
+| [ftpas.canvas](src/main/pascal/ftpas.canvas.pas) | 2D vector canvas, clip/alpha stacks, pixel buffers, SVG rasterizer | `TFtCanvas`, `TFtBitmap` |
+| [ftpas.widget](src/main/pascal/ftpas.widget.pas) | Base widget wrapper, handle registry, flexbox/grid traits | `TFtWidget` |
+| [ftpas.window](src/main/pascal/ftpas.window.pas) | Top-level X11/EGL windows, input/drag events, struts, ECA insets | `TFtWindow` |
+| [ftpas.controls](src/main/pascal/ftpas.controls.pas) | Interactive controls and text widgets | `TFtButton`, `TFtSwitch`, `TFtCheckBox`, `TFtEntry`, `TFtTextArea`, `TFtComboBox`, `TFtSegmentedControl`, `TFtSlider`, `TFtProgressBar`, `TFtImage`, `TFtPathBar`, `TFtUrlEntry` |
+| [ftpas.layouts](src/main/pascal/ftpas.layouts.pas) | Containers, flexbox, 2D grids, splitters, floating bars, notebooks | `TFtContainer`, `TFtPanel`, `TFtFlexBox`, `TFtHBox`, `TFtVBox`, `TFtSpacer`, `TFtFloatingBar`, `TFtGrid`, `TFtFormGrid`, `TFtSplitter`, `TFtNotebook`, `TFtTabPage`, `TFtSizeGroup` |
+| [ftpas.views](src/main/pascal/ftpas.views.pas) | Data views with selection, sorting, hit-testing, and drop highlights | `TFtTreeView`, `TFtTreeNode`, `TFtTable`, `TFtIconView` |
+| [ftpas.creative](src/main/pascal/ftpas.creative.pas) | Interactive drawing surface, rulers, scrubbers, and 2D viewport camera | `TFtDrawingArea`, `TFtRuler`, `TFtNumberScrubber`, `TFtCamera2D` |
+| [ftpas.dialogs](src/main/pascal/ftpas.dialogs.pas) | Native file chooser and message/confirmation dialogs | `TFtFileDialog`, `TFtMessageDialog` |
+| [ftpas.menus](src/main/pascal/ftpas.menus.pas) | Window menu bars, popup context menus, and menu items | `TFtMainMenu`, `TFtPopupMenu`, `TFtMenuItem` |
+| [ftpas.gpu](src/main/pascal/ftpas.gpu.pas) | GPU 2D vertex batching, polyline/bezier tessellation, hardware renderer | `TFtRenderBatch`, `TFtTessMesh`, `TFtGPUTessellator`, `TFtGPURenderer` |
+| [ftpas.ftml](src/main/pascal/ftpas.ftml.pas) | Declarative FTML host, reactive bindings, `TFtFTMLWindow`, `TFtFTMLForm` | `TFtFTMLHost`, `TFtFTMLWindow`, `TFtFTMLForm`, `ReadComponentRes` |
+| [ftpas.ftml.res](src/main/pascal/ftpas.ftml.res.pas) | In-memory embedded FTML resource registry | `TFtFTMLResource`, `RegisterFTMLResource`, `EmbeddedFTMLSource` |
+| [ftpas.ftml.embed](src/main/pascal/ftpas.ftml.embed.pas) | Programmatic `.ftml` to `.res` / `.pas` resource compiler | `TFtFTMLEmbedder`, `CompileFTMLToRes`, `CompileFTMLToUnit` |
+| [ftpas](src/main/pascal/ftpas.pas) | Umbrella unit re-exporting public types, classes, and helpers | `uses ftpas;` |
+
+Companion CLI tool: [tools/ftml_embed.pas](tools/ftml_embed.pas) builds the `ftml_embed` compiler binary for packaging `.ftml` UI definitions into FPC `.res` resources or generated Pascal units.
 
 ---
 
-## Quickstart
+## Quickstart: OOP Pascal
 
-`ftpas` follows standard Object Pascal / Lazarus LCL principles: windows subclass `TFtWindow` (like `TForm` in LCL), and child widgets are declared as fields of the window with `Self` passed as their parent.
+Procedural/OOP applications subclass `TFtWindow` and pass `Self` (or a container) as the parent to child widgets. Event callbacks use `Sender: TObject` to match standard Object Pascal dispatch conventions.
 
 ```pascal
 program hello_world;
@@ -37,39 +55,39 @@ program hello_world;
 {$mode objfpc}{$H+}
 
 uses
-  Classes, SysUtils, ftpas, ftpas.types;
+  SysUtils, ftpas;
 
 type
-  { THelloWindow — Main application window (like TForm in LCL) }
   THelloWindow = class(TFtWindow)
   private
     FLabel: TFtLabel;
     FButton: TFtButton;
-    procedure HandleButtonClick(Sender: TFtButton);
+    FCount: Integer;
+    procedure HandleButtonClick(Sender: TObject);
   public
     constructor Create(); reintroduce;
   end;
 
 constructor THelloWindow.Create();
 begin
-  inherited Create(480, 320, 'Floria Toolkit — Hello World');
-  
-  { Child widgets declare Self (Window) as their parent container }
-  FLabel := TFtLabel.Create(Self, 40, 60, 400, 36, 'Welcome to ftpas!');
-  FLabel.Alignment := ftaCenter;
+  inherited Create(480, 320, 'Hello ftpas');
+  FCount := 0;
 
-  FButton := TFtButton.Create(Self, 160, 140, 160, 42, 'Click Me!');
+  FLabel := TFtLabel.Create(Self, 40, 60, 400, 36, 'Ready');
+  FLabel.Alignment := fttaCenter;
+
+  FButton := TFtButton.Create(Self, 160, 140, 160, 40, 'Increment');
   FButton.OnClick := @HandleButtonClick;
 end;
 
-procedure THelloWindow.HandleButtonClick(Sender: TFtButton);
+procedure THelloWindow.HandleButtonClick(Sender: TObject);
 begin
-  TFtMessageDialog.ShowInfo('Greeting', 'Success!', 'Hello from Floria Toolkit (ftpas)!');
+  Inc(FCount);
+  FLabel.Text := Format('Count: %d', [FCount]);
 end;
 
 var
   MainWindow: THelloWindow;
-
 begin
   MainWindow := THelloWindow.Create();
   try
@@ -83,35 +101,81 @@ end.
 
 ---
 
-## Building & Testing
+## Quickstart: Declarative FTML
 
-`ftpas` is built with **[PasBuild](https://github.com/graemeg/pasbuild)** using `project.xml`.
+Declarative UIs define component hierarchies, JavaScript bindings, and inline signals in `.ftml` files, compiled with `ftml_embed` into a `.res` resource and hosted by a `TFtFTMLForm` subclass. See [ftml_declarative_demo.pas](examples/ftml_declarative_demo.pas) and [docs/ftml-and-embedder.md](docs/ftml-and-embedder.md) for the complete flow.
 
-### 1. Compile Library
+```ftml
+// @form MainWindow
+Window {
+  id: root;
+  width: 480; height: 320;
+  title: "Declarative ftpas";
+  property int clicks: 0;
+
+  VBox {
+    anchors.fill: parent;
+    anchors.margins: 24;
+    gap: 12;
+
+    Label {
+      id: statusLabel;
+      text: "Clicks: " + root.clicks;
+    }
+
+    Button {
+      id: actionBtn;
+      height: 36;
+      text: "Increment";
+      onClicked: {
+        root.clicks = root.clicks + 1;
+      }
+    }
+  }
+}
+```
+
+Compile the resource and link it in Pascal:
+
 ```bash
-pasbuild compile
-# or
+ftml_embed --res mainwindow.res mainwindow.ftml
+```
+
+```pascal
+{$R mainwindow.res}
+
+type
+  TMainWindow = class(TFtFTMLForm)
+  end;
+```
+
+Calling `TMainWindow.Create(480, 320, 'Declarative ftpas')` resolves `MainWindow` (from disk override if present, otherwise from the linked `RT_RCDATA` resource), instantiates the native widget tree, and wires property/signal updates.
+
+---
+
+## Building, Installing, and Testing
+
+`ftpas` uses [PasBuild](https://github.com/graemeg/pasbuild) (`project.xml`) and depends on `florialib` and `floriajs` in the local PasBuild repository, plus `libft.so` from `floria-toolkit` at runtime.
+
+```bash
+# Compile ftpas and tools/ftml-embed
 ./build.sh compile
-```
 
-### 2. Run Test Suite
-```bash
-pasbuild test
-# or
+# Install ftpas units into ~/.pasbuild/repository and ftml_embed into ~/.local/bin
+./build.sh install
+
+# Run the fpcunit test suite (requires libft.so discoverable by FtLoadLib)
 ./build.sh test
-```
 
-### 3. Build & Run Examples
-```bash
+# Copy libft.so from ../floria-toolkit/target/ into ./target/
+./copy-libft.sh
+
+# Build example binaries under ./examples/
 ./build.sh examples
-# Run any example:
-./examples/hello_world
-./examples/form_controls
-./examples/floating_navbar
 ```
 
 ---
 
 ## License
 
-MPL-2.0. Copyright (c) 2026 Dio Affriza.
+MPL-2.0. Copyright (c) 2026 Dio Affriza. See [LICENSE](LICENSE).
