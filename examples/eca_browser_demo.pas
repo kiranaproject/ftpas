@@ -115,7 +115,7 @@ const
     '      }' + LineEnding +
     '    }' + LineEnding +
     LineEnding +
-    '    UrlEntry {' + LineEnding +
+    '    UrlBar {' + LineEnding +
     '      id: omniBox;' + LineEnding +
     '      anchors.left: parent.left;' + LineEnding +
     '      anchors.leftMargin: 148;' + LineEnding +

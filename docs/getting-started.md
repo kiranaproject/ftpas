@@ -95,9 +95,9 @@ Six standalone programs reside in `examples/`:
 | Example | Demonstrates |
 | :--- | :--- |
 | [hello_world.pas](../examples/hello_world.pas) | Window subclassing, `TFtLabel`, `TFtButton`, `TFtMessageDialog` |
-| [form_controls.pas](../examples/form_controls.pas) | Standard input controls (`TFtEntry`, `TFtSwitch`, `TFtCheckBox`, `TFtComboBox`, `TFtSlider`, `TFtProgressBar`, `TFtRadioButton`) |
-| [floating_navbar.pas](../examples/floating_navbar.pas) | `TFtFloatingBar`, `TFtUrlEntry`, anchor positioning |
-| [creative_canvas.pas](../examples/creative_canvas.pas) | `TFtDrawingArea`, `TFtCamera2D`, `TFtRuler`, `TFtNumberScrubber`, `TFtCanvas` |
+| [form_controls.pas](../examples/form_controls.pas) | Standard input controls (`TFtTextInput`, `TFtSwitch`, `TFtCheckBox`, `TFtComboBox`, `TFtSlider`, `TFtProgressBar`, `TFtRadioButton`) |
+| [floating_navbar.pas](../examples/floating_navbar.pas) | `TFtFloatingBar`, `TFtUrlBar`, anchor positioning |
+| [creative_canvas.pas](../examples/creative_canvas.pas) | `TFtDrawingArea`, `TFtCamera2D`, `TFtRuler`, `TFtScrubber`, `TFtCanvas` |
 | [ftml_declarative_demo.pas](../examples/ftml_declarative_demo.pas) | Declarative FTML string loading, reactive expressions, host JS functions |
 | [eca_browser_demo.pas](../examples/eca_browser_demo.pas) | Extended Client Area window (`extendedClientArea: true`), `controlsInset*` reactive margins, window move/resize JS bridge |
 
@@ -121,7 +121,7 @@ The test suite in `src/test/pascal/TestRunner.pas` uses `fpcunit` across 9 test 
 - `TWidgetAndControlsTest` — windows, Extended Client Area, buttons, labels, entries, switches, hierarchy, visibility, animated images.
 - `TLayoutsTest` — `TFtHBox`, `TFtVBox`, `TFtFloatingBar`, `TFtSizeGroup`, `TFtNotebook` constraints/scrolling.
 - `TViewsTest` — `TFtTable` columns/rows/resize/auto-fit, `TFtTreeView` node caching, `TFtIconView`.
-- `TCreativeToolsTest` — `TFtCamera2D`, `TFtRuler`, `TFtNumberScrubber`.
+- `TCreativeToolsTest` — `TFtCamera2D`, `TFtRuler`, `TFtScrubber`.
 - `TGPUTest` — `TFtTessMesh` and `TFtRenderBatch`.
 - `TFTMLIntegrationTest` — `TFtFTMLHost`, anchors, flexbox/grid/containers, `ReadComponentRes`, `TFtFTMLEmbedder`, visibility, notebooks, ECA, canonical properties, cursor preservation on reactive edits, and menu item `enabled` sync.
 

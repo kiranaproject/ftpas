@@ -112,7 +112,7 @@ type
     FAncestorWindow: TFtWindow;
 
     procedure AddMenuItemBinding(AItem: TFloriaFTMLItem; AMenuItem: TFtMenuItem);
-    function  CreateMenuItemFromFTML(APopup: TFtPopupMenu; AItem: TFloriaFTMLItem): TFtMenuItem;
+    function  CreateMenuItemFromFTML(APopup: TFtContextMenu; AItem: TFloriaFTMLItem): TFtMenuItem;
     procedure DoWidgetCreated(AItem: TFloriaFTMLItem; AWidget: TFtWidget);
 
     procedure ClearBindings();
@@ -514,7 +514,7 @@ begin
   Inc(FMenuItemCount);
 end;
 
-function TFtFTMLHost.CreateMenuItemFromFTML(APopup: TFtPopupMenu; AItem: TFloriaFTMLItem): TFtMenuItem;
+function TFtFTMLHost.CreateMenuItemFromFTML(APopup: TFtContextMenu; AItem: TFloriaFTMLItem): TFtMenuItem;
 var
   bridge: TFtFTMLSignalBridge;
 begin
@@ -641,9 +641,9 @@ begin
     if (AWidget is TFtToggleButton) or TFtButton(AWidget).IsToggle then
       TFtButton(AWidget).OnToggle := @bridge.HandleButtonToggle;
   end
-  else if AWidget is TFtEntry then
+  else if AWidget is TFtTextInput then
   begin
-    TFtEntry(AWidget).OnChange := @bridge.HandleEntryChange;
+    TFtTextInput(AWidget).OnChange := @bridge.HandleEntryChange;
   end
   else if AWidget is TFtSwitch then
   begin
@@ -657,11 +657,11 @@ begin
   begin
     TFtSlider(AWidget).OnChange := @bridge.HandleSliderChange;
   end
-  else if AWidget is TFtUrlEntry then
+  else if AWidget is TFtUrlBar then
   begin
-    TFtUrlEntry(AWidget).OnSubmit := @bridge.HandleUrlSubmit;
-    TFtUrlEntry(AWidget).OnSecurityClick := @bridge.HandleUrlSecurityClick;
-    TFtUrlEntry(AWidget).OnBookmarkClick := @bridge.HandleUrlBookmarkClick;
+    TFtUrlBar(AWidget).OnSubmit := @bridge.HandleUrlSubmit;
+    TFtUrlBar(AWidget).OnSecurityClick := @bridge.HandleUrlSecurityClick;
+    TFtUrlBar(AWidget).OnBookmarkClick := @bridge.HandleUrlBookmarkClick;
   end
   else if AWidget is TFtTextArea then
   begin
@@ -688,9 +688,9 @@ begin
   begin
     TFtWindowButton(AWidget).OnClick := @bridge.HandleWindowButtonClick;
   end
-  else if AWidget is TFtNumberScrubber then
+  else if AWidget is TFtScrubber then
   begin
-    TFtNumberScrubber(AWidget).OnChange := @bridge.HandleScrubberChange;
+    TFtScrubber(AWidget).OnChange := @bridge.HandleScrubberChange;
   end
   else if AWidget is TFtRuler then
   begin
@@ -806,7 +806,7 @@ var
   page: TFtTabPage;
   pageWidget, w1, w2: TFtWidget;
   mi: TFtMenuItem;
-  popup: TFtPopupMenu;
+  popup: TFtContextMenu;
   win: TFtWindow;
   bridge: TFtFTMLSignalBridge;
   fnt, hintStr, clsStr, titleStr: string;
@@ -837,7 +837,7 @@ begin
   W := nil;
   childrenHandled := False;
 
-  if (AItem = FRootItem) and ((AItem.TypeName = 'Rectangle') or (AItem.TypeName = 'Container') or (AItem.TypeName = 'Item') or (AItem.TypeName = 'Window')) then
+  if (AItem = FRootItem) and ((AItem.TypeName = 'Rectangle') or (AItem.TypeName = 'Container') or (AItem.TypeName = 'Window')) then
   begin
     W := Self;
     rad := AItem.GetPropertyAsNumber('cornerRadius', 0.0);
@@ -872,7 +872,7 @@ begin
       end;
     end;
   end
-  else if (AItem = FRootItem) and ((AItem.TypeName = 'Panel') or (AItem.TypeName = 'Card')) then
+  else if (AItem = FRootItem) and (AItem.TypeName = 'Panel') then
   begin
     W := Self;
     Self.DrawFrame := True;
@@ -910,7 +910,7 @@ begin
       end;
     end;
   end
-  else if (AItem.TypeName = 'Container') or (AItem.TypeName = 'Item') then
+  else if AItem.TypeName = 'Container' then
   begin
     if (iw <= 0) and (AParentWidget <> nil) and (AParentWidget.Width > ix) then
       iw := AParentWidget.Width - ix;
@@ -955,7 +955,7 @@ begin
     if AItem.HasProperty('drawFrame') then
       TFtContainer(W).DrawFrame := AItem.GetPropertyAsBoolean('drawFrame', False);
   end
-  else if (AItem.TypeName = 'Panel') or (AItem.TypeName = 'Card') then
+  else if AItem.TypeName = 'Panel' then
   begin
     if (iw <= 0) and (AParentWidget <> nil) and (AParentWidget.Width > ix) then
       iw := AParentWidget.Width - ix;
@@ -1097,7 +1097,7 @@ begin
         TFtLabel(W).SetColor(cr, cg, cb);
     end;
   end
-  else if (AItem.TypeName = 'TextInput') or (AItem.TypeName = 'Entry') then
+  else if AItem.TypeName = 'TextInput' then
   begin
     if iw <= 0 then
     begin
@@ -1110,13 +1110,13 @@ begin
       ih := 36;
 
     txt := AItem.GetPropertyAsString('text', '');
-    W := TFtEntry.Create(AParentWidget, ix, iy, iw, ih, txt);
+    W := TFtTextInput.Create(AParentWidget, ix, iy, iw, ih, txt);
     ph := AItem.GetPropertyAsString('placeholder', '');
     if ph <> '' then
-      TFtEntry(W).Placeholder := ph;
+      TFtTextInput(W).Placeholder := ph;
     AttachSignals(AItem, W);
   end
-  else if (AItem.TypeName = 'UrlEntry') or (AItem.TypeName = 'OmniBox') then
+  else if AItem.TypeName = 'UrlBar' then
   begin
     if iw <= 0 then
     begin
@@ -1129,17 +1129,17 @@ begin
       ih := 36;
 
     txt := AItem.GetPropertyAsString('url', AItem.GetPropertyAsString('text', ''));
-    W := TFtUrlEntry.Create(AParentWidget, ix, iy, iw, ih, txt);
+    W := TFtUrlBar.Create(AParentWidget, ix, iy, iw, ih, txt);
     rad := AItem.GetPropertyAsNumber('cornerRadius', 0.0);
     if rad > 0.0 then
-      TFtUrlEntry(W).CornerRadius := rad;
-    TFtUrlEntry(W).ShowSecurityChip := AItem.GetPropertyAsBoolean('showSecurityChip', True);
-    TFtUrlEntry(W).ShowBookmarkButton := AItem.GetPropertyAsBoolean('showBookmarkButton', True);
-    TFtUrlEntry(W).ShowSecurityBadgeText := AItem.GetPropertyAsBoolean('showSecurityBadgeText', False);
+      TFtUrlBar(W).CornerRadius := rad;
+    TFtUrlBar(W).ShowSecurityChip := AItem.GetPropertyAsBoolean('showSecurityChip', True);
+    TFtUrlBar(W).ShowBookmarkButton := AItem.GetPropertyAsBoolean('showBookmarkButton', True);
+    TFtUrlBar(W).ShowSecurityBadgeText := AItem.GetPropertyAsBoolean('showSecurityBadgeText', False);
     curVal := AItem.GetPropertyAsNumber('securityState', -1.0);
     if curVal >= 0.0 then
-      TFtUrlEntry(W).SecurityState := TFtUrlSecurityState(Round(curVal));
-    TFtUrlEntry(W).Bookmarked := AItem.GetPropertyAsBoolean('bookmarked', False);
+      TFtUrlBar(W).SecurityState := TFtUrlSecurityState(Round(curVal));
+    TFtUrlBar(W).Bookmarked := AItem.GetPropertyAsBoolean('bookmarked', False);
     AttachSignals(AItem, W);
   end
   else if AItem.TypeName = 'Switch' then
@@ -1180,7 +1180,7 @@ begin
     frac := AItem.GetPropertyAsNumber('value', 0.0);
     TFtProgressBar(W).Value := frac;
   end
-  else if AItem.TypeName = 'Column' then
+  else if (AItem.TypeName = 'VBox') or (AItem.TypeName = 'Column') then
   begin
     if (iw <= 0) and (AParentWidget <> nil) and (AParentWidget.Width > ix) then
       iw := AParentWidget.Width - ix;
@@ -1191,7 +1191,7 @@ begin
     if sp > 0.0 then
       TFtVBox(W).Gap := sp;
   end
-  else if AItem.TypeName = 'Row' then
+  else if (AItem.TypeName = 'HBox') or (AItem.TypeName = 'Row') then
   begin
     if (iw <= 0) and (AParentWidget <> nil) and (AParentWidget.Width > ix) then
       iw := AParentWidget.Width - ix;
@@ -1301,7 +1301,7 @@ begin
     if (colGap > 0.0) or (rowGap > 0.0) then
       TFtGrid(W).SetGaps(colGap, rowGap);
   end
-  else if (AItem.TypeName = 'DrawingArea') or (AItem.TypeName = 'Canvas') then
+  else if AItem.TypeName = 'DrawingArea' then
   begin
     if iw <= 0 then iw := 200;
     if ih <= 0 then ih := 120;
@@ -1320,7 +1320,7 @@ begin
       TFtTextArea(W).ReadOnly := True;
     AttachSignals(AItem, W);
   end
-  else if (AItem.TypeName = 'Radio') or (AItem.TypeName = 'RadioButton') then
+  else if AItem.TypeName = 'RadioButton' then
   begin
     if iw <= 0 then iw := 160;
     if ih <= 0 then ih := 28;
@@ -1374,7 +1374,7 @@ begin
     TFtContainer(W).ScrollBarMode := ftsbmNone;
     W.Style := 'background-color: ' + AItem.GetPropertyAsString('color', '#45475a') + ';';
   end
-  else if (AItem.TypeName = 'Notebook') or (AItem.TypeName = 'Tabs') then
+  else if AItem.TypeName = 'Notebook' then
   begin
     if (iw <= 0) and (AParentWidget <> nil) and (AParentWidget.Width > ix) then
       iw := AParentWidget.Width - ix;
@@ -1391,8 +1391,7 @@ begin
     for i := 0 to AItem.ChildCount() - 1 do
     begin
       tabItem := AItem.GetChild(i);
-      if (tabItem.TypeName = 'Tab') or (tabItem.TypeName = 'TabPage') or
-         (tabItem.TypeName = 'TabItem') then
+      if tabItem.TypeName = 'TabPage' then
       begin
         titleStr := tabItem.GetPropertyAsString('title', '');
         if titleStr = '' then
@@ -1428,13 +1427,13 @@ begin
       begin
         subItem := tabItem.GetChild(j);
         if subItem.TypeName = 'Separator' then
-          TFtPopupMenu(popup).AddSeparator()
-        else if (subItem.TypeName = 'MenuItem') or (subItem.TypeName = 'Action') then
-          CreateMenuItemFromFTML(TFtPopupMenu(popup), subItem);
+          TFtContextMenu(popup).AddSeparator()
+        else if subItem.TypeName = 'MenuItem' then
+          CreateMenuItemFromFTML(TFtContextMenu(popup), subItem);
       end;
     end;
   end
-  else if (AItem.TypeName = 'ComboBox') or (AItem.TypeName = 'DropDown') or (AItem.TypeName = 'Selector') then
+  else if AItem.TypeName = 'ComboBox' then
   begin
     if iw <= 0 then iw := 160;
     if ih <= 0 then ih := 32;
@@ -1496,7 +1495,7 @@ begin
 
     AttachSignals(AItem, W);
   end
-  else if (AItem.TypeName = 'SegmentedControl') or (AItem.TypeName = 'SegmentedButton') or (AItem.TypeName = 'ViewSwitcher') then
+  else if AItem.TypeName = 'SegmentedControl' then
   begin
     if iw <= 0 then iw := 200;
     if ih <= 0 then ih := 34;
@@ -1540,7 +1539,7 @@ begin
 
     AttachSignals(AItem, W);
   end
-  else if (AItem.TypeName = 'PathBar') or (AItem.TypeName = 'BreadcrumbBar') then
+  else if AItem.TypeName = 'PathBar' then
   begin
     if iw <= 0 then
     begin
@@ -1593,25 +1592,25 @@ begin
       TFtWindowButton(W).TransitionDuration := Round(AItem.GetPropertyAsNumber('transitionDuration', 150.0));
     AttachSignals(AItem, W);
   end
-  else if (AItem.TypeName = 'NumberScrubber') or (AItem.TypeName = 'Scrubber') then
+  else if AItem.TypeName = 'Scrubber' then
   begin
     if iw <= 0 then iw := 140;
     if ih <= 0 then ih := 28;
     txt := AItem.GetPropertyAsString('label', AItem.GetPropertyAsString('text', ''));
-    W := TFtNumberScrubber.Create(AParentWidget, ix, iy, iw, ih, txt);
+    W := TFtScrubber.Create(AParentWidget, ix, iy, iw, ih, txt);
     minVal := AItem.GetPropertyAsNumber('min', 0.0);
     maxVal := AItem.GetPropertyAsNumber('max', 100.0);
-    TFtNumberScrubber(W).SetRange(minVal, maxVal);
+    TFtScrubber(W).SetRange(minVal, maxVal);
     if AItem.HasProperty('decimals') then
-      TFtNumberScrubber(W).Decimals := Round(AItem.GetPropertyAsNumber('decimals', 0.0));
+      TFtScrubber(W).Decimals := Round(AItem.GetPropertyAsNumber('decimals', 0.0));
     if AItem.HasProperty('step') then
-      TFtNumberScrubber(W).Step := AItem.GetPropertyAsNumber('step', 1.0);
+      TFtScrubber(W).Step := AItem.GetPropertyAsNumber('step', 1.0);
     curVal := AItem.GetPropertyAsNumber('value', minVal);
-    TFtNumberScrubber(W).Value := curVal;
+    TFtScrubber(W).Value := curVal;
     if AItem.HasProperty('prefix') then
-      TFtNumberScrubber(W).Prefix := AItem.GetPropertyAsString('prefix', '');
+      TFtScrubber(W).Prefix := AItem.GetPropertyAsString('prefix', '');
     if AItem.HasProperty('suffix') then
-      TFtNumberScrubber(W).Suffix := AItem.GetPropertyAsString('suffix', '');
+      TFtScrubber(W).Suffix := AItem.GetPropertyAsString('suffix', '');
     AttachSignals(AItem, W);
   end
   else if AItem.TypeName = 'Ruler' then
@@ -1688,7 +1687,7 @@ begin
     for i := 0 to AItem.ChildCount() - 1 do
     begin
       subItem := AItem.GetChild(i);
-      if (subItem.TypeName = 'FormRow') or (subItem.TypeName = 'Row') then
+      if subItem.TypeName = 'FormRow' then
       begin
         titleStr := subItem.GetPropertyAsString('label', subItem.GetPropertyAsString('text', ''));
         if subItem.ChildCount() >= 2 then
@@ -1747,7 +1746,7 @@ begin
     PopulateTreeNodes(AItem, nil, TFtTreeView(W));
     AttachSignals(AItem, W);
   end
-  else if (AItem.TypeName = 'Table') or (AItem.TypeName = 'TableView') then
+  else if AItem.TypeName = 'Table' then
   begin
     if (iw <= 0) and (AParentWidget <> nil) and (AParentWidget.Width > ix) then
       iw := AParentWidget.Width - ix;
@@ -1775,7 +1774,7 @@ begin
     for i := 0 to AItem.ChildCount() - 1 do
     begin
       subItem := AItem.GetChild(i);
-      if (subItem.TypeName = 'TableColumn') or (subItem.TypeName = 'Column') then
+      if subItem.TypeName = 'TableColumn' then
       begin
         titleStr := subItem.GetPropertyAsString('title', subItem.GetPropertyAsString('text', 'Column'));
         padVal := subItem.GetPropertyAsNumber('width', 100.0);
@@ -1793,7 +1792,7 @@ begin
             TFtTable(W).ColumnSortOrders[rowIdx] := ftsoDescending;
         end;
       end
-      else if (subItem.TypeName = 'TableRow') or (subItem.TypeName = 'Row') then
+      else if subItem.TypeName = 'TableRow' then
       begin
         rowIdx := TFtTable(W).AddRow();
         for j := 0 to subItem.ChildCount() - 1 do
@@ -1823,7 +1822,7 @@ begin
 
     AttachSignals(AItem, W);
   end
-  else if (AItem.TypeName = 'IconView') or (AItem.TypeName = 'FlowGrid') then
+  else if AItem.TypeName = 'IconView' then
   begin
     if (iw <= 0) and (AParentWidget <> nil) and (AParentWidget.Width > ix) then
       iw := AParentWidget.Width - ix;
@@ -1871,7 +1870,7 @@ begin
     for i := 0 to AItem.ChildCount() - 1 do
     begin
       subItem := AItem.GetChild(i);
-      if (subItem.TypeName = 'IconItem') or (subItem.TypeName = 'Item') then
+      if subItem.TypeName = 'IconItem' then
       begin
         titleStr := subItem.GetPropertyAsString('text', '');
         rowIdx := TFtIconView(W).AddItem(titleStr);
@@ -1886,12 +1885,12 @@ begin
 
     AttachSignals(AItem, W);
   end
-  else if (AItem.TypeName = 'PopupMenu') or (AItem.TypeName = 'ContextMenu') then
+  else if AItem.TypeName = 'ContextMenu' then
   begin
-    W := TFtPopupMenu.Create(AParentWidget);
+    W := TFtContextMenu.Create(AParentWidget);
     rad := AItem.GetPropertyAsNumber('cornerRadius', 0.0);
     if rad > 0.0 then
-      TFtPopupMenu(W).CornerRadius := rad;
+      TFtContextMenu(W).CornerRadius := rad;
     if (AParentWidget <> nil) and (AParentWidget <> Self) and (AParentWidget.ContextMenuHandle = nil) then
       AParentWidget.ContextMenuHandle := W.Handle;
     childrenHandled := True;
@@ -1899,23 +1898,23 @@ begin
     begin
       subItem := AItem.GetChild(i);
       if subItem.TypeName = 'Separator' then
-        TFtPopupMenu(W).AddSeparator()
-      else if (subItem.TypeName = 'Menu') or (subItem.TypeName = 'SubMenu') then
+        TFtContextMenu(W).AddSeparator()
+      else if subItem.TypeName = 'SubMenu' then
       begin
         titleStr := subItem.GetPropertyAsString('title', subItem.GetPropertyAsString('text', 'SubMenu'));
-        popup := TFtPopupMenu.Create(W);
+        popup := TFtContextMenu.Create(W);
         for j := 0 to subItem.ChildCount() - 1 do
         begin
           tabItem := subItem.GetChild(j);
           if tabItem.TypeName = 'Separator' then
             popup.AddSeparator()
-          else if (tabItem.TypeName = 'MenuItem') or (tabItem.TypeName = 'Action') then
+          else if tabItem.TypeName = 'MenuItem' then
             CreateMenuItemFromFTML(popup, tabItem);
         end;
-        TFtPopupMenu(W).AddSubMenu(titleStr, popup);
+        TFtContextMenu(W).AddSubMenu(titleStr, popup);
       end
-      else if (subItem.TypeName = 'MenuItem') or (subItem.TypeName = 'Action') then
-        CreateMenuItemFromFTML(TFtPopupMenu(W), subItem);
+      else if subItem.TypeName = 'MenuItem' then
+        CreateMenuItemFromFTML(TFtContextMenu(W), subItem);
     end;
   end
   else
@@ -2220,7 +2219,7 @@ begin
       if (item = nil) or (W = nil) then Continue;
 
       // Text property sync (Buttons, Labels, Entries, TextAreas)
-      if (W is TFtButton) or (W is TFtLabel) or (W is TFtEntry) or (W is TFtTextArea) then
+      if (W is TFtButton) or (W is TFtLabel) or (W is TFtTextInput) or (W is TFtTextArea) then
       begin
         curText := item.GetPropertyAsString('text', '');
         if curText <> FBindings[i].LastText then
@@ -2235,10 +2234,10 @@ begin
             if TFtLabel(W).Text <> curText then
               TFtLabel(W).Text := curText;
           end
-          else if W is TFtEntry then
+          else if W is TFtTextInput then
           begin
-            if TFtEntry(W).Text <> curText then
-              TFtEntry(W).Text := curText;
+            if TFtTextInput(W).Text <> curText then
+              TFtTextInput(W).Text := curText;
           end
           else if W is TFtTextArea then
           begin
@@ -2288,7 +2287,7 @@ begin
       end;
 
       // Corner radius sync
-      if (W is TFtContainer) and not (W is TFtUrlEntry) then
+      if (W is TFtContainer) and not (W is TFtUrlBar) then
       begin
         curRad := item.GetPropertyAsNumber('cornerRadius', 0.0);
         if curRad <> FBindings[i].LastRadius then
@@ -2331,26 +2330,26 @@ begin
           FBindings[i].LastValue := curVal;
         end;
       end
-      else if W is TFtUrlEntry then
+      else if W is TFtUrlBar then
       begin
         curText := item.GetPropertyAsString('url', item.GetPropertyAsString('text', ''));
         if curText <> FBindings[i].LastText then
         begin
-          TFtUrlEntry(W).Url := curText;
+          TFtUrlBar(W).Url := curText;
           FBindings[i].LastText := curText;
         end;
         curRad := item.GetPropertyAsNumber('cornerRadius', -1.0);
         if (curRad >= 0.0) and (curRad <> FBindings[i].LastRadius) then
         begin
-          TFtUrlEntry(W).CornerRadius := curRad;
+          TFtUrlBar(W).CornerRadius := curRad;
           FBindings[i].LastRadius := curRad;
         end;
         curVal := item.GetPropertyAsNumber('securityState', -1.0);
         if curVal >= 0.0 then
-          TFtUrlEntry(W).SecurityState := TFtUrlSecurityState(Round(curVal));
+          TFtUrlBar(W).SecurityState := TFtUrlSecurityState(Round(curVal));
         curCheck := item.GetPropertyAsBoolean('bookmarked', False);
-        if curCheck <> TFtUrlEntry(W).Bookmarked then
-          TFtUrlEntry(W).Bookmarked := curCheck;
+        if curCheck <> TFtUrlBar(W).Bookmarked then
+          TFtUrlBar(W).Bookmarked := curCheck;
       end
       else if W is TFtComboBox then
       begin
@@ -2373,12 +2372,12 @@ begin
           FBindings[i].LastText := curText;
         end;
       end
-      else if W is TFtNumberScrubber then
+      else if W is TFtScrubber then
       begin
-        curVal := item.GetPropertyAsNumber('value', TFtNumberScrubber(W).Value);
+        curVal := item.GetPropertyAsNumber('value', TFtScrubber(W).Value);
         if curVal <> FBindings[i].LastValue then
         begin
-          TFtNumberScrubber(W).Value := curVal;
+          TFtScrubber(W).Value := curVal;
           FBindings[i].LastValue := curVal;
         end;
       end
@@ -2462,7 +2461,7 @@ begin
       iw := Round(item.Width);
       ih := Round(item.Height);
 
-      if (W <> Self) and not (W is TFtMainMenu) and not (W is TFtPopupMenu) and
+      if (W <> Self) and not (W is TFtMainMenu) and not (W is TFtContextMenu) and
          not ((W.Parent is TFtFlexBox) or (W.Parent is TFtGrid)) then
       begin
         wx := ix;

@@ -2,7 +2,7 @@
 {                                                                          }
 {   Floria Toolkit (Ft) — Object Pascal Menus (Main Menu & Popup Menu)     }
 {                                                                          }
-{   Provides TFtMenuItem, TFtPopupMenu, and TFtMainMenu OOP wrappers.      }
+{   Provides TFtMenuItem, TFtContextMenu, and TFtMainMenu OOP wrappers.      }
 {                                                                          }
 {   Copyright (c) 2026 Dio Affriza                                         }
 {   SPDX-License-Identifier: MPL-2.0                                       }
@@ -21,7 +21,7 @@ uses
 type
   { Forward Declarations }
   TFtMenuItem = class;
-  TFtPopupMenu = class;
+  TFtContextMenu = class;
   TFtMainMenu = class;
 
   { Event Signatures }
@@ -52,7 +52,7 @@ type
   public
     constructor Wrap(AHandle: Pointer);
 
-    procedure SetSubMenu(ASubMenu: TFtPopupMenu);
+    procedure SetSubMenu(ASubMenu: TFtContextMenu);
 
     property Handle: Pointer read FHandle;
     property Text: string read GetText write SetText;
@@ -65,8 +65,8 @@ type
     property OnClick: TFtMenuClickEvent read FOnClick write SetOnClick;
   end;
 
-  { TFtPopupMenu — Context / popup dropdown menu }
-  TFtPopupMenu = class(TFtWidget)
+  { TFtContextMenu — Context / popup dropdown menu }
+  TFtContextMenu = class(TFtWidget)
   private
     function  GetItemCount: Integer;
     function  GetItem(AIndex: Integer): TFtMenuItem;
@@ -78,7 +78,7 @@ type
     function  AddCheckItem(const ACaption: string; AChecked: Boolean = False;
                            AOnClick: TFtMenuClickEvent = nil): TFtMenuItem;
     function  AddSeparator(): TFtMenuItem;
-    function  AddSubMenu(const ACaption: string; ASubMenu: TFtPopupMenu): TFtMenuItem;
+    function  AddSubMenu(const ACaption: string; ASubMenu: TFtContextMenu): TFtMenuItem;
 
     procedure Show(AX, AY: Integer); reintroduce;
     procedure Close();
@@ -97,8 +97,8 @@ type
   public
     constructor Create(AWindow: TFtWindow); reintroduce;
 
-    function  AddMenu(const ACaption: string): TFtPopupMenu;
-    function  AddItem(const ACaption: string; APopupMenu: TFtPopupMenu): TFtMenuItem;
+    function  AddMenu(const ACaption: string): TFtContextMenu;
+    function  AddItem(const ACaption: string; APopupMenu: TFtContextMenu): TFtMenuItem;
     procedure Close();
 
     property ItemCount: Integer read GetItemCount;
@@ -213,7 +213,7 @@ begin
     ft_menu_item_set_tag(FHandle, AValue);
 end;
 
-procedure TFtMenuItem.SetSubMenu(ASubMenu: TFtPopupMenu);
+procedure TFtMenuItem.SetSubMenu(ASubMenu: TFtContextMenu);
 var
   sh: Pointer;
 begin
@@ -229,29 +229,29 @@ begin
     ft_menu_item_on_click(FHandle, @MenuItemClickDispatcher, Self);
 end;
 
-{ TFtPopupMenu }
+{ TFtContextMenu }
 
-constructor TFtPopupMenu.Create(AParent: TFtWidget);
+constructor TFtContextMenu.Create(AParent: TFtWidget);
 var
   pHandle, h: Pointer;
 begin
   inherited Create(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_popup_menu_create) then
-    h := ft_popup_menu_create(pHandle)
+  if Assigned(ft_context_menu_create) then
+    h := ft_context_menu_create(pHandle)
   else
     h := nil;
   SetHandle(h, True);
 end;
 
-function TFtPopupMenu.AddItem(const ACaption: string; AOnClick: TFtMenuClickEvent = nil): TFtMenuItem;
+function TFtContextMenu.AddItem(const ACaption: string; AOnClick: TFtMenuClickEvent = nil): TFtMenuItem;
 var
   ih: Pointer;
   item: TFtMenuItem;
 begin
-  if (Handle <> nil) and Assigned(ft_popup_menu_add_item) then
+  if (Handle <> nil) and Assigned(ft_context_menu_add_item) then
   begin
-    ih := ft_popup_menu_add_item(Handle, PChar(ACaption), nil, nil);
+    ih := ft_context_menu_add_item(Handle, PChar(ACaption), nil, nil);
     if ih <> nil then
     begin
       item := TFtMenuItem.Wrap(ih);
@@ -266,15 +266,15 @@ begin
     Result := nil;
 end;
 
-function TFtPopupMenu.AddCheckItem(const ACaption: string; AChecked: Boolean = False;
+function TFtContextMenu.AddCheckItem(const ACaption: string; AChecked: Boolean = False;
                                    AOnClick: TFtMenuClickEvent = nil): TFtMenuItem;
 var
   ih: Pointer;
   item: TFtMenuItem;
 begin
-  if (Handle <> nil) and Assigned(ft_popup_menu_add_check_item) then
+  if (Handle <> nil) and Assigned(ft_context_menu_add_check_item) then
   begin
-    ih := ft_popup_menu_add_check_item(Handle, PChar(ACaption), Ord(AChecked), nil, nil);
+    ih := ft_context_menu_add_check_item(Handle, PChar(ACaption), Ord(AChecked), nil, nil);
     if ih <> nil then
     begin
       item := TFtMenuItem.Wrap(ih);
@@ -289,13 +289,13 @@ begin
     Result := nil;
 end;
 
-function TFtPopupMenu.AddSeparator(): TFtMenuItem;
+function TFtContextMenu.AddSeparator(): TFtMenuItem;
 var
   ih: Pointer;
 begin
-  if (Handle <> nil) and Assigned(ft_popup_menu_add_separator) then
+  if (Handle <> nil) and Assigned(ft_context_menu_add_separator) then
   begin
-    ih := ft_popup_menu_add_separator(Handle);
+    ih := ft_context_menu_add_separator(Handle);
     if ih <> nil then
       Result := TFtMenuItem.Wrap(ih)
     else
@@ -305,14 +305,14 @@ begin
     Result := nil;
 end;
 
-function TFtPopupMenu.AddSubMenu(const ACaption: string; ASubMenu: TFtPopupMenu): TFtMenuItem;
+function TFtContextMenu.AddSubMenu(const ACaption: string; ASubMenu: TFtContextMenu): TFtMenuItem;
 var
   sh, ih: Pointer;
 begin
   if ASubMenu <> nil then sh := ASubMenu.Handle else sh := nil;
-  if (Handle <> nil) and Assigned(ft_popup_menu_add_submenu) then
+  if (Handle <> nil) and Assigned(ft_context_menu_add_submenu) then
   begin
-    ih := ft_popup_menu_add_submenu(Handle, PChar(ACaption), sh);
+    ih := ft_context_menu_add_submenu(Handle, PChar(ACaption), sh);
     if ih <> nil then
       Result := TFtMenuItem.Wrap(ih)
     else
@@ -322,39 +322,39 @@ begin
     Result := nil;
 end;
 
-procedure TFtPopupMenu.Show(AX, AY: Integer);
+procedure TFtContextMenu.Show(AX, AY: Integer);
 begin
-  if (Handle <> nil) and Assigned(ft_popup_menu_show) then
-    ft_popup_menu_show(Handle, AX, AY);
+  if (Handle <> nil) and Assigned(ft_context_menu_show) then
+    ft_context_menu_show(Handle, AX, AY);
 end;
 
-procedure TFtPopupMenu.Close();
+procedure TFtContextMenu.Close();
 begin
-  if (Handle <> nil) and Assigned(ft_popup_menu_close) then
-    ft_popup_menu_close(Handle);
+  if (Handle <> nil) and Assigned(ft_context_menu_close) then
+    ft_context_menu_close(Handle);
 end;
 
-procedure TFtPopupMenu.Clear();
+procedure TFtContextMenu.Clear();
 begin
-  if (Handle <> nil) and Assigned(ft_popup_menu_clear) then
-    ft_popup_menu_clear(Handle);
+  if (Handle <> nil) and Assigned(ft_context_menu_clear) then
+    ft_context_menu_clear(Handle);
 end;
 
-function TFtPopupMenu.GetItemCount: Integer;
+function TFtContextMenu.GetItemCount: Integer;
 begin
-  if (Handle <> nil) and Assigned(ft_popup_menu_item_count) then
-    Result := ft_popup_menu_item_count(Handle)
+  if (Handle <> nil) and Assigned(ft_context_menu_item_count) then
+    Result := ft_context_menu_item_count(Handle)
   else
     Result := 0;
 end;
 
-function TFtPopupMenu.GetItem(AIndex: Integer): TFtMenuItem;
+function TFtContextMenu.GetItem(AIndex: Integer): TFtMenuItem;
 var
   ih: Pointer;
 begin
-  if (Handle <> nil) and Assigned(ft_popup_menu_get_item) then
+  if (Handle <> nil) and Assigned(ft_context_menu_get_item) then
   begin
-    ih := ft_popup_menu_get_item(Handle, AIndex);
+    ih := ft_context_menu_get_item(Handle, AIndex);
     if ih <> nil then
       Result := TFtMenuItem.Wrap(ih)
     else
@@ -364,10 +364,10 @@ begin
     Result := nil;
 end;
 
-procedure TFtPopupMenu.SetCornerRadius(AValue: Double);
+procedure TFtContextMenu.SetCornerRadius(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_popup_menu_set_corner_radius) then
-    ft_popup_menu_set_corner_radius(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_context_menu_set_corner_radius) then
+    ft_context_menu_set_corner_radius(Handle, AValue);
 end;
 
 { TFtMainMenu }
@@ -385,7 +385,7 @@ begin
   SetHandle(h, True);
 end;
 
-function TFtMainMenu.AddMenu(const ACaption: string): TFtPopupMenu;
+function TFtMainMenu.AddMenu(const ACaption: string): TFtContextMenu;
 var
   mh: Pointer;
 begin
@@ -393,7 +393,7 @@ begin
   begin
     mh := ft_main_menu_add_menu(Handle, PChar(ACaption));
     if mh <> nil then
-      Result := TFtPopupMenu.Wrap(mh, Self, False)
+      Result := TFtContextMenu.Wrap(mh, Self, False)
     else
       Result := nil;
   end
@@ -401,7 +401,7 @@ begin
     Result := nil;
 end;
 
-function TFtMainMenu.AddItem(const ACaption: string; APopupMenu: TFtPopupMenu): TFtMenuItem;
+function TFtMainMenu.AddItem(const ACaption: string; APopupMenu: TFtContextMenu): TFtMenuItem;
 var
   ph, ih: Pointer;
 begin

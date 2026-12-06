@@ -79,44 +79,44 @@ Programmatic helpers `TFtFTMLEmbedder`, `CompileFTMLToRes`, and `CompileFTMLToUn
 
 | Canonical Element | Accepted Aliases | Native Class | Notable Properties |
 | :--- | :--- | :--- | :--- |
-| `Window` / `Container` | `Item` | Root host or `TFtContainer` | `title`, `color`, `borderColor`, `cornerRadius`, `padding`, `scrollBarMode`, `scrollable`, `drawFrame`, `extendedClientArea` |
-| `Panel` | `Card` | `TFtPanel` | `padding`, `cornerRadius`, `color`, `borderColor`, `scrollBarMode`, `scrollable`, `title`, `extendedClientArea` |
+| `Window` / `Container` | — | Root host or `TFtContainer` | `title`, `color`, `borderColor`, `cornerRadius`, `padding`, `scrollBarMode`, `scrollable`, `drawFrame`, `extendedClientArea` |
+| `Panel` | — | `TFtPanel` | `padding`, `cornerRadius`, `color`, `borderColor`, `scrollBarMode`, `scrollable`, `title`, `extendedClientArea` |
 | `Rectangle` | — | `TFtContainer` (styled rect) | `padding`, `cornerRadius`, `style`, `color`, `borderColor`, `drawFrame` |
-| `HBox` / `Row` | — | `TFtHBox` | `gap`, `alignItems` (`Row`) |
-| `VBox` / `Column` | — | `TFtVBox` | `gap` (`Column`) |
+| `HBox` / `Row` | `HBox`, `Row` | `TFtHBox` | `gap`, `alignItems` |
+| `VBox` / `Column` | `VBox`, `Column` | `TFtVBox` | `gap` |
 | `FlexBox` | — | `TFtFlexBox` | `direction`, `wrap`, `justifyContent`, `alignItems`, `gap`, `padding` |
 | `Grid` | — | `TFtGrid` | `columns`, `rows`, `columnTemplate`, `rowTemplate`, `columnGap`, `rowGap`, `gap` |
-| `FormGrid` | — | `TFtFormGrid` | Child elements `FormSection` (`title`/`text`), `FormSpanned` (`label`, `spanned`), or child `label`/`text` attributes |
+| `FormGrid` | — | `TFtFormGrid` | Child elements `FormRow`, `FormSection` (`title`/`text`), `FormSpanned` (`label`, `spanned`), or child `label`/`text` attributes |
 | `FloatingBar` | — | `TFtFloatingBar` | `anchor`, `autoAnchor`, `marginX`, `marginY` |
 | `Splitter` | — | `TFtSplitter` | `orientation` |
 | `Spacer` | — | `TFtSpacer` | `flexGrow` / anchors |
 | `Separator` | — | `TFtWidget` divider | `color` (height 1px by default) |
-| `Notebook` | `Tabs` | `TFtNotebook` | `tabHeight`, `maxTabWidth`, `minTabWidth`; children `Tab` / `TabPage` / `TabItem` (`title`, `text`, `closeable`) |
+| `Notebook` | — | `TFtNotebook` | `tabHeight`, `maxTabWidth`, `minTabWidth`; child `TabPage` (`title`, `text`, `closeable`) |
 | `Button` | — | `TFtButton` | `text`, `icon`, `iconWidth`, `iconHeight`, `iconSize`, `flat`, `drawFrame`, `isToggle`, `toggled`, `checked` |
 | `ToggleButton` | — | `TFtToggleButton` | Same as `Button` with `isToggle: true` |
 | `WindowButton` | — | `TFtWindowButton` | `kind`, `buttonStyle`, `glyphArm`, `transitionDuration` |
 | `Label` | — | `TFtLabel` | `text`, `selectable`, `alignment` (`"left"`, `"center"`, `"right"`), `color` |
-| `Entry` | `TextInput` | `TFtEntry` | `text`, `placeholder` |
+| `TextInput` | — | `TFtTextInput` | `text`, `placeholder` |
 | `TextArea` | — | `TFtTextArea` | `text`, `placeholder`, `readOnly` |
-| `UrlEntry` | `OmniBox` | `TFtUrlEntry` | `url`, `text`, `cornerRadius`, `showSecurityChip`, `showBookmarkButton`, `showSecurityBadgeText`, `securityState`, `bookmarked` |
-| `PathBar` | `BreadcrumbBar` | `TFtPathBar` | `path`, `text`, `cornerRadius`, `showEditButton`, `rootDisplayName`, `mode` |
+| `UrlBar` | — | `TFtUrlBar` | `url`, `text`, `cornerRadius`, `showSecurityChip`, `showBookmarkButton`, `showSecurityBadgeText`, `securityState`, `bookmarked` |
+| `PathBar` | — | `TFtPathBar` | `path`, `text`, `cornerRadius`, `showEditButton`, `rootDisplayName`, `mode` |
 | `Switch` | — | `TFtSwitch` | `text`, `checked` |
 | `CheckBox` | — | `TFtCheckBox` | `text`, `checked` |
-| `RadioButton` | `Radio` | `TFtRadioButton` | `text`, `checked` |
+| `RadioButton` | — | `TFtRadioButton` | `text`, `checked` |
 | `Slider` | — | `TFtSlider` | `min`, `max`, `value` |
 | `ProgressBar` | — | `TFtProgressBar` | `min`, `max`, `value` |
-| `ComboBox` | `DropDown`, `Selector` | `TFtComboBox` | `placeholder`, `editable`, `cornerRadius`, `items` (comma-separated or JS array), `text`, `value`, `selectedIndex` |
-| `SegmentedControl` | `SegmentedButton`, `ViewSwitcher` | `TFtSegmentedControl` | `cornerRadius`, `items`, `selectedIndex`; child `Item` / `Segment` (`text`, `value`, `icon`) |
+| `ComboBox` | — | `TFtComboBox` | `placeholder`, `editable`, `cornerRadius`, `items` (comma-separated or JS array), `text`, `value`, `selectedIndex` |
+| `SegmentedControl` | — | `TFtSegmentedControl` | `cornerRadius`, `items`, `selectedIndex`; child `Item` / `Segment` (`text`, `value`, `icon`) |
 | `Image` | — | `TFtImage` | `src`, `file`, `icon` (named toolkit icon), `autoPlay` |
 | `ScrollBar` | — | `TFtScrollBar` | `orientation` |
-| `NumberScrubber` | `Scrubber` | `TFtNumberScrubber` | `label`, `text`, `min`, `max`, `decimals`, `step`, `value`, `prefix`, `suffix` |
+| `Scrubber` | — | `TFtScrubber` | `label`, `text`, `min`, `max`, `decimals`, `step`, `value`, `prefix`, `suffix` |
 | `Ruler` | — | `TFtRuler` | `orientation`, `unit`, `thickness`, `showPointer`, `origin`, `scale`, `pointerPosition` |
-| `DrawingArea` | `Canvas` | `TFtDrawingArea` | Custom paint/input attachment via `OnWidgetCreated` |
+| `DrawingArea` | — | `TFtDrawingArea` | Custom paint/input attachment via `OnWidgetCreated` |
 | `TreeView` | — | `TFtTreeView` | `itemHeight`, `indentWidth`, `drawFrame`; child `TreeNode` (`text`, `expanded`, `isHeader`, `icon`, `iconSelected`) |
-| `Table` | `TableView` | `TFtTable` | `headerHeight`, `rowHeight`, `showGridlines`, `zebraStriping`, `multiSelect`, `drawFrame`, `allowColumnResize`, `selectedRow`; children `TableColumn` (`title`, `text`, `width`, `alignment`, `sortOrder`) and `TableRow` / `Row` |
-| `IconView` | `FlowGrid` | `TFtIconView` | `zoomLevel`, `iconSize`, `itemWidth`, `itemHeight`, `spacingX`, `spacingY`, `multiSelect`, `drawFrame`, `scrollBarMode`, `selectedIndex`; child `IconItem` / `Item` (`text`, `subtext`) |
-| `MainMenu` | — | `TFtMainMenu` | Children `Menu` (`title`, `text`) containing `MenuItem` / `Action` / `Separator` |
-| `PopupMenu` | `ContextMenu` | `TFtPopupMenu` | `cornerRadius`; automatically assigned as `Parent.ContextMenuHandle` when nested under a non-root widget; supports nested `Menu` / `SubMenu`, `MenuItem` / `Action` (`text`, `shortcut`, `checkable`, `checked`, `enabled`), `Separator` |
+| `Table` | — | `TFtTable` | `headerHeight`, `rowHeight`, `showGridlines`, `zebraStriping`, `multiSelect`, `drawFrame`, `allowColumnResize`, `selectedRow`; children `TableColumn` (`title`, `text`, `width`, `alignment`, `sortOrder`) and `TableRow` |
+| `IconView` | — | `TFtIconView` | `zoomLevel`, `iconSize`, `itemWidth`, `itemHeight`, `spacingX`, `spacingY`, `multiSelect`, `drawFrame`, `scrollBarMode`, `selectedIndex`; child `IconItem` (`text`, `subtext`) |
+| `MainMenu` | — | `TFtMainMenu` | Children `Menu` (`title`, `text`) containing `MenuItem` / `Separator` |
+| `ContextMenu` | — | `TFtContextMenu` | `cornerRadius`; automatically assigned as `Parent.ContextMenuHandle` when nested under a non-root widget; supports nested `SubMenu`, `MenuItem` (`text`, `shortcut`, `checkable`, `checked`, `enabled`), `Separator` |
 
 ### Common Widget Properties
 
@@ -136,8 +136,8 @@ Widget callbacks update bound FTML properties and invoke `EmitItemSignal`, which
 - `Button` / `ToggleButton` / `MenuItem`: `clicked` (`onClicked`), `toggled` (`onToggled`)
 - `WindowButton`: `click`, `clicked`
 - `Switch` / `CheckBox` / `RadioButton` / `ComboBox`: `change` (`onChange`), `changed`
-- `Entry` / `TextArea`: updates FTML `text` and runs `SyncProperties()` (`TextArea` also emits `textChanged`)
-- `UrlEntry`: `submitted`, `securityClicked`, `bookmarkClicked`
+- `TextInput` / `TextArea`: updates FTML `text` and runs `SyncProperties()` (`TextArea` also emits `textChanged`)
+- `UrlBar`: `submitted`, `securityClicked`, `bookmarkClicked`
 - `PathBar`: `navigate`, `navigated`, `modeChanged`
 - `SegmentedControl` / `TreeView`: `select`, `selected` (`SegmentedControl` also emits `change`)
 - `Table` / `IconView`: `select`, `activate`
@@ -158,7 +158,7 @@ When `extendedClientArea` is active, `TFtFTMLHost` exposes `controlsInsetLeft`, 
 ### Attaching Pascal Handlers to FTML Elements
 
 - `FindWidget('myId')` returns the native `TFtWidget` for attaching custom Pascal events (`OnPaint`, `OnColumnClick`, `OnStartDrag`, etc.) or calling imperative methods (`Table.AddRow`, `TreeView.AddNode`).
-- `FindMenuItem('myMenuId')` returns a `TFtMenuItem` created inside `MainMenu`, `PopupMenu`, or `SubMenu`.
+- `FindMenuItem('myMenuId')` returns a `TFtMenuItem` created inside `MainMenu`, `ContextMenu`, or `SubMenu`.
 - `FindItem('myId')` returns the underlying `TFloriaFTMLItem`.
 - `OnWidgetCreated` notifies Pascal code as each node is instantiated during `LoadString`/`LoadFile`/`LoadDesign`.
 - `RegisterFunction('hostFn', @MyNativeProc)` exposes Pascal functions (`TFloriaJSNativeProc`) to FTML scripts.

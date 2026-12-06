@@ -22,7 +22,7 @@ type
   TFormControlsWindow = class(TFtWindow)
   private
     FTitleLabel: TFtLabel;
-    FNameEntry: TFtEntry;
+    FNameEntry: TFtTextInput;
     FDeptCombo: TFtComboBox;
     FNotifyCheck: TFtCheckBox;
     FDarkModeSwitch: TFtSwitch;
@@ -51,7 +51,7 @@ begin
 
   { Name Field }
   lbl := TFtLabel.Create(Self, 30, 70, 100, 24, 'Full Name:');
-  FNameEntry := TFtEntry.Create(Self, 150, 68, 410, 32);
+  FNameEntry := TFtTextInput.Create(Self, 150, 68, 410, 32);
   FNameEntry.Placeholder := 'Enter your full name';
   FNameEntry.Text := 'Jane Doe';
 

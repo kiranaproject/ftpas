@@ -15,7 +15,7 @@ This guide describes the desktop widget classes, layout containers, views, dialo
   - Set `ExtendedClientArea := True` to extend client drawing under window manager controls while receiving button inset bounds via `WindowControlsInset` (`TFtWindowControlsInset`: `Left`, `Right`, `Top`, `Bottom`) and `OnControlsInsetChanged`.
   - Initiate interactive compositor move/resize drags via `BeginWindowMove(RootX, RootY)` and `BeginWindowResize(RootX, RootY, Direction)`.
 - **Window Roles & Compositor Attributes**:
-  - `WindowType` (`TFtWindowType`: `ftwtNormal`, `ftwtDialog`, `ftwtPopupMenu`, `ftwtDropdownMenu`, `ftwtTooltip`, `ftwtUtility`, `ftwtDock`, `ftwtDesktop`).
+  - `WindowType` (`TFtWindowType`: `ftwtNormal`, `ftwtDialog`, `ftwtContextMenu`, `ftwtDropdownMenu`, `ftwtTooltip`, `ftwtUtility`, `ftwtDock`, `ftwtDesktop`).
   - `Borderless`, `SkipTaskbar`, `WindowClass`, `BackgroundOpacity`, `BackgroundBlur`, `HardwareAccelerated`, `SwapInterval`.
   - `SetStrutPartial(...)` reserves panel/dock edge geometry (`_NET_WM_STRUT_PARTIAL`).
   - `SetPosition(X, Y)` and `SetSize(W, H)` resize or move a window in place without destroying its strut or native XID.
@@ -41,7 +41,7 @@ All controls inherit from `TFtWidget` (or `TFtContainer` where scrollable) and a
 | `TFtCheckBox` | Binary check box | `Text`, `Checked`, `Toggle`, `CornerRadius`, `OnChange` |
 | `TFtRadioButton` | Grouped radio option | `Text`, `Checked`, `Group`, `OnChange` |
 | `TFtLabel` | Static or selectable text | `Text`, `Alignment` (`TFtTextAlignment`: `fttaLeft`, `fttaCenter`, `fttaRight`), `Selectable`, `SelectedText`, `WordWrap`, `SetColor`, `ResetColor`, `SelectAll`, `ClearSelection`, `Copy` |
-| `TFtEntry` | Single-line text editor (`TFtContainer` subclass) | `Text`, `Placeholder`, `CursorPos`, `IsPassword`, `ReadOnly`, `CornerRadius`, `SelectAll`, `ClearSelection`, `OnChange`, `OnSubmit` |
+| `TFtTextInput` | Single-line text editor (`TFtContainer` subclass) | `Text`, `Placeholder`, `CursorPos`, `IsPassword`, `ReadOnly`, `CornerRadius`, `SelectAll`, `ClearSelection`, `OnChange`, `OnSubmit` |
 | `TFtTextArea` | Multi-line scrollable editor | `Text`, `Placeholder`, `ReadOnly`, `CornerRadius`, `ScrollBarMode`, `OnChange` |
 | `TFtComboBox` | Dropdown selector with optional edit mode | `AddItem`, `Clear`, `Popup`, `Items[]`, `SelectedIndex`, `SelectedText`, `Text`, `Placeholder`, `Editable`, `OnChange` |
 | `TFtSegmentedControl` | Tab/view segment switcher | `AddSegment`, `Clear`, `GetSegmentText`, `SetSegmentText`, `ItemsText`, `AttachToNotebook`, `SelectedIndex`, `SelectedText`, `OnSelect` |
@@ -50,7 +50,7 @@ All controls inherit from `TFtWidget` (or `TFtContainer` where scrollable) and a
 | `TFtImage` | Raster (PNG/JPEG/GIF/APNG/WebP) and SVG image | `LoadFile`, `LoadMemory`, `LoadSVGFile`, `LoadSVGString`, `SetBitmap`, `GetBitmap`, `ScaleMode`, `Play`, `Pause`, `Stop`, `FrameCount`, `CurrentFrame`, `AutoPlay`, `IsPlaying`, `IsSVGAnimated` |
 | `TFtScrollBar` | Standalone horizontal/vertical scrollbar | `Orientation`, `SetRange(Min, Max, PageSize)`, `Value`, `Step`, `OnScroll` |
 | `TFtPathBar` | Breadcrumb filesystem path bar with edit toggle | `Path`, `Mode` (`ftpbmBreadcrumbs`, `ftpbmEdit`), `ShowEditButton`, `RootDisplayName`, `SegmentAt`, `GetSegmentPath`, `SetDropHighlight`, `OnNavigate`, `OnModeChange` |
-| `TFtUrlEntry` | Address bar with security chip and bookmark action | `Url`, `SecurityState` (`TFtUrlSecurityState`), `Bookmarked`, `ShowSecurityChip`, `ShowSecurityBadgeText`, `ShowBookmarkButton`, `AutoPrefixHttps`, `Editing`, `OnSubmit`, `OnSecurityClick`, `OnBookmarkClick` |
+| `TFtUrlBar` | Address bar with security chip and bookmark action | `Url`, `SecurityState` (`TFtUrlSecurityState`), `Bookmarked`, `ShowSecurityChip`, `ShowSecurityBadgeText`, `ShowBookmarkButton`, `AutoPrefixHttps`, `Editing`, `OnSubmit`, `OnSecurityClick`, `OnBookmarkClick` |
 
 ---
 
@@ -93,7 +93,7 @@ All controls inherit from `TFtWidget` (or `TFtContainer` where scrollable) and a
 ## Menus and Dialogs
 
 - **Menus (`ftpas.menus`)**:
-  - `TFtPopupMenu`: `AddItem`, `AddCheckItem`, `AddSeparator`, `AddSubMenu`, `Show(X, Y)`, `Close`, `Clear`, `Items[]`, `ItemCount`, `CornerRadius`. Attach to a widget for automatic right-click popups via `Widget.ContextMenuHandle := PopupMenu.Handle`.
+  - `TFtContextMenu`: `AddItem`, `AddCheckItem`, `AddSeparator`, `AddSubMenu`, `Show(X, Y)`, `Close`, `Clear`, `Items[]`, `ItemCount`, `CornerRadius`. Attach to a widget for automatic right-click popups via `Widget.ContextMenuHandle := ContextMenu.Handle`.
   - `TFtMainMenu`: Top menu bar bound to a `TFtWindow` (`AddMenu`, `AddItem`, `Close`, `Items[]`, `ItemCount`).
   - `TFtMenuItem`: `Text`, `Shortcut`, `Enabled`, `Checked`, `Checkable`, `Tag`, `SetSubMenu`, `OnClick`.
 - **Dialogs (`ftpas.dialogs`)**:
@@ -109,10 +109,10 @@ All controls inherit from `TFtWidget` (or `TFtContainer` where scrollable) and a
   - `TFtCanvas` provides `DrawRect`, `DrawRoundedRect`, `DrawRoundedRectOutline`, `DrawShadow`, `DrawLine`, `DrawCircle`, `DrawText`, `DrawTextLeft`, `DrawTextCentered`, `DrawImage`, `DrawImageScaled`, `DrawImagePart`, `DrawSVG`, `DrawSVGFile`, clip stacks (`PushClipRect`, `PopClipRect`, `PushClipRoundedRect`, `PopClipRoundedRect`, `ResetClipping`), and alpha stacks (`PushAlpha`, `PopAlpha`, `ResetAlpha`).
 - **`ftpas.font` (`TFtFontRef`)**:
   - Wraps `ft_font_create(ADesc)` (`''` selects the active system font) and exposes `Handle`, `Valid`, `AsciiAdvance`, `TextWidth`, and `GetMetrics(Ascent, Descent, Height, MaxAdvance)`.
-- **`ftpas.creative` (`TFtDrawingArea`, `TFtRuler`, `TFtNumberScrubber`, `TFtCamera2D`)**:
+- **`ftpas.creative` (`TFtDrawingArea`, `TFtRuler`, `TFtScrubber`, `TFtCamera2D`)**:
   - `TFtDrawingArea`: Custom-painted interactive surface with `Cursor`, `ClipToBounds`, `OnPaint(Sender, Canvas)`, mouse, wheel, keyboard, and resize events.
   - `TFtRuler`: Precision ruler (`TFtRulerUnit`, `SetOriginAndScale`, `PointerPosition`, `ShowPointer`, `Thickness`, `OnCreateGuide`).
-  - `TFtNumberScrubber`: Drag numeric input (`SetRange`, `Value`, `Step`, `Decimals`, `Prefix`, `Suffix`, `OnChange`).
+  - `TFtScrubber`: Drag numeric input (`SetRange`, `Value`, `Step`, `Decimals`, `Prefix`, `Suffix`, `OnChange`).
   - `TFtCamera2D`: Pan/zoom/rotation transform (`WorldToScreen`, `ScreenToWorld`, `ZoomAt`, `SetZoomAt`, `PanBy`, `FitRect`, `GetPan`, `SetPan`).
 - **`ftpas.gpu` (`TFtTessMesh`, `TFtRenderBatch`, `TFtGPUTessellator`, `TFtGPURenderer`)**:
   - Supports batched quads/rounded rects/shadows/gradients (`EmitRect`, `EmitTexturedRect`, `EmitRoundedRect`, `EmitBoxShadow`, `EmitLinearGradient`, `EmitPathMesh`) and vector path tessellation (`StrokePolyline`, `StrokeBezier`, `FillPolygon`) inside `TFtGPURenderer.BeginFrame` / `EndFrame`.

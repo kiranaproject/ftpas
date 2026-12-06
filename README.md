@@ -29,12 +29,12 @@ Structured documentation lives in [docs/](docs/README.md):
 | [ftpas.canvas](src/main/pascal/ftpas.canvas.pas) | 2D vector canvas, clip/alpha stacks, pixel buffers, SVG rasterizer | `TFtCanvas`, `TFtBitmap` |
 | [ftpas.widget](src/main/pascal/ftpas.widget.pas) | Base widget wrapper, handle registry, flexbox/grid traits | `TFtWidget` |
 | [ftpas.window](src/main/pascal/ftpas.window.pas) | Top-level X11/EGL windows, input/drag events, struts, ECA insets | `TFtWindow` |
-| [ftpas.controls](src/main/pascal/ftpas.controls.pas) | Interactive controls and text widgets | `TFtButton`, `TFtSwitch`, `TFtCheckBox`, `TFtEntry`, `TFtTextArea`, `TFtComboBox`, `TFtSegmentedControl`, `TFtSlider`, `TFtProgressBar`, `TFtImage`, `TFtPathBar`, `TFtUrlEntry` |
+| [ftpas.controls](src/main/pascal/ftpas.controls.pas) | Interactive controls and text widgets | `TFtButton`, `TFtSwitch`, `TFtCheckBox`, `TFtTextInput`, `TFtTextArea`, `TFtComboBox`, `TFtSegmentedControl`, `TFtSlider`, `TFtProgressBar`, `TFtImage`, `TFtPathBar`, `TFtUrlBar` |
 | [ftpas.layouts](src/main/pascal/ftpas.layouts.pas) | Containers, flexbox, 2D grids, splitters, floating bars, notebooks | `TFtContainer`, `TFtPanel`, `TFtFlexBox`, `TFtHBox`, `TFtVBox`, `TFtSpacer`, `TFtFloatingBar`, `TFtGrid`, `TFtFormGrid`, `TFtSplitter`, `TFtNotebook`, `TFtTabPage`, `TFtSizeGroup` |
 | [ftpas.views](src/main/pascal/ftpas.views.pas) | Data views with selection, sorting, hit-testing, and drop highlights | `TFtTreeView`, `TFtTreeNode`, `TFtTable`, `TFtIconView` |
-| [ftpas.creative](src/main/pascal/ftpas.creative.pas) | Interactive drawing surface, rulers, scrubbers, and 2D viewport camera | `TFtDrawingArea`, `TFtRuler`, `TFtNumberScrubber`, `TFtCamera2D` |
+| [ftpas.creative](src/main/pascal/ftpas.creative.pas) | Interactive drawing surface, rulers, scrubbers, and 2D viewport camera | `TFtDrawingArea`, `TFtRuler`, `TFtScrubber`, `TFtCamera2D` |
 | [ftpas.dialogs](src/main/pascal/ftpas.dialogs.pas) | Native file chooser and message/confirmation dialogs | `TFtFileDialog`, `TFtMessageDialog` |
-| [ftpas.menus](src/main/pascal/ftpas.menus.pas) | Window menu bars, popup context menus, and menu items | `TFtMainMenu`, `TFtPopupMenu`, `TFtMenuItem` |
+| [ftpas.menus](src/main/pascal/ftpas.menus.pas) | Window menu bars, popup context menus, and menu items | `TFtMainMenu`, `TFtContextMenu`, `TFtMenuItem` |
 | [ftpas.gpu](src/main/pascal/ftpas.gpu.pas) | GPU 2D vertex batching, polyline/bezier tessellation, hardware renderer | `TFtRenderBatch`, `TFtTessMesh`, `TFtGPUTessellator`, `TFtGPURenderer` |
 | [ftpas.ftml](src/main/pascal/ftpas.ftml.pas) | Declarative FTML host, reactive bindings, `TFtFTMLWindow`, `TFtFTMLForm` | `TFtFTMLHost`, `TFtFTMLWindow`, `TFtFTMLForm`, `ReadComponentRes` |
 | [ftpas.ftml.res](src/main/pascal/ftpas.ftml.res.pas) | In-memory embedded FTML resource registry | `TFtFTMLResource`, `RegisterFTMLResource`, `EmbeddedFTMLSource` |

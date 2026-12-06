@@ -371,7 +371,7 @@ procedure TWidgetAndControlsTest.TestLabelAndEntry();
 var
   win: TFtWindow;
   lbl: TFtLabel;
-  entry: TFtEntry;
+  entry: TFtTextInput;
 begin
   win := TFtWindow.Create(300, 200, 'CtrlTest');
   try
@@ -380,7 +380,7 @@ begin
     lbl.Text := 'Email:';
     AssertEquals('Label text should update', 'Email:', lbl.Text);
 
-    entry := TFtEntry.Create(win, 10, 40, 200, 30);
+    entry := TFtTextInput.Create(win, 10, 40, 200, 30);
     AssertNotNull('Entry handle should exist', entry.Handle);
     entry.Text := 'alice@example.com';
     AssertEquals('Entry text should match', 'alice@example.com', entry.Text);
@@ -503,7 +503,7 @@ var
   win: TFtWindow;
   tb: TFtToggleButton;
   img: TFtImage;
-  sc: TFtNumberScrubber;
+  sc: TFtScrubber;
 begin
   win := TFtWindow.Create(320, 240, 'AnimAndToggleTest');
   try
@@ -522,7 +522,7 @@ begin
     img.Stop();
     AssertEquals('Static image frame count >= 0', 0, img.FrameCount);
 
-    sc := TFtNumberScrubber.Create(win, 10, 110, 140, 28, 'Scale');
+    sc := TFtScrubber.Create(win, 10, 110, 140, 28, 'Scale');
     sc.SetRange(5.0, 250.0);
     AssertEquals('Scrubber Min reads 5.0', 5.0, sc.Min, 0.001);
     AssertEquals('Scrubber Max reads 250.0', 250.0, sc.Max, 0.001);
@@ -858,11 +858,11 @@ end;
 procedure TCreativeToolsTest.TestScrubberProperties();
 var
   win: TFtWindow;
-  scrub: TFtNumberScrubber;
+  scrub: TFtScrubber;
 begin
   win := TFtWindow.Create(300, 200, 'ScrubTest');
   try
-    scrub := TFtNumberScrubber.Create(win, 10, 10, 120, 28, 'Radius');
+    scrub := TFtScrubber.Create(win, 10, 10, 120, 28, 'Radius');
     AssertNotNull('Scrubber handle should exist', scrub.Handle);
     scrub.SetRange(0.0, 100.0);
     scrub.Decimals := 1;
@@ -1434,8 +1434,8 @@ const
     '  maxTabWidth: 160;' + LineEnding +
     '  minTabWidth: 80;' + LineEnding +
     '  tabHeight: 36;' + LineEnding +
-    '  Tab { id: tab1; title: "First Tab"; }' + LineEnding +
-    '  Tab { id: tab2; title: "Second Tab With Long Title"; }' + LineEnding +
+    '  TabPage { id: tab1; title: "First Tab"; }' + LineEnding +
+    '  TabPage { id: tab2; title: "Second Tab With Long Title"; }' + LineEnding +
     '}' + LineEnding;
 begin
   win := TFtWindow.Create(500, 400, 'Test Notebook FTML');
@@ -1509,14 +1509,14 @@ procedure TFTMLIntegrationTest.TestFTMLUrlEntryDeclarative();
 var
   win: TFtFTMLWindow;
   w: TFtWidget;
-  urlEntry: TFtUrlEntry;
+  urlEntry: TFtUrlBar;
 const
   SRC =
     'Window {' + LineEnding +
     '  id: mainWindow;' + LineEnding +
     '  property string currentUrl: "https://floria.dev/overview";' + LineEnding +
     '  property int secState: 0;' + LineEnding +
-    '  UrlEntry {' + LineEnding +
+    '  UrlBar {' + LineEnding +
     '    id: omniBox;' + LineEnding +
     '    width: 500; height: 36;' + LineEnding +
     '    url: mainWindow.currentUrl;' + LineEnding +
@@ -1532,9 +1532,9 @@ begin
     AssertNotNull('FTML root item should load', win.LoadString(SRC));
     w := win.FindWidget('omniBox');
     AssertNotNull('omniBox widget should exist', w);
-    AssertTrue('omniBox must be an instance of TFtUrlEntry', w is TFtUrlEntry);
+    AssertTrue('omniBox must be an instance of TFtUrlBar', w is TFtUrlBar);
 
-    urlEntry := TFtUrlEntry(w);
+    urlEntry := TFtUrlBar(w);
     AssertEquals('Initial URL must match FTML binding', 'https://floria.dev/overview', urlEntry.Url);
     AssertEquals('CornerRadius must be 18.0', 18.0, urlEntry.CornerRadius, 0.001);
     AssertTrue('ShowSecurityChip must be true', urlEntry.ShowSecurityChip);
@@ -1546,7 +1546,7 @@ begin
     win.Evaluate('mainWindow.secState = 1;');
     win.SyncProperties();
 
-    AssertEquals('Reactive URL must update in TFtUrlEntry', 'https://floria.dev/updated-url', urlEntry.Url);
+    AssertEquals('Reactive URL must update in TFtUrlBar', 'https://floria.dev/updated-url', urlEntry.Url);
     AssertEquals('Reactive SecurityState must update to ftussInsecure (1)', Integer(ftussInsecure), Integer(urlEntry.SecurityState));
   finally
     win.Free();
@@ -1561,13 +1561,13 @@ var
   seg: TFtSegmentedControl;
   pb: TFtPathBar;
   wb: TFtWindowButton;
-  sc: TFtNumberScrubber;
+  sc: TFtScrubber;
   ru: TFtRuler;
   fb: TFtFloatingBar;
   fg: TFtFormGrid;
   tv: TFtTreeView;
   tb: TFtTable;
-  pm: TFtPopupMenu;
+  pm: TFtContextMenu;
 const
   SRC =
     'Window {' + LineEnding +
@@ -1608,7 +1608,7 @@ const
     '    glyphArm: 7.0;' + LineEnding +
     '  }' + LineEnding +
     '' + LineEnding +
-    '  NumberScrubber {' + LineEnding +
+    '  Scrubber {' + LineEnding +
     '    id: myScrubber;' + LineEnding +
     '    label: "Zoom:";' + LineEnding +
     '    min: 10.0; max: 200.0; step: 0.5; decimals: 1;' + LineEnding +
@@ -1636,7 +1636,7 @@ const
     '    width: 350; height: 200;' + LineEnding +
     '    FormRow {' + LineEnding +
     '      label: "Username";' + LineEnding +
-    '      Entry { id: userEntry; text: "admin"; }' + LineEnding +
+    '      TextInput { id: userEntry; text: "admin"; }' + LineEnding +
     '    }' + LineEnding +
     '    FormSection {' + LineEnding +
     '      title: "Settings";' + LineEnding +
@@ -1669,7 +1669,7 @@ const
     '    }' + LineEnding +
     '  }' + LineEnding +
     '' + LineEnding +
-    '  PopupMenu {' + LineEnding +
+    '  ContextMenu {' + LineEnding +
     '    id: myPopup;' + LineEnding +
     '    MenuItem { id: menuCopy; text: "Copy"; shortcut: "Ctrl+C"; }' + LineEnding +
     '    Separator {}' + LineEnding +
@@ -1720,9 +1720,9 @@ begin
 
     // 4. NumberScrubber
     scW := win.FindWidget('myScrubber');
-    AssertNotNull('NumberScrubber found', scW);
-    AssertTrue('is TFtNumberScrubber', scW is TFtNumberScrubber);
-    sc := TFtNumberScrubber(scW);
+    AssertNotNull('Scrubber found', scW);
+    AssertTrue('is TFtScrubber', scW is TFtScrubber);
+    sc := TFtScrubber(scW);
     AssertEquals('Value is 42.5', 42.5, sc.Value, 0.001);
 
     // 5. Ruler
@@ -1745,8 +1745,8 @@ begin
     AssertTrue('is TFtFormGrid', fgW is TFtFormGrid);
     ueW := win.FindWidget('userEntry');
     AssertNotNull('userEntry inside FormRow found', ueW);
-    AssertTrue('userEntry is TFtEntry', ueW is TFtEntry);
-    AssertEquals('userEntry text is admin', 'admin', TFtEntry(ueW).Text);
+    AssertTrue('userEntry is TFtTextInput', ueW is TFtTextInput);
+    AssertEquals('userEntry text is admin', 'admin', TFtTextInput(ueW).Text);
 
     // 8. TreeView
     tvW := win.FindWidget('myTree');
@@ -1768,9 +1768,9 @@ begin
 
     // 10. PopupMenu
     pmW := win.FindWidget('myPopup');
-    AssertNotNull('PopupMenu found', pmW);
-    AssertTrue('is TFtPopupMenu', pmW is TFtPopupMenu);
-    pm := TFtPopupMenu(pmW);
+    AssertNotNull('ContextMenu found', pmW);
+    AssertTrue('is TFtContextMenu', pmW is TFtContextMenu);
+    pm := TFtContextMenu(pmW);
     AssertEquals('ItemCount is 3', 3, pm.ItemCount);
     AssertEquals('Item 0 caption is Copy', 'Copy', pm.Items[0].Text);
     AssertEquals('Item 0 shortcut is Ctrl+C', 'Ctrl+C', pm.Items[0].Shortcut);
@@ -1796,12 +1796,12 @@ procedure TFTMLIntegrationTest.TestFTMLEntryCursorPositionPreservedOnEdit();
 var
   win: TFtFTMLWindow;
   w: TFtWidget;
-  entry: TFtEntry;
+  entry: TFtTextInput;
 const
   SRC =
     'Window {' + LineEnding +
     '  id: mainWindow;' + LineEnding +
-    '  Entry {' + LineEnding +
+    '  TextInput {' + LineEnding +
     '    id: testInput;' + LineEnding +
     '    width: 250; height: 32;' + LineEnding +
     '    text: "abcdefgh";' + LineEnding +
@@ -1813,9 +1813,9 @@ begin
     AssertNotNull('FTML root item should load', win.LoadString(SRC));
     w := win.FindWidget('testInput');
     AssertNotNull('testInput widget should exist', w);
-    AssertTrue('testInput must be TFtEntry', w is TFtEntry);
+    AssertTrue('testInput must be TFtTextInput', w is TFtTextInput);
 
-    entry := TFtEntry(w);
+    entry := TFtTextInput(w);
     AssertEquals('Initial entry text matches FTML', 'abcdefgh', entry.Text);
 
     // Set cursor to position 3 (between 'c' and 'd')
@@ -1900,7 +1900,7 @@ const
     '      MenuItem { id: miCut; text: "Cut"; shortcut: "Ctrl+X"; enabled: false; }' + LineEnding +
     '    }' + LineEnding +
     '  }' + LineEnding +
-    '  PopupMenu {' + LineEnding +
+    '  ContextMenu {' + LineEnding +
     '    id: ctx;' + LineEnding +
     '    MenuItem { id: miOpen; text: "Open"; enabled: true; }' + LineEnding +
     '    MenuItem { id: miCheck; text: "Lock"; checkable: true; checked: true; enabled: false; }' + LineEnding +

@@ -3,7 +3,7 @@
 {   Floria Toolkit (Ft) — Object Pascal Creative & Canvas Widgets          }
 {                                                                          }
 {   Provides TFtDrawingArea (interactive vector canvas), TFtRuler,         }
-{   TFtNumberScrubber, and TFtCamera2D pan/zoom viewport camera.           }
+{   TFtScrubber, and TFtCamera2D pan/zoom viewport camera.           }
 {                                                                          }
 {   Copyright (c) 2026 Dio Affriza                                         }
 {   SPDX-License-Identifier: MPL-2.0                                       }
@@ -23,7 +23,7 @@ type
   { Forward Declarations }
   TFtDrawingArea = class;
   TFtRuler = class;
-  TFtNumberScrubber = class;
+  TFtScrubber = class;
   TFtCamera2D = class;
 
   { Event Signatures }
@@ -123,8 +123,8 @@ type
     property OnCreateGuide: TFtRulerGuideEvent read FOnCreateGuide write SetOnCreateGuide;
   end;
 
-  { TFtNumberScrubber — Numeric drag scrubber control }
-  TFtNumberScrubber = class(TFtWidget)
+  { TFtScrubber — Numeric drag scrubber control }
+  TFtScrubber = class(TFtWidget)
   private
     FOnChange: TFtScrubberChangeEvent;
 
@@ -266,7 +266,7 @@ end;
 procedure ScrubberChangeDispatcher(AWidget: Pointer; ANewValue: Double; AUserData: Pointer); cdecl;
 begin
   if AUserData <> nil then
-    TFtNumberScrubber(AUserData).DoChange(ANewValue);
+    TFtScrubber(AUserData).DoChange(ANewValue);
 end;
 
 { TFtDrawingArea }
@@ -511,89 +511,89 @@ begin
     FOnCreateGuide(Self, AWorldPos);
 end;
 
-{ TFtNumberScrubber }
+{ TFtScrubber }
 
-constructor TFtNumberScrubber.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const ALabel: string = '');
+constructor TFtScrubber.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const ALabel: string = '');
 var
   pHandle, h: Pointer;
 begin
   inherited Create(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_number_scrubber_create) then
-    h := ft_number_scrubber_create(pHandle, AX, AY, AW, AH, PChar(ALabel))
+  if Assigned(ft_scrubber_create) then
+    h := ft_scrubber_create(pHandle, AX, AY, AW, AH, PChar(ALabel))
   else
     h := nil;
   SetHandle(h, True);
 end;
 
-procedure TFtNumberScrubber.SetRange(AMinVal, AMaxVal: Double);
+procedure TFtScrubber.SetRange(AMinVal, AMaxVal: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_number_scrubber_set_range) then
-    ft_number_scrubber_set_range(Handle, AMinVal, AMaxVal);
+  if (Handle <> nil) and Assigned(ft_scrubber_set_range) then
+    ft_scrubber_set_range(Handle, AMinVal, AMaxVal);
 end;
 
-function TFtNumberScrubber.GetMin: Double;
+function TFtScrubber.GetMin: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_number_scrubber_get_min) then
-    Result := ft_number_scrubber_get_min(Handle)
+  if (Handle <> nil) and Assigned(ft_scrubber_get_min) then
+    Result := ft_scrubber_get_min(Handle)
   else
     Result := 0.0;
 end;
 
-function TFtNumberScrubber.GetMax: Double;
+function TFtScrubber.GetMax: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_number_scrubber_get_max) then
-    Result := ft_number_scrubber_get_max(Handle)
+  if (Handle <> nil) and Assigned(ft_scrubber_get_max) then
+    Result := ft_scrubber_get_max(Handle)
   else
     Result := 0.0;
 end;
 
-function TFtNumberScrubber.GetValue: Double;
+function TFtScrubber.GetValue: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_number_scrubber_get_value) then
-    Result := ft_number_scrubber_get_value(Handle)
+  if (Handle <> nil) and Assigned(ft_scrubber_get_value) then
+    Result := ft_scrubber_get_value(Handle)
   else
     Result := 0.0;
 end;
 
-procedure TFtNumberScrubber.SetValue(AValue: Double);
+procedure TFtScrubber.SetValue(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_number_scrubber_set_value) then
-    ft_number_scrubber_set_value(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_scrubber_set_value) then
+    ft_scrubber_set_value(Handle, AValue);
 end;
 
-procedure TFtNumberScrubber.SetStep(AValue: Double);
+procedure TFtScrubber.SetStep(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_number_scrubber_set_step) then
-    ft_number_scrubber_set_step(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_scrubber_set_step) then
+    ft_scrubber_set_step(Handle, AValue);
 end;
 
-procedure TFtNumberScrubber.SetDecimals(AValue: Integer);
+procedure TFtScrubber.SetDecimals(AValue: Integer);
 begin
-  if (Handle <> nil) and Assigned(ft_number_scrubber_set_decimals) then
-    ft_number_scrubber_set_decimals(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_scrubber_set_decimals) then
+    ft_scrubber_set_decimals(Handle, AValue);
 end;
 
-procedure TFtNumberScrubber.SetSuffix(const AValue: string);
+procedure TFtScrubber.SetSuffix(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_number_scrubber_set_suffix) then
-    ft_number_scrubber_set_suffix(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_scrubber_set_suffix) then
+    ft_scrubber_set_suffix(Handle, PChar(AValue));
 end;
 
-procedure TFtNumberScrubber.SetPrefix(const AValue: string);
+procedure TFtScrubber.SetPrefix(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_number_scrubber_set_prefix) then
-    ft_number_scrubber_set_prefix(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_scrubber_set_prefix) then
+    ft_scrubber_set_prefix(Handle, PChar(AValue));
 end;
 
-procedure TFtNumberScrubber.SetOnChange(AValue: TFtScrubberChangeEvent);
+procedure TFtScrubber.SetOnChange(AValue: TFtScrubberChangeEvent);
 begin
   FOnChange := AValue;
-  if (Handle <> nil) and Assigned(ft_number_scrubber_on_change) then
-    ft_number_scrubber_on_change(Handle, @ScrubberChangeDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_scrubber_on_change) then
+    ft_scrubber_on_change(Handle, @ScrubberChangeDispatcher, Self);
 end;
 
-procedure TFtNumberScrubber.DoChange(ANewValue: Double);
+procedure TFtScrubber.DoChange(ANewValue: Double);
 begin
   if Assigned(FOnChange) then
     FOnChange(Self, ANewValue);

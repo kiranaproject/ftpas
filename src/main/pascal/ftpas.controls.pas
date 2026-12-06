@@ -30,7 +30,7 @@ type
   TFtCheckBox = class;
   TFtRadioButton = class;
   TFtLabel = class;
-  TFtEntry = class;
+  TFtTextInput = class;
   TFtTextArea = class;
   TFtComboBox = class;
   TFtSlider = class;
@@ -38,7 +38,7 @@ type
   TFtImage = class;
   TFtScrollBar = class;
   TFtPathBar = class;
-  TFtUrlEntry = class;
+  TFtUrlBar = class;
   TFtSegmentedControl = class;
 
   { Event Signatures }
@@ -291,8 +291,8 @@ type
     property WordWrap: Boolean read GetWordWrap write SetWordWrap;
   end;
 
-  { TFtEntry — Single-line text input field }
-  TFtEntry = class(TFtContainer)
+  { TFtTextInput — Single-line text input field }
+  TFtTextInput = class(TFtContainer)
   private
     FOnChange: TFtTextChangeEvent;
     FOnSubmit: TFtTextSubmitEvent;
@@ -616,8 +616,8 @@ type
     property OnModeChange: TFtPathModeChangeEvent read FOnModeChange write SetOnModeChange;
   end;
 
-  { TFtUrlEntry — Omnibox browser URL entry with security badges }
-  TFtUrlEntry = class(TFtContainer)
+  { TFtUrlBar — Omnibox browser URL entry with security badges }
+  TFtUrlBar = class(TFtContainer)
   private
     FOnSubmit: TFtUrlSubmitEvent;
     FOnSecurityClick: TFtUrlSecurityEvent;
@@ -722,13 +722,13 @@ end;
 procedure EntryChangeDispatcher(AWidget: Pointer; AText: PChar; AUserData: Pointer); cdecl;
 begin
   if AUserData <> nil then
-    TFtEntry(AUserData).DoChange(StrPas(AText));
+    TFtTextInput(AUserData).DoChange(StrPas(AText));
 end;
 
 procedure EntrySubmitDispatcher(AWidget: Pointer; AText: PChar; AUserData: Pointer); cdecl;
 begin
   if AUserData <> nil then
-    TFtEntry(AUserData).DoSubmit(StrPas(AText));
+    TFtTextInput(AUserData).DoSubmit(StrPas(AText));
 end;
 
 procedure TextAreaChangeDispatcher(AWidget: Pointer; AText: PChar; AUserData: Pointer); cdecl;
@@ -776,19 +776,19 @@ end;
 procedure UrlSubmitDispatcher(AWidget: Pointer; AUrl: PChar; AUserData: Pointer); cdecl;
 begin
   if AUserData <> nil then
-    TFtUrlEntry(AUserData).DoSubmit(StrPas(AUrl));
+    TFtUrlBar(AUserData).DoSubmit(StrPas(AUrl));
 end;
 
 procedure UrlSecurityDispatcher(AWidget: Pointer; ASecurity: cint32; AUserData: Pointer); cdecl;
 begin
   if AUserData <> nil then
-    TFtUrlEntry(AUserData).DoSecurityClick(TFtUrlSecurityState(ASecurity));
+    TFtUrlBar(AUserData).DoSecurityClick(TFtUrlSecurityState(ASecurity));
 end;
 
 procedure UrlBookmarkDispatcher(AWidget: Pointer; ABookmarked: cint32; AUserData: Pointer); cdecl;
 begin
   if AUserData <> nil then
-    TFtUrlEntry(AUserData).DoBookmarkClick(ABookmarked <> 0);
+    TFtUrlBar(AUserData).DoBookmarkClick(ABookmarked <> 0);
 end;
 
 { TFtButton }
@@ -1556,143 +1556,143 @@ begin
     ft_label_copy(Handle);
 end;
 
-{ TFtEntry }
+{ TFtTextInput }
 
-constructor TFtEntry.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const AText: string = '');
+constructor TFtTextInput.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const AText: string = '');
 var
   pHandle, h: Pointer;
 begin
   CreateRaw(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_entry_create) then
-    h := ft_entry_create(pHandle, AX, AY, AW, AH, PChar(AText))
+  if Assigned(ft_text_input_create) then
+    h := ft_text_input_create(pHandle, AX, AY, AW, AH, PChar(AText))
   else
     h := nil;
   SetHandle(h, True);
 end;
 
-function TFtEntry.GetText: string;
+function TFtTextInput.GetText: string;
 begin
-  if (Handle <> nil) and Assigned(ft_entry_get_text) then
-    Result := StrPas(ft_entry_get_text(Handle))
+  if (Handle <> nil) and Assigned(ft_text_input_get_text) then
+    Result := StrPas(ft_text_input_get_text(Handle))
   else
     Result := '';
 end;
 
-procedure TFtEntry.SetText(const AValue: string);
+procedure TFtTextInput.SetText(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_entry_set_text) then
-    ft_entry_set_text(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_text_input_set_text) then
+    ft_text_input_set_text(Handle, PChar(AValue));
 end;
 
-function TFtEntry.GetPlaceholder: string;
+function TFtTextInput.GetPlaceholder: string;
 begin
-  if (Handle <> nil) and Assigned(ft_entry_get_placeholder) then
-    Result := StrPas(ft_entry_get_placeholder(Handle))
+  if (Handle <> nil) and Assigned(ft_text_input_get_placeholder) then
+    Result := StrPas(ft_text_input_get_placeholder(Handle))
   else
     Result := '';
 end;
 
-procedure TFtEntry.SetPlaceholder(const AValue: string);
+procedure TFtTextInput.SetPlaceholder(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_entry_set_placeholder) then
-    ft_entry_set_placeholder(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_text_input_set_placeholder) then
+    ft_text_input_set_placeholder(Handle, PChar(AValue));
 end;
 
-function TFtEntry.GetReadOnly: Boolean;
+function TFtTextInput.GetReadOnly: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_entry_get_readonly) then
-    Result := (ft_entry_get_readonly(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_text_input_get_readonly) then
+    Result := (ft_text_input_get_readonly(Handle) <> 0)
   else
     Result := False;
 end;
 
-procedure TFtEntry.SetReadOnly(AValue: Boolean);
+procedure TFtTextInput.SetReadOnly(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_entry_set_readonly) then
-    ft_entry_set_readonly(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_text_input_set_readonly) then
+    ft_text_input_set_readonly(Handle, Ord(AValue));
 end;
 
-function TFtEntry.GetCornerRadius: Double;
+function TFtTextInput.GetCornerRadius: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_entry_get_corner_radius) then
-    Result := ft_entry_get_corner_radius(Handle)
+  if (Handle <> nil) and Assigned(ft_text_input_get_corner_radius) then
+    Result := ft_text_input_get_corner_radius(Handle)
   else
     Result := 0.0;
 end;
 
-procedure TFtEntry.SetCornerRadius(AValue: Double);
+procedure TFtTextInput.SetCornerRadius(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_entry_set_corner_radius) then
-    ft_entry_set_corner_radius(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_text_input_set_corner_radius) then
+    ft_text_input_set_corner_radius(Handle, AValue);
 end;
 
-function TFtEntry.GetCursorPos: Integer;
+function TFtTextInput.GetCursorPos: Integer;
 begin
-  if (Handle <> nil) and Assigned(ft_entry_get_cursor_pos) then
-    Result := ft_entry_get_cursor_pos(Handle)
+  if (Handle <> nil) and Assigned(ft_text_input_get_cursor_pos) then
+    Result := ft_text_input_get_cursor_pos(Handle)
   else
     Result := 0;
 end;
 
-procedure TFtEntry.SetCursorPos(AValue: Integer);
+procedure TFtTextInput.SetCursorPos(AValue: Integer);
 begin
-  if (Handle <> nil) and Assigned(ft_entry_set_cursor_pos) then
-    ft_entry_set_cursor_pos(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_text_input_set_cursor_pos) then
+    ft_text_input_set_cursor_pos(Handle, AValue);
 end;
 
-function TFtEntry.GetIsPassword: Boolean;
+function TFtTextInput.GetIsPassword: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_entry_get_is_password) then
-    Result := (ft_entry_get_is_password(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_text_input_get_is_password) then
+    Result := (ft_text_input_get_is_password(Handle) <> 0)
   else
     Result := False;
 end;
 
-procedure TFtEntry.SetIsPassword(AValue: Boolean);
+procedure TFtTextInput.SetIsPassword(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_entry_set_is_password) then
+  if (Handle <> nil) and Assigned(ft_text_input_set_is_password) then
   begin
     if AValue then
-      ft_entry_set_is_password(Handle, 1)
+      ft_text_input_set_is_password(Handle, 1)
     else
-      ft_entry_set_is_password(Handle, 0);
+      ft_text_input_set_is_password(Handle, 0);
   end;
 end;
 
-procedure TFtEntry.SelectAll();
+procedure TFtTextInput.SelectAll();
 begin
-  if (Handle <> nil) and Assigned(ft_entry_select_all) then
-    ft_entry_select_all(Handle);
+  if (Handle <> nil) and Assigned(ft_text_input_select_all) then
+    ft_text_input_select_all(Handle);
 end;
 
-procedure TFtEntry.ClearSelection();
+procedure TFtTextInput.ClearSelection();
 begin
-  if (Handle <> nil) and Assigned(ft_entry_clear_selection) then
-    ft_entry_clear_selection(Handle);
+  if (Handle <> nil) and Assigned(ft_text_input_clear_selection) then
+    ft_text_input_clear_selection(Handle);
 end;
 
-procedure TFtEntry.SetOnChange(AValue: TFtTextChangeEvent);
+procedure TFtTextInput.SetOnChange(AValue: TFtTextChangeEvent);
 begin
   FOnChange := AValue;
-  if (Handle <> nil) and Assigned(ft_entry_on_change) then
-    ft_entry_on_change(Handle, @EntryChangeDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_text_input_on_change) then
+    ft_text_input_on_change(Handle, @EntryChangeDispatcher, Self);
 end;
 
-procedure TFtEntry.SetOnSubmit(AValue: TFtTextSubmitEvent);
+procedure TFtTextInput.SetOnSubmit(AValue: TFtTextSubmitEvent);
 begin
   FOnSubmit := AValue;
-  if (Handle <> nil) and Assigned(ft_entry_on_submit) then
-    ft_entry_on_submit(Handle, @EntrySubmitDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_text_input_on_submit) then
+    ft_text_input_on_submit(Handle, @EntrySubmitDispatcher, Self);
 end;
 
-procedure TFtEntry.DoChange(const AText: string);
+procedure TFtTextInput.DoChange(const AText: string);
 begin
   if Assigned(FOnChange) then
     FOnChange(Self, AText);
 end;
 
-procedure TFtEntry.DoSubmit(const AText: string);
+procedure TFtTextInput.DoSubmit(const AText: string);
 begin
   if Assigned(FOnSubmit) then
     FOnSubmit(Self, AText);
@@ -2704,181 +2704,181 @@ begin
     FOnModeChange(Self, AMode);
 end;
 
-{ TFtUrlEntry }
+{ TFtUrlBar }
 
-constructor TFtUrlEntry.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const AInitialUrl: string = '');
+constructor TFtUrlBar.Create(AParent: TFtWidget; AX, AY, AW, AH: Integer; const AInitialUrl: string = '');
 var
   pHandle, h: Pointer;
 begin
   CreateRaw(AParent);
   if AParent <> nil then pHandle := AParent.Handle else pHandle := nil;
-  if Assigned(ft_url_entry_create) then
-    h := ft_url_entry_create(pHandle, AX, AY, AW, AH, PChar(AInitialUrl))
+  if Assigned(ft_url_bar_create) then
+    h := ft_url_bar_create(pHandle, AX, AY, AW, AH, PChar(AInitialUrl))
   else
     h := nil;
   SetHandle(h, True);
 end;
 
-function TFtUrlEntry.GetUrl: string;
+function TFtUrlBar.GetUrl: string;
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_get_url) then
-    Result := StrPas(ft_url_entry_get_url(Handle))
+  if (Handle <> nil) and Assigned(ft_url_bar_get_url) then
+    Result := StrPas(ft_url_bar_get_url(Handle))
   else
     Result := '';
 end;
 
-procedure TFtUrlEntry.SetUrl(const AValue: string);
+procedure TFtUrlBar.SetUrl(const AValue: string);
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_set_url) then
-    ft_url_entry_set_url(Handle, PChar(AValue));
+  if (Handle <> nil) and Assigned(ft_url_bar_set_url) then
+    ft_url_bar_set_url(Handle, PChar(AValue));
 end;
 
-function TFtUrlEntry.GetSecurityState: TFtUrlSecurityState;
+function TFtUrlBar.GetSecurityState: TFtUrlSecurityState;
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_get_security_state) then
-    Result := TFtUrlSecurityState(ft_url_entry_get_security_state(Handle))
+  if (Handle <> nil) and Assigned(ft_url_bar_get_security_state) then
+    Result := TFtUrlSecurityState(ft_url_bar_get_security_state(Handle))
   else
     Result := ftussSecure;
 end;
 
-procedure TFtUrlEntry.SetSecurityState(AValue: TFtUrlSecurityState);
+procedure TFtUrlBar.SetSecurityState(AValue: TFtUrlSecurityState);
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_set_security_state) then
-    ft_url_entry_set_security_state(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_url_bar_set_security_state) then
+    ft_url_bar_set_security_state(Handle, Ord(AValue));
 end;
 
-function TFtUrlEntry.GetBookmarked: Boolean;
+function TFtUrlBar.GetBookmarked: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_get_bookmarked) then
-    Result := (ft_url_entry_get_bookmarked(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_url_bar_get_bookmarked) then
+    Result := (ft_url_bar_get_bookmarked(Handle) <> 0)
   else
     Result := False;
 end;
 
-procedure TFtUrlEntry.SetBookmarked(AValue: Boolean);
+procedure TFtUrlBar.SetBookmarked(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_set_bookmarked) then
-    ft_url_entry_set_bookmarked(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_url_bar_set_bookmarked) then
+    ft_url_bar_set_bookmarked(Handle, Ord(AValue));
 end;
 
-function TFtUrlEntry.GetShowSecurityChip: Boolean;
+function TFtUrlBar.GetShowSecurityChip: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_get_show_security_chip) then
-    Result := (ft_url_entry_get_show_security_chip(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_url_bar_get_show_security_chip) then
+    Result := (ft_url_bar_get_show_security_chip(Handle) <> 0)
   else
     Result := True;
 end;
 
-procedure TFtUrlEntry.SetShowSecurityChip(AValue: Boolean);
+procedure TFtUrlBar.SetShowSecurityChip(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_set_show_security_chip) then
-    ft_url_entry_set_show_security_chip(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_url_bar_set_show_security_chip) then
+    ft_url_bar_set_show_security_chip(Handle, Ord(AValue));
 end;
 
-function TFtUrlEntry.GetShowSecurityBadgeText: Boolean;
+function TFtUrlBar.GetShowSecurityBadgeText: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_get_show_security_badge_text) then
-    Result := (ft_url_entry_get_show_security_badge_text(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_url_bar_get_show_security_badge_text) then
+    Result := (ft_url_bar_get_show_security_badge_text(Handle) <> 0)
   else
     Result := True;
 end;
 
-procedure TFtUrlEntry.SetShowSecurityBadgeText(AValue: Boolean);
+procedure TFtUrlBar.SetShowSecurityBadgeText(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_set_show_security_badge_text) then
-    ft_url_entry_set_show_security_badge_text(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_url_bar_set_show_security_badge_text) then
+    ft_url_bar_set_show_security_badge_text(Handle, Ord(AValue));
 end;
 
-function TFtUrlEntry.GetShowBookmarkButton: Boolean;
+function TFtUrlBar.GetShowBookmarkButton: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_get_show_bookmark_button) then
-    Result := (ft_url_entry_get_show_bookmark_button(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_url_bar_get_show_bookmark_button) then
+    Result := (ft_url_bar_get_show_bookmark_button(Handle) <> 0)
   else
     Result := True;
 end;
 
-procedure TFtUrlEntry.SetShowBookmarkButton(AValue: Boolean);
+procedure TFtUrlBar.SetShowBookmarkButton(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_set_show_bookmark_button) then
-    ft_url_entry_set_show_bookmark_button(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_url_bar_set_show_bookmark_button) then
+    ft_url_bar_set_show_bookmark_button(Handle, Ord(AValue));
 end;
 
-function TFtUrlEntry.GetAutoPrefixHttps: Boolean;
+function TFtUrlBar.GetAutoPrefixHttps: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_get_auto_prefix_https) then
-    Result := (ft_url_entry_get_auto_prefix_https(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_url_bar_get_auto_prefix_https) then
+    Result := (ft_url_bar_get_auto_prefix_https(Handle) <> 0)
   else
     Result := True;
 end;
 
-procedure TFtUrlEntry.SetAutoPrefixHttps(AValue: Boolean);
+procedure TFtUrlBar.SetAutoPrefixHttps(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_set_auto_prefix_https) then
-    ft_url_entry_set_auto_prefix_https(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_url_bar_set_auto_prefix_https) then
+    ft_url_bar_set_auto_prefix_https(Handle, Ord(AValue));
 end;
 
-function TFtUrlEntry.GetCornerRadius: Double;
+function TFtUrlBar.GetCornerRadius: Double;
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_get_corner_radius) then
-    Result := ft_url_entry_get_corner_radius(Handle)
+  if (Handle <> nil) and Assigned(ft_url_bar_get_corner_radius) then
+    Result := ft_url_bar_get_corner_radius(Handle)
   else
     Result := -1.0;
 end;
 
-procedure TFtUrlEntry.SetCornerRadius(AValue: Double);
+procedure TFtUrlBar.SetCornerRadius(AValue: Double);
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_set_corner_radius) then
-    ft_url_entry_set_corner_radius(Handle, AValue);
+  if (Handle <> nil) and Assigned(ft_url_bar_set_corner_radius) then
+    ft_url_bar_set_corner_radius(Handle, AValue);
 end;
 
-function TFtUrlEntry.GetEditing: Boolean;
+function TFtUrlBar.GetEditing: Boolean;
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_get_editing) then
-    Result := (ft_url_entry_get_editing(Handle) <> 0)
+  if (Handle <> nil) and Assigned(ft_url_bar_get_editing) then
+    Result := (ft_url_bar_get_editing(Handle) <> 0)
   else
     Result := False;
 end;
 
-procedure TFtUrlEntry.SetEditing(AValue: Boolean);
+procedure TFtUrlBar.SetEditing(AValue: Boolean);
 begin
-  if (Handle <> nil) and Assigned(ft_url_entry_set_editing) then
-    ft_url_entry_set_editing(Handle, Ord(AValue));
+  if (Handle <> nil) and Assigned(ft_url_bar_set_editing) then
+    ft_url_bar_set_editing(Handle, Ord(AValue));
 end;
 
-procedure TFtUrlEntry.SetOnSubmit(AValue: TFtUrlSubmitEvent);
+procedure TFtUrlBar.SetOnSubmit(AValue: TFtUrlSubmitEvent);
 begin
   FOnSubmit := AValue;
-  if (Handle <> nil) and Assigned(ft_url_entry_on_submit) then
-    ft_url_entry_on_submit(Handle, @UrlSubmitDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_url_bar_on_submit) then
+    ft_url_bar_on_submit(Handle, @UrlSubmitDispatcher, Self);
 end;
 
-procedure TFtUrlEntry.SetOnSecurityClick(AValue: TFtUrlSecurityEvent);
+procedure TFtUrlBar.SetOnSecurityClick(AValue: TFtUrlSecurityEvent);
 begin
   FOnSecurityClick := AValue;
-  if (Handle <> nil) and Assigned(ft_url_entry_on_security_click) then
-    ft_url_entry_on_security_click(Handle, @UrlSecurityDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_url_bar_on_security_click) then
+    ft_url_bar_on_security_click(Handle, @UrlSecurityDispatcher, Self);
 end;
 
-procedure TFtUrlEntry.SetOnBookmarkClick(AValue: TFtUrlBookmarkEvent);
+procedure TFtUrlBar.SetOnBookmarkClick(AValue: TFtUrlBookmarkEvent);
 begin
   FOnBookmarkClick := AValue;
-  if (Handle <> nil) and Assigned(ft_url_entry_on_bookmark_click) then
-    ft_url_entry_on_bookmark_click(Handle, @UrlBookmarkDispatcher, Self);
+  if (Handle <> nil) and Assigned(ft_url_bar_on_bookmark_click) then
+    ft_url_bar_on_bookmark_click(Handle, @UrlBookmarkDispatcher, Self);
 end;
 
-procedure TFtUrlEntry.DoSubmit(const AUrl: string);
+procedure TFtUrlBar.DoSubmit(const AUrl: string);
 begin
   if Assigned(FOnSubmit) then
     FOnSubmit(Self, AUrl);
 end;
 
-procedure TFtUrlEntry.DoSecurityClick(ASecurityState: TFtUrlSecurityState);
+procedure TFtUrlBar.DoSecurityClick(ASecurityState: TFtUrlSecurityState);
 begin
   if Assigned(FOnSecurityClick) then
     FOnSecurityClick(Self, ASecurityState);
 end;
 
-procedure TFtUrlEntry.DoBookmarkClick(ABookmarked: Boolean);
+procedure TFtUrlBar.DoBookmarkClick(ABookmarked: Boolean);
 begin
   if Assigned(FOnBookmarkClick) then
     FOnBookmarkClick(Self, ABookmarked);

@@ -18,11 +18,11 @@ Dynamic loader and C ABI function pointer declarations for `libft.so`.
   - Window creation, X11/EGL properties, Extended Client Area, struts, and X11 XDND drag/drop (`ft_window_*`)
   - Widget geometry, style/CSS, focus, hints, flexbox, and 2D grid traits (`ft_widget_*`)
   - Bitmaps and 2D vector canvas (`ft_bitmap_*`, `ft_canvas_*`)
-  - Controls (`ft_button_*`, `ft_window_button_*`, `ft_switch_*`, `ft_checkbox_*`, `ft_radio_*`, `ft_label_*`, `ft_entry_*`, `ft_textarea_*`, `ft_combobox_*`, `ft_segmented_*`, `ft_slider_*`, `ft_progressbar_*`, `ft_image_*`, `ft_scrollbar_*`, `ft_pathbar_*`, `ft_url_entry_*`)
+  - Controls (`ft_button_*`, `ft_window_button_*`, `ft_switch_*`, `ft_checkbox_*`, `ft_radio_*`, `ft_label_*`, `ft_text_input_*`, `ft_textarea_*`, `ft_combobox_*`, `ft_segmented_*`, `ft_slider_*`, `ft_progressbar_*`, `ft_image_*`, `ft_scrollbar_*`, `ft_pathbar_*`, `ft_url_bar_*`)
   - Layouts and containers (`ft_container_*`, `ft_panel_*`, `ft_flexbox_*`, `ft_spacer_*`, `ft_floating_bar_*`, `ft_grid_*`, `ft_form_grid_*`, `ft_splitter_*`, `ft_notebook_*`, `ft_tab_page_*`, `ft_size_group_*`)
   - Data views (`ft_tree_*`, `ft_tree_node_*`, `ft_table_*`, `ft_icon_view_*`)
-  - Menus and dialogs (`ft_main_menu_*`, `ft_popup_menu_*`, `ft_menu_item_*`, `ft_file_dialog_*`, `ft_message_dialog_*`)
-  - Creative suite and GPU batching (`ft_drawing_area_*`, `ft_ruler_*`, `ft_number_scrubber_*`, `ft_camera2d_*`, `ft_gpu_*`, `ft_batch_*`, `ft_tessmesh_*`, `ft_tessellator_*`, `ft_renderer_*`)
+  - Menus and dialogs (`ft_main_menu_*`, `ft_context_menu_*`, `ft_menu_item_*`, `ft_file_dialog_*`, `ft_message_dialog_*`)
+  - Creative suite and GPU batching (`ft_drawing_area_*`, `ft_ruler_*`, `ft_scrubber_*`, `ft_camera2d_*`, `ft_gpu_*`, `ft_batch_*`, `ft_tessmesh_*`, `ft_tessellator_*`, `ft_renderer_*`)
 
 For C signature semantics, refer to [ftpas.api.pas](../src/main/pascal/ftpas.api.pas) and `floria-toolkit/docs/api-reference.md`.
 
@@ -35,7 +35,7 @@ Typed enumerations and geometry/color records wrapping `ftpas.api` integer const
 - **Enumerations**:
   - `TFtButtonState`: `ftbsNormal`, `ftbsHovered`, `ftbsPressed`
   - `TFtCursorType`: `ftcDefault`, `ftcIBeam`, `ftcSizeH`, `ftcSizeV`, `ftcHand`, `ftcCrosshair`, `ftcMove`
-  - `TFtWindowType`: `ftwtNormal`, `ftwtDialog`, `ftwtPopupMenu`, `ftwtDropdownMenu`, `ftwtTooltip`, `ftwtUtility`, `ftwtDock`, `ftwtDesktop`
+  - `TFtWindowType`: `ftwtNormal`, `ftwtDialog`, `ftwtContextMenu`, `ftwtDropdownMenu`, `ftwtTooltip`, `ftwtUtility`, `ftwtDock`, `ftwtDesktop`
   - `TFtAlignSelf`: `ftasAuto`, `ftasStretch`, `ftasStart`, `ftasCenter`, `ftasEnd`
   - `TFtButtonIconPosition`: `ftbipLeft`, `ftbipRight`, `ftbipTop`, `ftbipOnly`
   - `TFtWindowButtonKind`: `ftwbClose`, `ftwbMinimize`, `ftwbMaximize`, `ftwbRestore`, `ftwbShade`, `ftwbPin`, `ftwbMenu`, `ftwbAdd`
@@ -149,7 +149,7 @@ Standard interactive controls (`TFtWidget` / `TFtContainer` subclasses).
 - **`TFtCheckBox`**: `Text`, `Checked`, `Toggle`, `CornerRadius`, `OnChange`.
 - **`TFtRadioButton`**: `Text`, `Checked`, `Group`, `OnChange`.
 - **`TFtLabel`**: `Text`, `Alignment`, `Selectable`, `SelectedText`, `WordWrap`, `SetColor`, `ResetColor`, `SelectAll`, `ClearSelection`, `Copy`.
-- **`TFtEntry`**: `Text`, `Placeholder`, `CursorPos`, `IsPassword`, `ReadOnly`, `CornerRadius`, `SelectAll`, `ClearSelection`, `OnChange`, `OnSubmit`.
+- **`TFtTextInput`**: `Text`, `Placeholder`, `CursorPos`, `IsPassword`, `ReadOnly`, `CornerRadius`, `SelectAll`, `ClearSelection`, `OnChange`, `OnSubmit`.
 - **`TFtTextArea`**: `Text`, `Placeholder`, `ReadOnly`, `CornerRadius`, `ScrollBarMode`, `OnChange`.
 - **`TFtComboBox`**: `AddItem`, `Clear`, `Popup`, `ItemCount`, `Items[]`, `SelectedIndex`, `SelectedText`, `Text`, `Placeholder`, `Editable`, `CornerRadius`, `OnChange`.
 - **`TFtSegmentedControl`**: `AddSegment`, `Clear`, `GetSegmentText`, `SetSegmentText`, `AttachToNotebook`, `SegmentCount`, `SelectedIndex`, `SelectedText`, `ItemsText`, `CornerRadius`, `OnSelect`.
@@ -158,7 +158,7 @@ Standard interactive controls (`TFtWidget` / `TFtContainer` subclasses).
 - **`TFtImage`**: `LoadFile`, `LoadMemory`, `LoadSVGFile`, `LoadSVGString`, `InvalidateCache`, `SetBitmap`, `GetBitmap`, `Play`, `Pause`, `Stop`, `ScaleMode`, `IsPlaying`, `FrameCount`, `CurrentFrame`, `AutoPlay`, `IsSVGAnimated`.
 - **`TFtScrollBar`**: `SetRange`, `Orientation`, `Value`, `Min`, `Max`, `PageSize`, `Step`, `CornerRadius`, `OnScroll`.
 - **`TFtPathBar`**: `SegmentAt`, `GetSegmentPath`, `SetDropHighlight`, `Path`, `Mode`, `ShowEditButton`, `RootDisplayName`, `CornerRadius`, `OnNavigate`, `OnModeChange`.
-- **`TFtUrlEntry`**: `Url`, `SecurityState`, `Bookmarked`, `ShowSecurityChip`, `ShowSecurityBadgeText`, `ShowBookmarkButton`, `AutoPrefixHttps`, `CornerRadius`, `Editing`, `OnSubmit`, `OnSecurityClick`, `OnBookmarkClick`.
+- **`TFtUrlBar`**: `Url`, `SecurityState`, `Bookmarked`, `ShowSecurityChip`, `ShowSecurityBadgeText`, `ShowBookmarkButton`, `AutoPrefixHttps`, `CornerRadius`, `Editing`, `OnSubmit`, `OnSecurityClick`, `OnBookmarkClick`.
 
 ---
 
@@ -197,7 +197,7 @@ Interactive drawing canvas, rulers, scrubbers, and 2D camera.
 
 - **`TFtDrawingArea`**: `Cursor`, `ClipToBounds`, `SetBounds`, `OnPaint`, `OnMouseDown`, `OnMouseUp`, `OnMouseMove`, `OnMouseWheel`, `OnMouseEnter`, `OnMouseLeave`, `OnKeyDown`, `OnKeyUp`, `OnResize`.
 - **`TFtRuler`**: `Create(AParent, Orientation, X, Y, W, H)`, `SetOriginAndScale`, `PointerPosition`, `UnitKind`, `ShowPointer`, `Thickness`, `OnCreateGuide`.
-- **`TFtNumberScrubber`**: `Create(AParent, X, Y, W, H, Label)`, `SetRange`, `Min`, `Max`, `Value`, `Step`, `Decimals`, `Suffix`, `Prefix`, `OnChange`.
+- **`TFtScrubber`**: `Create(AParent, X, Y, W, H, Label)`, `SetRange`, `Min`, `Max`, `Value`, `Step`, `Decimals`, `Suffix`, `Prefix`, `OnChange`.
 - **`TFtCamera2D`**: `Create(MinZoom, MaxZoom)`, `Reset`, `WorldToScreen`, `ScreenToWorld`, `ZoomAt`, `SetZoomAt`, `PanBy`, `FitRect`, `GetPan`, `SetPan`, `Handle`, `Zoom`, `Rotation`.
 
 ---
@@ -216,7 +216,7 @@ Modal file and message dialogs.
 Main menu bar and popup context menus.
 
 - **`TFtMenuItem`**: `Wrap`, `SetSubMenu`, `Handle`, `Text`, `Shortcut`, `Enabled`, `Checked`, `Checkable`, `Tag`, `OnClick`.
-- **`TFtPopupMenu`**: `Create(AParent)`, `AddItem`, `AddCheckItem`, `AddSeparator`, `AddSubMenu`, `Show(X, Y)`, `Close`, `Clear`, `ItemCount`, `Items[]`, `CornerRadius`.
+- **`TFtContextMenu`**: `Create(AParent)`, `AddItem`, `AddCheckItem`, `AddSeparator`, `AddSubMenu`, `Show(X, Y)`, `Close`, `Clear`, `ItemCount`, `Items[]`, `CornerRadius`.
 - **`TFtMainMenu`**: `Create(AWindow)`, `AddMenu`, `AddItem`, `Close`, `ItemCount`, `Items[]`.
 
 ---

@@ -3,7 +3,7 @@
 {   Floria Toolkit (ftpas) — Floating Navbar & Creative Canvas Example     }
 {                                                                          }
 {   Demonstrates TFtFloatingBar, TFtDrawingArea vector painting,           }
-{   TFtRuler, and TFtNumberScrubber in an idiomatic OOP design.            }
+{   TFtRuler, and TFtScrubber in an idiomatic OOP design.            }
 {                                                                          }
 {   Copyright (c) 2026 Dio Affriza                                         }
 {   SPDX-License-Identifier: MPL-2.0                                       }
@@ -24,7 +24,7 @@ type
     FRulerH: TFtRuler;
     FDrawingArea: TFtDrawingArea;
     FFloatingBar: TFtFloatingBar;
-    FScrubber: TFtNumberScrubber;
+    FScrubber: TFtScrubber;
     FStatusLabel: TFtLabel;
 
     FBtnHome: TFtButton;
@@ -72,7 +72,7 @@ begin
   FBtnGrid.OnClick := @HandleGridToggle;
 
   { Draggable Numeric Scrubber for Brush Radius }
-  FScrubber := TFtNumberScrubber.Create(FFloatingBar, 190, 8, 140, 36, 'Radius');
+  FScrubber := TFtScrubber.Create(FFloatingBar, 190, 8, 140, 36, 'Radius');
   FScrubber.SetRange(4.0, 80.0);
   FScrubber.Decimals := 1;
   FScrubber.Value := FBrushRadius;

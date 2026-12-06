@@ -57,7 +57,7 @@ During Pascal `TFtWidget.Destroy`:
 - **`TFtBitmap` (`ftpas.canvas`)**: `ReleaseHandle()` clears `FOwnsHandle := False` and returns `FHandle` when ownership of pixel buffers is transferred to C APIs or threads.
 - **`TFtFontRef` (`ftpas.font`)**: Always sets `FOwnsHandle := False` because `libft.so`'s font manager caches and owns font instances globally.
 - **`TFtTreeNode` (`ftpas.views`)**: Managed per-`TFtTreeView` via `ResolveNode` / `ReleaseNode` caches; `TFtTreeView.Destroy` clears cached node wrappers.
-- **`TFtMenuItem` (`ftpas.menus`)**: Non-widget handle wrapper (`FHandle`) created by `TFtPopupMenu` or `TFtMainMenu` methods (`Wrap`). In `floria-toolkit`, `TFtPopupMenu.Destroy` detaches its `FParentMenuItem.FSubMenu` pointer to avoid double-frees when parent/child menus tear down in either order.
+- **`TFtMenuItem` (`ftpas.menus`)**: Non-widget handle wrapper (`FHandle`) created by `TFtContextMenu` or `TFtMainMenu` methods (`Wrap`). In `floria-toolkit`, `TFtContextMenu.Destroy` detaches its `FParentMenuItem.FSubMenu` pointer to avoid double-frees when parent/child menus tear down in either order.
 
 ---
 

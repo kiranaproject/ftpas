@@ -89,7 +89,7 @@ type
   TFtCheckBox            = ftpas.controls.TFtCheckBox;
   TFtRadioButton         = ftpas.controls.TFtRadioButton;
   TFtLabel               = ftpas.controls.TFtLabel;
-  TFtEntry               = ftpas.controls.TFtEntry;
+  TFtTextInput               = ftpas.controls.TFtTextInput;
   TFtTextArea            = ftpas.controls.TFtTextArea;
   TFtComboBox            = ftpas.controls.TFtComboBox;
   TFtSlider              = ftpas.controls.TFtSlider;
@@ -97,7 +97,7 @@ type
   TFtImage               = ftpas.controls.TFtImage;
   TFtScrollBar           = ftpas.controls.TFtScrollBar;
   TFtPathBar             = ftpas.controls.TFtPathBar;
-  TFtUrlEntry            = ftpas.controls.TFtUrlEntry;
+  TFtUrlBar            = ftpas.controls.TFtUrlBar;
 
   { Layout Containers }
   TFtContainer           = ftpas.layouts.TFtContainer;
@@ -127,7 +127,7 @@ type
   { Creative Suite }
   TFtDrawingArea         = ftpas.creative.TFtDrawingArea;
   TFtRuler               = ftpas.creative.TFtRuler;
-  TFtNumberScrubber      = ftpas.creative.TFtNumberScrubber;
+  TFtScrubber      = ftpas.creative.TFtScrubber;
   TFtCamera2D            = ftpas.creative.TFtCamera2D;
 
   { Dialogs }
@@ -136,7 +136,7 @@ type
 
   { Menus }
   TFtMenuItem            = ftpas.menus.TFtMenuItem;
-  TFtPopupMenu           = ftpas.menus.TFtPopupMenu;
+  TFtContextMenu           = ftpas.menus.TFtContextMenu;
   TFtMainMenu            = ftpas.menus.TFtMainMenu;
 
   { GPU Acceleration }

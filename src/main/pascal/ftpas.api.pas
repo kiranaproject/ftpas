@@ -272,15 +272,15 @@ type
   TFtToggleCallback              = procedure(widget: TFtWidget; toggled: cint32; user_data: Pointer); cdecl;
   TFtWindowGLDrawCallback        = procedure(window: TFtWidget; width, height: cint32; user_data: Pointer); cdecl;
   TFtButtonPaintCallback         = procedure(button: TFtWidget; canvas: Pointer; x, y, w, h: Double; state: cint32; user_data: Pointer); cdecl;
-  TFtEntryChangeCallback         = procedure(widget: TFtWidget; text: PChar; user_data: Pointer); cdecl;
-  TFtEntrySubmitCallback         = procedure(widget: TFtWidget; text: PChar; user_data: Pointer); cdecl;
+  TFtTextInputChangeCallback         = procedure(widget: TFtWidget; text: PChar; user_data: Pointer); cdecl;
+  TFtTextInputSubmitCallback         = procedure(widget: TFtWidget; text: PChar; user_data: Pointer); cdecl;
   TFtTextAreaChangeCallback      = procedure(widget: TFtWidget; text: PChar; user_data: Pointer); cdecl;
   TFtPathBarNavigateCallback     = procedure(pathbar: TFtWidget; path: PChar; user_data: Pointer); cdecl;
   TFtPathBarModeChangeCallback   = procedure(pathbar: TFtWidget; mode: cint32; user_data: Pointer); cdecl;
-  TFtUrlEntrySubmitCallback      = procedure(url_entry: TFtWidget; url: PChar; user_data: Pointer); cdecl;
-  TFtUrlEntrySecurityClickCallback = procedure(url_entry: TFtWidget; security_state: cint32; user_data: Pointer); cdecl;
-  TFtUrlEntryBookmarkClickCallback = procedure(url_entry: TFtWidget; bookmarked: cint32; user_data: Pointer); cdecl;
-  TFtUrlEntryActionClickCallback = procedure(url_entry: TFtWidget; action_id: cint32; user_data: Pointer); cdecl;
+  TFtUrlBarSubmitCallback      = procedure(url_entry: TFtWidget; url: PChar; user_data: Pointer); cdecl;
+  TFtUrlBarSecurityClickCallback = procedure(url_entry: TFtWidget; security_state: cint32; user_data: Pointer); cdecl;
+  TFtUrlBarBookmarkClickCallback = procedure(url_entry: TFtWidget; bookmarked: cint32; user_data: Pointer); cdecl;
+  TFtUrlBarActionClickCallback = procedure(url_entry: TFtWidget; action_id: cint32; user_data: Pointer); cdecl;
   TFtScrollCallback              = procedure(widget: TFtWidget; value: Double; user_data: Pointer); cdecl;
   TFtCheckCallback               = procedure(widget: TFtWidget; checked: cint32; user_data: Pointer); cdecl;
   TFtRadioCallback               = procedure(widget: TFtWidget; checked: cint32; user_data: Pointer); cdecl;
@@ -533,23 +533,23 @@ var
   ft_clipboard_get_text: function(): PChar; cdecl;
 
   { Entry (LineEdit) }
-  ft_entry_create: function(parent: TFtWidget; x, y, w, h: cint32; text: PChar): TFtWidget; cdecl;
-  ft_entry_set_text: procedure(entry: TFtWidget; text: PChar); cdecl;
-  ft_entry_get_text: function(entry: TFtWidget): PChar; cdecl;
-  ft_entry_set_placeholder: procedure(entry: TFtWidget; placeholder: PChar); cdecl;
-  ft_entry_get_placeholder: function(entry: TFtWidget): PChar; cdecl;
-  ft_entry_set_readonly: procedure(entry: TFtWidget; readonly_mode: cint32); cdecl;
-  ft_entry_get_readonly: function(entry: TFtWidget): cint32; cdecl;
-  ft_entry_on_change: procedure(entry: TFtWidget; callback: TFtEntryChangeCallback; user_data: Pointer); cdecl;
-  ft_entry_on_submit: procedure(entry: TFtWidget; callback: TFtEntrySubmitCallback; user_data: Pointer); cdecl;
-  ft_entry_set_corner_radius: procedure(entry: TFtWidget; radius: Double); cdecl;
-  ft_entry_get_corner_radius: function(entry: TFtWidget): Double; cdecl;
-  ft_entry_select_all: procedure(entry: TFtWidget); cdecl;
-  ft_entry_clear_selection: procedure(entry: TFtWidget); cdecl;
-  ft_entry_get_cursor_pos: function(entry: TFtWidget): cint32; cdecl;
-  ft_entry_set_cursor_pos: procedure(entry: TFtWidget; pos: cint32); cdecl;
-  ft_entry_set_is_password: procedure(entry: TFtWidget; is_password: cint32); cdecl;
-  ft_entry_get_is_password: function(entry: TFtWidget): cint32; cdecl;
+  ft_text_input_create: function(parent: TFtWidget; x, y, w, h: cint32; text: PChar): TFtWidget; cdecl;
+  ft_text_input_set_text: procedure(entry: TFtWidget; text: PChar); cdecl;
+  ft_text_input_get_text: function(entry: TFtWidget): PChar; cdecl;
+  ft_text_input_set_placeholder: procedure(entry: TFtWidget; placeholder: PChar); cdecl;
+  ft_text_input_get_placeholder: function(entry: TFtWidget): PChar; cdecl;
+  ft_text_input_set_readonly: procedure(entry: TFtWidget; readonly_mode: cint32); cdecl;
+  ft_text_input_get_readonly: function(entry: TFtWidget): cint32; cdecl;
+  ft_text_input_on_change: procedure(entry: TFtWidget; callback: TFtTextInputChangeCallback; user_data: Pointer); cdecl;
+  ft_text_input_on_submit: procedure(entry: TFtWidget; callback: TFtTextInputSubmitCallback; user_data: Pointer); cdecl;
+  ft_text_input_set_corner_radius: procedure(entry: TFtWidget; radius: Double); cdecl;
+  ft_text_input_get_corner_radius: function(entry: TFtWidget): Double; cdecl;
+  ft_text_input_select_all: procedure(entry: TFtWidget); cdecl;
+  ft_text_input_clear_selection: procedure(entry: TFtWidget); cdecl;
+  ft_text_input_get_cursor_pos: function(entry: TFtWidget): cint32; cdecl;
+  ft_text_input_set_cursor_pos: procedure(entry: TFtWidget; pos: cint32); cdecl;
+  ft_text_input_set_is_password: procedure(entry: TFtWidget; is_password: cint32); cdecl;
+  ft_text_input_get_is_password: function(entry: TFtWidget): cint32; cdecl;
 
   { PathBar }
   ft_path_bar_create: function(parent: TFtWidget; x, y, w, h: cint32; initial_path: PChar): TFtWidget; cdecl;
@@ -559,7 +559,7 @@ var
   ft_path_bar_get_mode: function(pathbar: TFtWidget): cint32; cdecl;
   ft_path_bar_on_navigate: procedure(pathbar: TFtWidget; callback: TFtPathBarNavigateCallback; user_data: Pointer); cdecl;
   ft_path_bar_on_mode_change: procedure(pathbar: TFtWidget; callback: TFtPathBarModeChangeCallback; user_data: Pointer); cdecl;
-  ft_path_bar_get_entry: function(pathbar: TFtWidget): TFtWidget; cdecl;
+  ft_path_bar_get_input: function(pathbar: TFtWidget): TFtWidget; cdecl;
   ft_path_bar_set_show_edit_button: procedure(pathbar: TFtWidget; show_button: cint32); cdecl;
   ft_path_bar_get_show_edit_button: function(pathbar: TFtWidget): cint32; cdecl;
   ft_path_bar_set_root_display_name: procedure(pathbar: TFtWidget; display_name: PChar); cdecl;
@@ -571,30 +571,30 @@ var
   ft_path_bar_set_drop_highlight: procedure(pathbar: TFtWidget; index: cint32); cdecl;
 
   { UrlEntry }
-  ft_url_entry_create: function(parent: TFtWidget; x, y, w, h: cint32; initial_url: PChar): TFtWidget; cdecl;
-  ft_url_entry_set_url: procedure(url_entry: TFtWidget; url: PChar); cdecl;
-  ft_url_entry_get_url: function(url_entry: TFtWidget): PChar; cdecl;
-  ft_url_entry_set_security_state: procedure(url_entry: TFtWidget; security_state: cint32); cdecl;
-  ft_url_entry_get_security_state: function(url_entry: TFtWidget): cint32; cdecl;
-  ft_url_entry_set_bookmarked: procedure(url_entry: TFtWidget; bookmarked: cint32); cdecl;
-  ft_url_entry_get_bookmarked: function(url_entry: TFtWidget): cint32; cdecl;
-  ft_url_entry_set_show_security_chip: procedure(url_entry: TFtWidget; show_chip: cint32); cdecl;
-  ft_url_entry_get_show_security_chip: function(url_entry: TFtWidget): cint32; cdecl;
-  ft_url_entry_set_show_security_badge_text: procedure(url_entry: TFtWidget; show_badge_text: cint32); cdecl;
-  ft_url_entry_get_show_security_badge_text: function(url_entry: TFtWidget): cint32; cdecl;
-  ft_url_entry_set_show_bookmark_button: procedure(url_entry: TFtWidget; show_button: cint32); cdecl;
-  ft_url_entry_get_show_bookmark_button: function(url_entry: TFtWidget): cint32; cdecl;
-  ft_url_entry_set_auto_prefix_https: procedure(url_entry: TFtWidget; auto_prefix: cint32); cdecl;
-  ft_url_entry_get_auto_prefix_https: function(url_entry: TFtWidget): cint32; cdecl;
-  ft_url_entry_set_corner_radius: procedure(url_entry: TFtWidget; radius: Double); cdecl;
-  ft_url_entry_get_corner_radius: function(url_entry: TFtWidget): Double; cdecl;
-  ft_url_entry_set_editing: procedure(url_entry: TFtWidget; editing: cint32); cdecl;
-  ft_url_entry_get_editing: function(url_entry: TFtWidget): cint32; cdecl;
-  ft_url_entry_on_submit: procedure(url_entry: TFtWidget; callback: TFtUrlEntrySubmitCallback; user_data: Pointer); cdecl;
-  ft_url_entry_on_security_click: procedure(url_entry: TFtWidget; callback: TFtUrlEntrySecurityClickCallback; user_data: Pointer); cdecl;
-  ft_url_entry_on_bookmark_click: procedure(url_entry: TFtWidget; callback: TFtUrlEntryBookmarkClickCallback; user_data: Pointer); cdecl;
-  ft_url_entry_on_action_click: procedure(url_entry: TFtWidget; callback: TFtUrlEntryActionClickCallback; user_data: Pointer); cdecl;
-  ft_url_entry_get_entry: function(url_entry: TFtWidget): TFtWidget; cdecl;
+  ft_url_bar_create: function(parent: TFtWidget; x, y, w, h: cint32; initial_url: PChar): TFtWidget; cdecl;
+  ft_url_bar_set_url: procedure(url_entry: TFtWidget; url: PChar); cdecl;
+  ft_url_bar_get_url: function(url_entry: TFtWidget): PChar; cdecl;
+  ft_url_bar_set_security_state: procedure(url_entry: TFtWidget; security_state: cint32); cdecl;
+  ft_url_bar_get_security_state: function(url_entry: TFtWidget): cint32; cdecl;
+  ft_url_bar_set_bookmarked: procedure(url_entry: TFtWidget; bookmarked: cint32); cdecl;
+  ft_url_bar_get_bookmarked: function(url_entry: TFtWidget): cint32; cdecl;
+  ft_url_bar_set_show_security_chip: procedure(url_entry: TFtWidget; show_chip: cint32); cdecl;
+  ft_url_bar_get_show_security_chip: function(url_entry: TFtWidget): cint32; cdecl;
+  ft_url_bar_set_show_security_badge_text: procedure(url_entry: TFtWidget; show_badge_text: cint32); cdecl;
+  ft_url_bar_get_show_security_badge_text: function(url_entry: TFtWidget): cint32; cdecl;
+  ft_url_bar_set_show_bookmark_button: procedure(url_entry: TFtWidget; show_button: cint32); cdecl;
+  ft_url_bar_get_show_bookmark_button: function(url_entry: TFtWidget): cint32; cdecl;
+  ft_url_bar_set_auto_prefix_https: procedure(url_entry: TFtWidget; auto_prefix: cint32); cdecl;
+  ft_url_bar_get_auto_prefix_https: function(url_entry: TFtWidget): cint32; cdecl;
+  ft_url_bar_set_corner_radius: procedure(url_entry: TFtWidget; radius: Double); cdecl;
+  ft_url_bar_get_corner_radius: function(url_entry: TFtWidget): Double; cdecl;
+  ft_url_bar_set_editing: procedure(url_entry: TFtWidget; editing: cint32); cdecl;
+  ft_url_bar_get_editing: function(url_entry: TFtWidget): cint32; cdecl;
+  ft_url_bar_on_submit: procedure(url_entry: TFtWidget; callback: TFtUrlBarSubmitCallback; user_data: Pointer); cdecl;
+  ft_url_bar_on_security_click: procedure(url_entry: TFtWidget; callback: TFtUrlBarSecurityClickCallback; user_data: Pointer); cdecl;
+  ft_url_bar_on_bookmark_click: procedure(url_entry: TFtWidget; callback: TFtUrlBarBookmarkClickCallback; user_data: Pointer); cdecl;
+  ft_url_bar_on_action_click: procedure(url_entry: TFtWidget; callback: TFtUrlBarActionClickCallback; user_data: Pointer); cdecl;
+  ft_url_bar_get_input: function(url_entry: TFtWidget): TFtWidget; cdecl;
 
   { TextArea }
   ft_text_area_create: function(parent: TFtWidget; x, y, w, h: cint32; text: PChar): TFtWidget; cdecl;
@@ -812,17 +812,17 @@ var
   ft_main_menu_get_item: function(main_menu: TFtWidget; index: cint32): TFtMenuItem; cdecl;
   ft_main_menu_close: procedure(main_menu: TFtWidget); cdecl;
 
-  ft_popup_menu_create: function(parent: TFtWidget): TFtWidget; cdecl;
-  ft_popup_menu_add_item: function(popup_menu: TFtWidget; caption: PChar; callback: TFtMenuCallback; user_data: Pointer): TFtMenuItem; cdecl;
-  ft_popup_menu_add_check_item: function(popup_menu: TFtWidget; caption: PChar; checked: cint32; callback: TFtMenuCallback; user_data: Pointer): TFtMenuItem; cdecl;
-  ft_popup_menu_add_separator: function(popup_menu: TFtWidget): TFtMenuItem; cdecl;
-  ft_popup_menu_add_submenu: function(popup_menu: TFtWidget; caption: PChar; submenu: TFtWidget): TFtMenuItem; cdecl;
-  ft_popup_menu_item_count: function(popup_menu: TFtWidget): cint32; cdecl;
-  ft_popup_menu_get_item: function(popup_menu: TFtWidget; index: cint32): TFtMenuItem; cdecl;
-  ft_popup_menu_show: procedure(popup_menu: TFtWidget; x, y: cint32); cdecl;
-  ft_popup_menu_close: procedure(popup_menu: TFtWidget); cdecl;
-  ft_popup_menu_clear: procedure(popup_menu: TFtWidget); cdecl;
-  ft_popup_menu_set_corner_radius: procedure(popup_menu: TFtWidget; radius: Double); cdecl;
+  ft_context_menu_create: function(parent: TFtWidget): TFtWidget; cdecl;
+  ft_context_menu_add_item: function(popup_menu: TFtWidget; caption: PChar; callback: TFtMenuCallback; user_data: Pointer): TFtMenuItem; cdecl;
+  ft_context_menu_add_check_item: function(popup_menu: TFtWidget; caption: PChar; checked: cint32; callback: TFtMenuCallback; user_data: Pointer): TFtMenuItem; cdecl;
+  ft_context_menu_add_separator: function(popup_menu: TFtWidget): TFtMenuItem; cdecl;
+  ft_context_menu_add_submenu: function(popup_menu: TFtWidget; caption: PChar; submenu: TFtWidget): TFtMenuItem; cdecl;
+  ft_context_menu_item_count: function(popup_menu: TFtWidget): cint32; cdecl;
+  ft_context_menu_get_item: function(popup_menu: TFtWidget; index: cint32): TFtMenuItem; cdecl;
+  ft_context_menu_show: procedure(popup_menu: TFtWidget; x, y: cint32); cdecl;
+  ft_context_menu_close: procedure(popup_menu: TFtWidget); cdecl;
+  ft_context_menu_clear: procedure(popup_menu: TFtWidget); cdecl;
+  ft_context_menu_set_corner_radius: procedure(popup_menu: TFtWidget; radius: Double); cdecl;
 
   ft_menu_item_set_text: procedure(item: TFtMenuItem; caption: PChar); cdecl;
   ft_menu_item_get_text: function(item: TFtMenuItem): PChar; cdecl;
@@ -1217,17 +1217,17 @@ var
   ft_ruler_on_create_guide: procedure(ruler: TFtWidget; callback: TFtRulerGuideEvent; user_data: Pointer); cdecl;
 
   { Number Scrubber }
-  ft_number_scrubber_create: function(parent: TFtWidget; x, y, w, h: cint32; label_text: PChar): TFtWidget; cdecl;
-  ft_number_scrubber_set_value: procedure(scrubber: TFtWidget; value: Double); cdecl;
-  ft_number_scrubber_get_value: function(scrubber: TFtWidget): Double; cdecl;
-  ft_number_scrubber_set_range: procedure(scrubber: TFtWidget; min_val, max_val: Double); cdecl;
-  ft_number_scrubber_get_min: function(scrubber: TFtWidget): Double; cdecl;
-  ft_number_scrubber_get_max: function(scrubber: TFtWidget): Double; cdecl;
-  ft_number_scrubber_set_step: procedure(scrubber: TFtWidget; step: Double); cdecl;
-  ft_number_scrubber_set_decimals: procedure(scrubber: TFtWidget; decimals: cint32); cdecl;
-  ft_number_scrubber_set_suffix: procedure(scrubber: TFtWidget; suffix: PChar); cdecl;
-  ft_number_scrubber_set_prefix: procedure(scrubber: TFtWidget; prefix: PChar); cdecl;
-  ft_number_scrubber_on_change: procedure(scrubber: TFtWidget; callback: TFtScrubberChangeEvent; user_data: Pointer); cdecl;
+  ft_scrubber_create: function(parent: TFtWidget; x, y, w, h: cint32; label_text: PChar): TFtWidget; cdecl;
+  ft_scrubber_set_value: procedure(scrubber: TFtWidget; value: Double); cdecl;
+  ft_scrubber_get_value: function(scrubber: TFtWidget): Double; cdecl;
+  ft_scrubber_set_range: procedure(scrubber: TFtWidget; min_val, max_val: Double); cdecl;
+  ft_scrubber_get_min: function(scrubber: TFtWidget): Double; cdecl;
+  ft_scrubber_get_max: function(scrubber: TFtWidget): Double; cdecl;
+  ft_scrubber_set_step: procedure(scrubber: TFtWidget; step: Double); cdecl;
+  ft_scrubber_set_decimals: procedure(scrubber: TFtWidget; decimals: cint32); cdecl;
+  ft_scrubber_set_suffix: procedure(scrubber: TFtWidget; suffix: PChar); cdecl;
+  ft_scrubber_set_prefix: procedure(scrubber: TFtWidget; prefix: PChar); cdecl;
+  ft_scrubber_on_change: procedure(scrubber: TFtWidget; callback: TFtScrubberChangeEvent; user_data: Pointer); cdecl;
 
   { 2D Camera }
   ft_camera2d_create: function(min_zoom, max_zoom: Double): TFtCamera2D; cdecl;
@@ -1581,23 +1581,23 @@ begin
   Pointer(ft_clipboard_get_text) := BindFunc('ft_clipboard_get_text');
 
   { Bind Entry }
-  Pointer(ft_entry_create) := BindFunc('ft_entry_create');
-  Pointer(ft_entry_set_text) := BindFunc('ft_entry_set_text');
-  Pointer(ft_entry_get_text) := BindFunc('ft_entry_get_text');
-  Pointer(ft_entry_set_placeholder) := BindFunc('ft_entry_set_placeholder');
-  Pointer(ft_entry_get_placeholder) := BindFunc('ft_entry_get_placeholder');
-  Pointer(ft_entry_set_readonly) := BindFunc('ft_entry_set_readonly');
-  Pointer(ft_entry_get_readonly) := BindFunc('ft_entry_get_readonly');
-  Pointer(ft_entry_on_change) := BindFunc('ft_entry_on_change');
-  Pointer(ft_entry_on_submit) := BindFunc('ft_entry_on_submit');
-  Pointer(ft_entry_set_corner_radius) := BindFunc('ft_entry_set_corner_radius');
-  Pointer(ft_entry_get_corner_radius) := BindFunc('ft_entry_get_corner_radius');
-  Pointer(ft_entry_select_all) := BindFunc('ft_entry_select_all');
-  Pointer(ft_entry_clear_selection) := BindFunc('ft_entry_clear_selection');
-  Pointer(ft_entry_get_cursor_pos) := BindFunc('ft_entry_get_cursor_pos');
-  Pointer(ft_entry_set_cursor_pos) := BindFunc('ft_entry_set_cursor_pos');
-  Pointer(ft_entry_set_is_password) := BindFunc('ft_entry_set_is_password');
-  Pointer(ft_entry_get_is_password) := BindFunc('ft_entry_get_is_password');
+  Pointer(ft_text_input_create) := BindFunc('ft_text_input_create');
+  Pointer(ft_text_input_set_text) := BindFunc('ft_text_input_set_text');
+  Pointer(ft_text_input_get_text) := BindFunc('ft_text_input_get_text');
+  Pointer(ft_text_input_set_placeholder) := BindFunc('ft_text_input_set_placeholder');
+  Pointer(ft_text_input_get_placeholder) := BindFunc('ft_text_input_get_placeholder');
+  Pointer(ft_text_input_set_readonly) := BindFunc('ft_text_input_set_readonly');
+  Pointer(ft_text_input_get_readonly) := BindFunc('ft_text_input_get_readonly');
+  Pointer(ft_text_input_on_change) := BindFunc('ft_text_input_on_change');
+  Pointer(ft_text_input_on_submit) := BindFunc('ft_text_input_on_submit');
+  Pointer(ft_text_input_set_corner_radius) := BindFunc('ft_text_input_set_corner_radius');
+  Pointer(ft_text_input_get_corner_radius) := BindFunc('ft_text_input_get_corner_radius');
+  Pointer(ft_text_input_select_all) := BindFunc('ft_text_input_select_all');
+  Pointer(ft_text_input_clear_selection) := BindFunc('ft_text_input_clear_selection');
+  Pointer(ft_text_input_get_cursor_pos) := BindFunc('ft_text_input_get_cursor_pos');
+  Pointer(ft_text_input_set_cursor_pos) := BindFunc('ft_text_input_set_cursor_pos');
+  Pointer(ft_text_input_set_is_password) := BindFunc('ft_text_input_set_is_password');
+  Pointer(ft_text_input_get_is_password) := BindFunc('ft_text_input_get_is_password');
 
   { Bind PathBar }
   Pointer(ft_path_bar_create) := BindFunc('ft_path_bar_create');
@@ -1607,7 +1607,7 @@ begin
   Pointer(ft_path_bar_get_mode) := BindFunc('ft_path_bar_get_mode');
   Pointer(ft_path_bar_on_navigate) := BindFunc('ft_path_bar_on_navigate');
   Pointer(ft_path_bar_on_mode_change) := BindFunc('ft_path_bar_on_mode_change');
-  Pointer(ft_path_bar_get_entry) := BindFunc('ft_path_bar_get_entry');
+  Pointer(ft_path_bar_get_input) := BindFunc('ft_path_bar_get_input');
   Pointer(ft_path_bar_set_show_edit_button) := BindFunc('ft_path_bar_set_show_edit_button');
   Pointer(ft_path_bar_get_show_edit_button) := BindFunc('ft_path_bar_get_show_edit_button');
   Pointer(ft_path_bar_set_root_display_name) := BindFunc('ft_path_bar_set_root_display_name');
@@ -1619,30 +1619,30 @@ begin
   Pointer(ft_path_bar_set_drop_highlight) := BindFunc('ft_path_bar_set_drop_highlight');
 
   { Bind UrlEntry }
-  Pointer(ft_url_entry_create) := BindFunc('ft_url_entry_create');
-  Pointer(ft_url_entry_set_url) := BindFunc('ft_url_entry_set_url');
-  Pointer(ft_url_entry_get_url) := BindFunc('ft_url_entry_get_url');
-  Pointer(ft_url_entry_set_security_state) := BindFunc('ft_url_entry_set_security_state');
-  Pointer(ft_url_entry_get_security_state) := BindFunc('ft_url_entry_get_security_state');
-  Pointer(ft_url_entry_set_bookmarked) := BindFunc('ft_url_entry_set_bookmarked');
-  Pointer(ft_url_entry_get_bookmarked) := BindFunc('ft_url_entry_get_bookmarked');
-  Pointer(ft_url_entry_set_show_security_chip) := BindFunc('ft_url_entry_set_show_security_chip');
-  Pointer(ft_url_entry_get_show_security_chip) := BindFunc('ft_url_entry_get_show_security_chip');
-  Pointer(ft_url_entry_set_show_security_badge_text) := BindFunc('ft_url_entry_set_show_security_badge_text');
-  Pointer(ft_url_entry_get_show_security_badge_text) := BindFunc('ft_url_entry_get_show_security_badge_text');
-  Pointer(ft_url_entry_set_show_bookmark_button) := BindFunc('ft_url_entry_set_show_bookmark_button');
-  Pointer(ft_url_entry_get_show_bookmark_button) := BindFunc('ft_url_entry_get_show_bookmark_button');
-  Pointer(ft_url_entry_set_auto_prefix_https) := BindFunc('ft_url_entry_set_auto_prefix_https');
-  Pointer(ft_url_entry_get_auto_prefix_https) := BindFunc('ft_url_entry_get_auto_prefix_https');
-  Pointer(ft_url_entry_set_corner_radius) := BindFunc('ft_url_entry_set_corner_radius');
-  Pointer(ft_url_entry_get_corner_radius) := BindFunc('ft_url_entry_get_corner_radius');
-  Pointer(ft_url_entry_set_editing) := BindFunc('ft_url_entry_set_editing');
-  Pointer(ft_url_entry_get_editing) := BindFunc('ft_url_entry_get_editing');
-  Pointer(ft_url_entry_on_submit) := BindFunc('ft_url_entry_on_submit');
-  Pointer(ft_url_entry_on_security_click) := BindFunc('ft_url_entry_on_security_click');
-  Pointer(ft_url_entry_on_bookmark_click) := BindFunc('ft_url_entry_on_bookmark_click');
-  Pointer(ft_url_entry_on_action_click) := BindFunc('ft_url_entry_on_action_click');
-  Pointer(ft_url_entry_get_entry) := BindFunc('ft_url_entry_get_entry');
+  Pointer(ft_url_bar_create) := BindFunc('ft_url_bar_create');
+  Pointer(ft_url_bar_set_url) := BindFunc('ft_url_bar_set_url');
+  Pointer(ft_url_bar_get_url) := BindFunc('ft_url_bar_get_url');
+  Pointer(ft_url_bar_set_security_state) := BindFunc('ft_url_bar_set_security_state');
+  Pointer(ft_url_bar_get_security_state) := BindFunc('ft_url_bar_get_security_state');
+  Pointer(ft_url_bar_set_bookmarked) := BindFunc('ft_url_bar_set_bookmarked');
+  Pointer(ft_url_bar_get_bookmarked) := BindFunc('ft_url_bar_get_bookmarked');
+  Pointer(ft_url_bar_set_show_security_chip) := BindFunc('ft_url_bar_set_show_security_chip');
+  Pointer(ft_url_bar_get_show_security_chip) := BindFunc('ft_url_bar_get_show_security_chip');
+  Pointer(ft_url_bar_set_show_security_badge_text) := BindFunc('ft_url_bar_set_show_security_badge_text');
+  Pointer(ft_url_bar_get_show_security_badge_text) := BindFunc('ft_url_bar_get_show_security_badge_text');
+  Pointer(ft_url_bar_set_show_bookmark_button) := BindFunc('ft_url_bar_set_show_bookmark_button');
+  Pointer(ft_url_bar_get_show_bookmark_button) := BindFunc('ft_url_bar_get_show_bookmark_button');
+  Pointer(ft_url_bar_set_auto_prefix_https) := BindFunc('ft_url_bar_set_auto_prefix_https');
+  Pointer(ft_url_bar_get_auto_prefix_https) := BindFunc('ft_url_bar_get_auto_prefix_https');
+  Pointer(ft_url_bar_set_corner_radius) := BindFunc('ft_url_bar_set_corner_radius');
+  Pointer(ft_url_bar_get_corner_radius) := BindFunc('ft_url_bar_get_corner_radius');
+  Pointer(ft_url_bar_set_editing) := BindFunc('ft_url_bar_set_editing');
+  Pointer(ft_url_bar_get_editing) := BindFunc('ft_url_bar_get_editing');
+  Pointer(ft_url_bar_on_submit) := BindFunc('ft_url_bar_on_submit');
+  Pointer(ft_url_bar_on_security_click) := BindFunc('ft_url_bar_on_security_click');
+  Pointer(ft_url_bar_on_bookmark_click) := BindFunc('ft_url_bar_on_bookmark_click');
+  Pointer(ft_url_bar_on_action_click) := BindFunc('ft_url_bar_on_action_click');
+  Pointer(ft_url_bar_get_input) := BindFunc('ft_url_bar_get_input');
 
   { Bind TextArea }
   Pointer(ft_text_area_create) := BindFunc('ft_text_area_create');
@@ -1859,17 +1859,17 @@ begin
   Pointer(ft_main_menu_item_count) := BindFunc('ft_main_menu_item_count');
   Pointer(ft_main_menu_get_item) := BindFunc('ft_main_menu_get_item');
   Pointer(ft_main_menu_close) := BindFunc('ft_main_menu_close');
-  Pointer(ft_popup_menu_create) := BindFunc('ft_popup_menu_create');
-  Pointer(ft_popup_menu_add_item) := BindFunc('ft_popup_menu_add_item');
-  Pointer(ft_popup_menu_add_check_item) := BindFunc('ft_popup_menu_add_check_item');
-  Pointer(ft_popup_menu_add_separator) := BindFunc('ft_popup_menu_add_separator');
-  Pointer(ft_popup_menu_add_submenu) := BindFunc('ft_popup_menu_add_submenu');
-  Pointer(ft_popup_menu_item_count) := BindFunc('ft_popup_menu_item_count');
-  Pointer(ft_popup_menu_get_item) := BindFunc('ft_popup_menu_get_item');
-  Pointer(ft_popup_menu_show) := BindFunc('ft_popup_menu_show');
-  Pointer(ft_popup_menu_close) := BindFunc('ft_popup_menu_close');
-  Pointer(ft_popup_menu_clear) := BindFunc('ft_popup_menu_clear');
-  Pointer(ft_popup_menu_set_corner_radius) := BindFunc('ft_popup_menu_set_corner_radius');
+  Pointer(ft_context_menu_create) := BindFunc('ft_context_menu_create');
+  Pointer(ft_context_menu_add_item) := BindFunc('ft_context_menu_add_item');
+  Pointer(ft_context_menu_add_check_item) := BindFunc('ft_context_menu_add_check_item');
+  Pointer(ft_context_menu_add_separator) := BindFunc('ft_context_menu_add_separator');
+  Pointer(ft_context_menu_add_submenu) := BindFunc('ft_context_menu_add_submenu');
+  Pointer(ft_context_menu_item_count) := BindFunc('ft_context_menu_item_count');
+  Pointer(ft_context_menu_get_item) := BindFunc('ft_context_menu_get_item');
+  Pointer(ft_context_menu_show) := BindFunc('ft_context_menu_show');
+  Pointer(ft_context_menu_close) := BindFunc('ft_context_menu_close');
+  Pointer(ft_context_menu_clear) := BindFunc('ft_context_menu_clear');
+  Pointer(ft_context_menu_set_corner_radius) := BindFunc('ft_context_menu_set_corner_radius');
   Pointer(ft_menu_item_set_text) := BindFunc('ft_menu_item_set_text');
   Pointer(ft_menu_item_get_text) := BindFunc('ft_menu_item_get_text');
   Pointer(ft_menu_item_set_shortcut) := BindFunc('ft_menu_item_set_shortcut');
@@ -2259,17 +2259,17 @@ begin
   Pointer(ft_ruler_on_create_guide) := BindFunc('ft_ruler_on_create_guide');
 
   { Bind Number Scrubber }
-  Pointer(ft_number_scrubber_create) := BindFunc('ft_number_scrubber_create');
-  Pointer(ft_number_scrubber_set_value) := BindFunc('ft_number_scrubber_set_value');
-  Pointer(ft_number_scrubber_get_value) := BindFunc('ft_number_scrubber_get_value');
-  Pointer(ft_number_scrubber_set_range) := BindFunc('ft_number_scrubber_set_range');
-  Pointer(ft_number_scrubber_get_min) := BindFunc('ft_number_scrubber_get_min');
-  Pointer(ft_number_scrubber_get_max) := BindFunc('ft_number_scrubber_get_max');
-  Pointer(ft_number_scrubber_set_step) := BindFunc('ft_number_scrubber_set_step');
-  Pointer(ft_number_scrubber_set_decimals) := BindFunc('ft_number_scrubber_set_decimals');
-  Pointer(ft_number_scrubber_set_suffix) := BindFunc('ft_number_scrubber_set_suffix');
-  Pointer(ft_number_scrubber_set_prefix) := BindFunc('ft_number_scrubber_set_prefix');
-  Pointer(ft_number_scrubber_on_change) := BindFunc('ft_number_scrubber_on_change');
+  Pointer(ft_scrubber_create) := BindFunc('ft_scrubber_create');
+  Pointer(ft_scrubber_set_value) := BindFunc('ft_scrubber_set_value');
+  Pointer(ft_scrubber_get_value) := BindFunc('ft_scrubber_get_value');
+  Pointer(ft_scrubber_set_range) := BindFunc('ft_scrubber_set_range');
+  Pointer(ft_scrubber_get_min) := BindFunc('ft_scrubber_get_min');
+  Pointer(ft_scrubber_get_max) := BindFunc('ft_scrubber_get_max');
+  Pointer(ft_scrubber_set_step) := BindFunc('ft_scrubber_set_step');
+  Pointer(ft_scrubber_set_decimals) := BindFunc('ft_scrubber_set_decimals');
+  Pointer(ft_scrubber_set_suffix) := BindFunc('ft_scrubber_set_suffix');
+  Pointer(ft_scrubber_set_prefix) := BindFunc('ft_scrubber_set_prefix');
+  Pointer(ft_scrubber_on_change) := BindFunc('ft_scrubber_on_change');
 
   { Bind 2D Camera }
   Pointer(ft_camera2d_create) := BindFunc('ft_camera2d_create');

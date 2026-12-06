@@ -3,7 +3,7 @@
 {   Floria Toolkit (ftpas) — Creative Canvas & Studio Viewport Example     }
 {                                                                          }
 {   Demonstrates TFtCamera2D (pan & cursor zoom), TFtRuler (hairline       }
-{   tracking, unit switching), TFtNumberScrubber, TFtDrawingArea           }
+{   tracking, unit switching), TFtScrubber, TFtDrawingArea           }
 {   infinite pasteboard, adaptive world-space grid, and artboard paper.    }
 {                                                                          }
 {   Copyright (c) 2026 Dio Affriza                                         }
@@ -41,11 +41,11 @@ type
 
     { Secondary Property Bar }
     FPropBar: TFtHBox;
-    FScrubX: TFtNumberScrubber;
-    FScrubY: TFtNumberScrubber;
-    FScrubW: TFtNumberScrubber;
-    FScrubH: TFtNumberScrubber;
-    FScrubZoom: TFtNumberScrubber;
+    FScrubX: TFtScrubber;
+    FScrubY: TFtScrubber;
+    FScrubW: TFtScrubber;
+    FScrubH: TFtScrubber;
+    FScrubZoom: TFtScrubber;
 
     { Central Workspace }
     FWorkVBox: TFtVBox;
@@ -193,22 +193,22 @@ begin
   cardLbl := TFtLabel.Create(FPropBar, 0, 0, 100, 26, 'Vector Card:');
   cardLbl.Style := 'font-size: 11px; font-weight: bold; color: #64748b;';
 
-  FScrubX := TFtNumberScrubber.Create(FPropBar, 0, 0, 95, 26, 'X');
+  FScrubX := TFtScrubber.Create(FPropBar, 0, 0, 95, 26, 'X');
   FScrubX.Value := FShapeX;
   FScrubX.Suffix := 'px';
   FScrubX.OnChange := @HandleScrubX;
 
-  FScrubY := TFtNumberScrubber.Create(FPropBar, 0, 0, 95, 26, 'Y');
+  FScrubY := TFtScrubber.Create(FPropBar, 0, 0, 95, 26, 'Y');
   FScrubY.Value := FShapeY;
   FScrubY.Suffix := 'px';
   FScrubY.OnChange := @HandleScrubY;
 
-  FScrubW := TFtNumberScrubber.Create(FPropBar, 0, 0, 95, 26, 'W');
+  FScrubW := TFtScrubber.Create(FPropBar, 0, 0, 95, 26, 'W');
   FScrubW.Value := FShapeW;
   FScrubW.Suffix := 'px';
   FScrubW.OnChange := @HandleScrubW;
 
-  FScrubH := TFtNumberScrubber.Create(FPropBar, 0, 0, 95, 26, 'H');
+  FScrubH := TFtScrubber.Create(FPropBar, 0, 0, 95, 26, 'H');
   FScrubH.Value := FShapeH;
   FScrubH.Suffix := 'px';
   FScrubH.OnChange := @HandleScrubH;
@@ -218,7 +218,7 @@ begin
   zoomLbl := TFtLabel.Create(FPropBar, 0, 0, 50, 26, 'Zoom:');
   zoomLbl.Style := 'font-size: 11px; color: #64748b;';
 
-  FScrubZoom := TFtNumberScrubber.Create(FPropBar, 0, 0, 85, 26, '');
+  FScrubZoom := TFtScrubber.Create(FPropBar, 0, 0, 85, 26, '');
   FScrubZoom.SetRange(5.0, 3200.0);
   FScrubZoom.Step := 5.0;
   FScrubZoom.Suffix := '%';
