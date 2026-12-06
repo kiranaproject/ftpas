@@ -1,6 +1,22 @@
-# ftpas — Floria Toolkit Object Pascal Bindings
+# ftpas — Floria Toolkit Object Pascal Bindings (Retired)
 
-`ftpas` provides Object Pascal (`{$mode objfpc}{$H+}`) bindings, OOP widget wrappers, and a declarative FTML UI host on top of the Floria Toolkit C ABI (`libft.so`), `florialib`, and `floriajs`.
+> [!NOTE]
+> This repository is retired. Every feature previously provided by `ftpas` has been merged into [florialib](https://github.com/kiranaproject/florialib).
+
+## Migration to `florialib`
+
+Object Pascal applications now use `florialib` directly with static linkage instead of `ftpas` and dynamic `libft.so` bindings:
+
+- **Widgets, windows, layouts, themes, canvas, dialogs, menus, and GPU helpers**: Merged into the `floria-toolkit` module of `florialib` (`uses Floria.Toolkit;`).
+- **Declarative FTML host, `TFtFTMLHost`, `TFtFTMLWindow`, and `TFtFTMLForm`**: Merged into the `floria-ftml` module of `florialib` (`uses Floria.Toolkit.FTML;`).
+- **FTML compiler (`ftml_embed`)**: Moved into `tools/ftml-embed` inside `florialib`, generating FPC `RT_RCDATA` `.res` files and Pascal units.
+- **Standalone C ABI (`libft.so`)**: Retained in [ft](https://github.com/kiranaproject/ft) for C and foreign-language interoperability.
+
+---
+
+## Historical Overview (`ftpas`)
+
+`ftpas` previously provided Object Pascal (`{$mode objfpc}{$H+}`) bindings, OOP widget wrappers, and a declarative FTML UI host on top of the Floria Toolkit C ABI (`libft.so`), `florialib`, and `floriajs`.
 
 ---
 
